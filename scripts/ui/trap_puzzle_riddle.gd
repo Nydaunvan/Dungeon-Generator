@@ -131,10 +131,7 @@ func _draw() -> void:
 		var y := rc.position.y + 14.0 + k * 24.0
 		draw_line(Vector2(rc.position.x + 6, y), Vector2(rc.end.x - 6, y), Color(1, 1, 1, 0.025), 1.0)
 	for side in 2:
-		var x := 6.0 if side == 0 else size.x - 6.0
+		var x := 9.0 if side == 0 else size.x - 9.0
 		var fl := 1.0 + sin(_pulse * 9.0 + side * 2.0) * 0.12 + sin(_pulse * 15.0) * 0.06
-		draw_circle(Vector2(x, 58.0), 38.0, Color(1.0, 0.55, 0.2, 0.06 * fl))
-		draw_circle(Vector2(x, 58.0), 22.0, Color(1.0, 0.6, 0.25, 0.09 * fl))
-		draw_rect(Rect2(x - 3, 62, 6, 26), Color("d8c8a0"))
-		draw_colored_polygon(PackedVector2Array([Vector2(x, 46.0 - 6.0 * fl), Vector2(x + 4, 58), Vector2(x, 63), Vector2(x - 4, 58)]), Color(1.0, 0.7, 0.25))
+		draw_candle(x, 92.0, 38.0, 5.0, fl, _pulse)
 	draw_sparks()

@@ -150,3 +150,44 @@ func draw_slab(rc: Rect2, tint: Color, seed_i: int = 0) -> void:
 	var h := absi(seed_i * 7919) % 100
 	var a := rc.position + Vector2(rc.size.x * (0.2 + h * 0.004), 0)
 	draw_polyline(PackedVector2Array([a, a + Vector2(rc.size.x * 0.1, rc.size.y * 0.3), a + Vector2(-rc.size.x * 0.05, rc.size.y * 0.55)]), Color(0, 0, 0, 0.28), 1.0)
+
+## Bougie dessinée : soucoupe de laiton, fût de cire ombré en cylindre, bord fondu, coulures, mèche et flamme en trois couches
+## (halo doux, goutte orange, cœur jaune puis blanc). `fl` = scintillement (≈1), `t` = temps en secondes ; `x` centre, `base_y` pied.
+func draw_candle(x: float, base_y: float, h: float, w: float, fl: float, t: float) -> void:
+	var top := base_y - h
+	var fy := top - 4.0
+	for k in 18:
+		var rr := 54.0 - k * 2.8
+		draw_circle(Vector2(x, fy - 6.0), rr, Color(1.0, 0.58 + k * 0.01, 0.22, (0.006 + k * 0.0016) * fl))
+	var dish := Color("a07a3c")
+	draw_colored_polygon(PackedVector2Array([Vector2(x - w * 1.9, base_y + 5), Vector2(x - w * 1.5, base_y), Vector2(x + w * 1.5, base_y), Vector2(x + w * 1.9, base_y + 5)]), dish)
+	draw_line(Vector2(x - w * 1.9, base_y + 5), Vector2(x + w * 1.9, base_y + 5), Color("5e4420"), 1.5)
+	draw_line(Vector2(x - w * 1.5, base_y), Vector2(x + w * 1.5, base_y), Color("e0c078"), 1.0)
+	var cols := [Color("a89870"), Color("cdbd92"), Color("ecdeb4"), Color("f6ecca"), Color("e2d3a6"), Color("b9a97c"), Color("8f805a")]
+	var sw := w * 2.0 / cols.size()
+	for i in cols.size():
+		draw_rect(Rect2(x - w + i * sw, top, sw + 0.6, h), cols[i])
+	for dr in [[-0.55, 0.32], [0.35, 0.5], [0.8, 0.2]]:
+		var dx: float = x + w * float(dr[0])
+		draw_line(Vector2(dx, top), Vector2(dx, top + h * float(dr[1])), Color("f2e8c6"), 1.6)
+		draw_circle(Vector2(dx, top + h * float(dr[1])), 1.1, Color("f2e8c6"))
+	draw_colored_polygon(PackedVector2Array([Vector2(x - w, top), Vector2(x - w * 0.55, top - 2.2), Vector2(x + w * 0.55, top - 2.2), Vector2(x + w, top), Vector2(x + w * 0.5, top + 2.0), Vector2(x - w * 0.5, top + 2.0)]), Color("faf0cf"))
+	draw_circle(Vector2(x, top), w * 0.45, Color(1.0, 0.78, 0.4, 0.9))
+	draw_line(Vector2(x, top), Vector2(x, top - 5.0), Color("2a1c12"), 1.4)
+	var sway := sin(t * 7.0 + x) * 1.2 * fl
+	var fh := 17.0 * fl
+	var fw := 5.2
+	for layer in 3:
+		var kh := fh * (1.0 - layer * 0.3)
+		var kw := fw * (1.0 - layer * 0.34)
+		var c: Color = [Color(1.0, 0.5, 0.14, 0.85), Color(1.0, 0.78, 0.28), Color(1.0, 0.97, 0.82)][layer]
+		var pts := PackedVector2Array()
+		for i in 15:
+			var u := float(i) / 14.0
+			var ww := kw * sin(u * PI) * (1.0 - 0.35 * u)
+			pts.append(Vector2(x + sway * u * u - ww, fy - 2.0 - kh * u))
+		for i in range(14, -1, -1):
+			var u := float(i) / 14.0
+			var ww := kw * sin(u * PI) * (1.0 - 0.35 * u)
+			pts.append(Vector2(x + sway * u * u + ww, fy - 2.0 - kh * u))
+		draw_colored_polygon(pts, c)
