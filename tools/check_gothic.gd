@@ -289,9 +289,7 @@ func _check_textures(fails: Array) -> void:
 func _check_atlas_test(fails: Array) -> void:
 	if DungeonGenerator.THEMES.has("gothic"):
 		fails.append("gothic ne doit pas faire partie des thèmes tirés au hasard")
-	DungeonGenerator.atlas_only = true
 	var cfg: Dictionary = DungeonGenerator.build_config(Data.config, 4, 15, 13, "normal", [])
-	DungeonGenerator.atlas_only = false
 	var without_theme := func(levels: Array) -> String:
 		var copy: Array = []
 		for lv in levels:

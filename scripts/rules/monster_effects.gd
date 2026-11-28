@@ -15,6 +15,10 @@ const FAMILY := {
 	"mon_elemental": ["burn", "", 40, 3], "mon_imp": ["burn", "", 30, 2], "mon_drake": ["burn", "", 35, 3], "mon_darkpanther": ["burn", "", 30, 2],
 	"mon_iceelemental": ["freeze", "", 25, 1],
 	"mon_harpy": ["warcry", "", 35, 2],
+	# Bestiaire Atlas Noir (2026-11-28) : un statut par créature, dans l'esprit de chacune
+	"mon_veilleur_os": ["stun", "", 20, 1], "mon_crane_murmure": ["weaken", "", 35, 3], "mon_moine_decharne": ["lifedrain", "", 30, 3], "mon_chien_ossuaire": ["slow", "", 35, 2],
+	"mon_gardien_vertebres": ["stun", "", 20, 1], "mon_porc_cadavre": ["poison", "", 30, 3], "mon_mange_main": ["weaken", "", 35, 3], "mon_nourrice_putride": ["poison", "", 40, 3],
+	"mon_boucher_ecorche": ["lifedrain", "", 35, 3], "mon_rampant_suture": ["slow", "", 40, 2], "mon_crache_os": ["stun", "", 25, 1], "mon_porte_pustules": ["poison", "", 40, 3],
 	"mon_beholder": ["stun", "sleep", 30, 2],      # œil hypnotique : sommeil (ou gel, tiré à la génération)
 }
 

@@ -347,13 +347,11 @@ func _launch(difficulty: String, kind: String) -> void:
 	if not r.ok and _alive():
 		_say(str(r.get("message", "")), true)
 
-## Donjon de test local « Atlas Noir » : uniquement des monstres Atlas Noir, hors classement, sans essai ni envoi au serveur.
+## Donjon de test local « Atlas Noir » : thème gothic partout (les monstres Atlas Noir sont désormais ceux de toute génération), hors classement, sans essai ni envoi au serveur.
 func _launch_atlas() -> void:
 	var base: Dictionary = Data.config
 	var build := func() -> Dictionary:
-		DungeonGenerator.atlas_only = true
 		var cfg: Dictionary = DungeonGenerator.build_config(base, 4, 15, 13, "normal", [])
-		DungeonGenerator.atlas_only = false
 		DungeonGenerator.apply_gothic(cfg)      # le donjon de test s'affiche dans le thème gothic
 		cfg["title"] = L.t("ui.sadmin.atlas_title")
 		return cfg

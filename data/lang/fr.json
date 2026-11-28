@@ -2740,7 +2740,7 @@
   "ui.sadmin.test_weekly_hint": "Règle de la semaine, graine au hasard : hors classement, sans XP ni badge.",
   "ui.sadmin.atlas_sec": "Test local",
   "ui.sadmin.atlas_desc": "Donjon aléatoire de 4 niveaux qui n'engendre QUE les monstres Atlas Noir (la catégorie d'icônes « Monstres Atlas Noir » : les nouveaux monstres y entrent d'eux-mêmes). Partie locale : hors ligne, hors classement, sans essai consommé. Les boss restent ceux d'avant tant qu'aucun boss Atlas Noir n'existe.",
-  "ui.sadmin.atlas_test": "Test — Atlas Noir (monstres Atlas Noir seulement)",
+  "ui.sadmin.atlas_test": "Test — Atlas Noir (thème gothique à tous les étages)",
   "ui.sadmin.atlas_title": "Test Atlas Noir",
   "ui.sadmin.ranked_sec": "Parties classées de test",
   "ui.sadmin.rule_title": "Tester une règle précise (hors classement, sans essai consommé). * = règle réservée au format semaine.",

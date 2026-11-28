@@ -6,8 +6,10 @@ extends RefCounted
 const TIER1 := [["Gobelin des cavernes", "mon_cavegoblin"], ["Rat géant", "mon_rat"], ["Loup sauvage", "mon_wolf"], ["Araignée venimeuse", "mon_spider"], ["Orc pillard", "mon_orc"]]
 const TIER2 := [["Squelette", "mon_skeleton"], ["Veilleur Os", "mon_veilleur_os"], ["Fossoyeur sans visage", "mon_fossoyeur"], ["Veuve des Cryptes", "mon_veuve"], ["Porte-Cercueil", "mon_porte_cercueil"], ["Crâne-Murmure", "mon_crane_murmure"], ["Moine Décharné", "mon_moine_decharne"], ["Chien d'Ossuaire", "mon_chien_ossuaire"], ["Gardien des Vertèbres", "mon_gardien_vertebres"], ["Porc-Cadavre", "mon_porc_cadavre"], ["Mange-Main", "mon_mange_main"], ["Nourrice Putride", "mon_nourrice_putride"], ["Boucher Écorché", "mon_boucher_ecorche"], ["Rampant Suturé", "mon_rampant_suture"], ["Crache-Os", "mon_crache_os"], ["Porte-Pustules", "mon_porte_pustules"], ["Zombie", "mon_zombie"], ["Gnoll", "mon_gnoll"], ["Homme-lézard", "mon_lizardman"], ["Momie", "mon_mummy"], ["Gluant", "mon_slime"], ["Mimique", "mon_mimic"], ["Fantôme", "mon_ghost"], ["Diablotin", "mon_imp"], ["Harpie", "mon_harpy"], ["Minotaure", "mon_minotaur"], ["Ogre", "mon_ogre"], ["Troll des cavernes", "mon_troll"], ["Gargouille", "mon_gargoyle"], ["Loup-garou", "mon_werewolf"], ["Naga", "mon_naga"], ["Golem de boue", "mon_mudgolem"], ["Cultiste", "mon_cultist"]]
 const TIER3 := [["Élémentaire de feu", "mon_elemental"], ["Élémentaire de glace", "mon_iceelemental"], ["Béholder", "mon_beholder"], ["Squelette archer", "mon_skeletonarcher"], ["Panthère infernale", "mon_darkpanther"], ["Golem de pierre", "mon_stonegolem"], ["Drake", "mon_drake"]]
+## ANCIEN bestiaire (TIER1..3 et BOSSES) : n'est plus tiré au sort. Les donjons générés n'engendrent que le bestiaire Atlas Noir (`atlas_pool`, `atlas_boss_pool`) ;
+## ces listes restent pour les anciennes configurations et comme repli si la catégorie d'icônes Atlas Noir était vide.
 const BOSSES := [["Dragon", "boss_dragon"], ["Seigneur démon", "boss_demonlord"], ["Troll géant", "boss_troll"], ["Liche", "boss_lich"], ["Kraken", "boss_kraken"], ["Golem de pierre", "boss_golem"], ["Araignée titanesque", "boss_spider"], ["Spectre des ombres", "boss_wraith"], ["Roi Sous les Pierres", "boss_roi_pierres"], ["Paladin Renversé", "boss_paladin_renverse"]]
-## Boss « Atlas Noir » (cinq poses) : seuls tirés par le test Atlas Noir ; ils figurent aussi dans BOSSES pour la génération normale.
+## Boss « Atlas Noir » : repli si la catégorie d'icônes « Boss Atlas Noir » est vide (le tirage lit normalement cette catégorie : tout nouveau boss y entre seul).
 const ATLAS_BOSSES := [["Roi Sous les Pierres", "boss_roi_pierres"], ["Paladin Renversé", "boss_paladin_renverse"]]
 const EQUIP_ICONS := {
 	"sword": [0, 1, 2, 3, 23, 112, 113, 114, 121, 126],
@@ -138,8 +140,9 @@ static func conflicts(id: String, ids: Array) -> Array:
 static func _key(x: int, y: int) -> String:
 	return "%d,%d" % [x, y]
 
-## Test « Atlas Noir » : n'engendre que les monstres de la catégorie d'icônes « Monstres Atlas Noir » (tous les futurs y entrent d'eux-mêmes).
-static var atlas_only: bool = false
+## Un niveau intérieur sur GOTHIC_SHARE (hors étage 0, toujours « stone ») prend le thème gothique Atlas Noir : décidé par une empreinte du plan, SANS tirage au sort
+## (le choix du thème ne consomme aucun nombre aléatoire).
+const GOTHIC_SHARE := 3
 
 ## Donjon de test Atlas Noir : affiche tous les niveaux intérieurs avec le thème gothic. Appliqué APRÈS la génération (aucun tirage consommé, plan et monstres identiques) ;
 ## réservé à la config locale de test, jamais au classement ni au rejeu. Renvoie le nombre de niveaux changés.
@@ -151,19 +154,33 @@ static func apply_gothic(cfg: Dictionary) -> int:
 			n += 1
 	return n
 
-static func atlas_pool() -> Array:
+static var _atlas_pool_cache: Array = []
+static var _atlas_boss_cache: Array = []
+
+static func _icon_pool(category: String) -> Array:
 	var out: Array = []
 	for cat in Data.constants.get("ICON_CATALOG", []):
-		if str(cat[0]) == "Monstres Atlas Noir":
+		if str(cat[0]) == category:
 			for e in cat[1]:
 				out.append([str(e[1]), str(e[0])])           # [nom, id d'icône], comme TIER1..3
 	return out
 
+## Bestiaire des donjons générés : la catégorie d'icônes « Monstres Atlas Noir » (tout nouveau monstre y entre d'office).
+static func atlas_pool() -> Array:
+	if _atlas_pool_cache.is_empty():
+		_atlas_pool_cache = _icon_pool("Monstres Atlas Noir")
+	return _atlas_pool_cache
+
+## Boss des donjons générés : la catégorie « Boss Atlas Noir ».
+static func atlas_boss_pool() -> Array:
+	if _atlas_boss_cache.is_empty():
+		_atlas_boss_cache = _icon_pool("Boss Atlas Noir")
+	return _atlas_boss_cache
+
 static func pick_tiered_monster(depth: int, num_levels: int) -> Array:
-	if atlas_only:
-		var pool := atlas_pool()
-		if not pool.is_empty():
-			return choice(pool)
+	var pool := atlas_pool()
+	if not pool.is_empty():
+		return choice(pool)
 	var p := float(depth) / (num_levels - 1) if num_levels > 1 else 0.0
 	var w: Array
 	if p < 0.4:
@@ -733,7 +750,7 @@ func _one_level(i: int, num_levels: int, mw: int, mh: int, ids: Array, prev_leve
 	used[_key(boss_cell.x, boss_cell.y)] = true
 	# jamais un monstre à moins de 3 cases du boss (pas de combat sur combat) : un monstre trop proche cède la place
 	monsters = monsters.filter(func(m): return absi(int(m.x) - int(boss_cell.x)) + absi(int(m.y) - int(boss_cell.y)) >= 3)
-	var bf: Array = choice(ATLAS_BOSSES if atlas_only else BOSSES)
+	var bf: Array = choice(atlas_boss_pool() if not atlas_boss_pool().is_empty() else ATLAS_BOSSES)
 	var bbf := 22.0 + _depth_bonus(i, 6)
 	var bbd := 16.0 + _depth_bonus(i, 4)
 	var bbc := 20.0 + _depth_bonus(i, 6)
@@ -936,6 +953,8 @@ func _one_level(i: int, num_levels: int, mw: int, mh: int, ids: Array, prev_leve
 		boss["lootChance2"] = 100
 
 	var theme: String = "stone" if i == 0 else choice(THEMES)
+	if i > 0 and absi(hash([i, sx, sy, boss_cell.x, boss_cell.y, grid.size()])) % GOTHIC_SHARE == 0:
+		theme = "gothic"      # thème Atlas Noir : empreinte du plan, aucun tirage
 	var start_dir := 1
 	for d in [1, 2, 0, 3]:
 		var v: Vector2i = DungeonGrid.DIRS[d]
