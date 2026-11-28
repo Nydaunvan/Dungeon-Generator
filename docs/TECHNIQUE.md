@@ -740,3 +740,7 @@ Construction : tout par le code (`PortalKit.G` : triangles à normales plates, v
 
 Outil : `tools/render_portes.tscn` (`out=… theme=ice [locked=0|1] [old=1]` : herse de face, escalier, herse de près ; captures GL Compatibility, pas Forward+).
 
+## Offres de piège variées
+
+`TrapRules.TYPES` donne à chaque type des méthodes « naturelles » (`methods`, poids 4) et des méthodes plus rares (`extra_methods`, poids 1), de même pour les puzzles (`puzzles` / `extra_puzzles`). `draw_offer(s, item, state, seen)` tire les méthodes sans remise, au poids de base ÷ (1 + n)³, où n est le nombre de fois où la méthode (ou le puzzle) a déjà été proposée dans la partie : `TrapRules.seen_offers(gs)` relit les `trapOffer` déjà retenus dans `gs.level_states` (rien de plus dans la sauvegarde ; l'offre d'un piège reste figée une fois tirée). `Interactions._prompt_trap` passe ce relevé. Sur 12 pièges, les sept méthodes sortent en moyenne toutes et la plus fréquente ne dépasse guère la moitié des pièges (`tools/check_trap_rules.tscn`). Les graines et les anciennes sauvegardes restent valides (offres déjà retenues inchangées).
+

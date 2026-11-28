@@ -37,14 +37,17 @@ const METHODS := {
 	"exert": {"icon": "💪", "stat": "con"},   # toujours proposé en plus des méthodes tirées : coûte de l'endurance à tout le groupe
 }
 
-## Types de piège : les méthodes possibles et les puzzles qui s'y prêtent.
+## Types de piège : les méthodes et puzzles « naturels » (poids ×4 au tirage) et ceux qui restent possibles, plus rares (poids ×1) : un piège peut ainsi
+## proposer des solutions inattendues (forcer une rune, sonder des pointes…), ce qui varie les offres d'un même donjon.
 const TYPES := [
-	{"id": "spikes", "icon": "🗡️", "methods": ["disarm", "force", "sacrifice", "bypass"], "puzzles": ["tiles", "wires"]},
-	{"id": "dart", "icon": "🏹", "methods": ["disarm", "bypass", "volunteer", "probe"], "puzzles": ["wires", "tiles"]},
-	{"id": "pit", "icon": "🕳️", "methods": ["bypass", "volunteer", "sacrifice", "probe"], "puzzles": ["riddle", "tiles", "rune"]},
-	{"id": "gas", "icon": "☁️", "methods": ["disarm", "volunteer", "sacrifice", "dispel"], "puzzles": ["wires", "rune"]},
-	{"id": "rune", "icon": "🔥", "methods": ["dispel", "probe", "sacrifice", "disarm"], "puzzles": ["rune", "riddle"]},
+	{"id": "spikes", "icon": "🗡️", "methods": ["disarm", "force", "sacrifice", "bypass"], "extra_methods": ["probe", "volunteer"], "puzzles": ["tiles", "wires"], "extra_puzzles": ["riddle", "rune"]},
+	{"id": "dart", "icon": "🏹", "methods": ["disarm", "bypass", "volunteer", "probe"], "extra_methods": ["force", "sacrifice"], "puzzles": ["wires", "tiles"], "extra_puzzles": ["riddle", "rune"]},
+	{"id": "pit", "icon": "🕳️", "methods": ["bypass", "volunteer", "sacrifice", "probe"], "extra_methods": ["dispel", "force"], "puzzles": ["riddle", "tiles", "rune"], "extra_puzzles": ["wires"]},
+	{"id": "gas", "icon": "☁️", "methods": ["disarm", "volunteer", "sacrifice", "dispel"], "extra_methods": ["probe", "bypass"], "puzzles": ["wires", "rune"], "extra_puzzles": ["riddle", "tiles"]},
+	{"id": "rune", "icon": "🔥", "methods": ["dispel", "probe", "sacrifice", "disarm"], "extra_methods": ["force", "volunteer"], "puzzles": ["rune", "riddle"], "extra_puzzles": ["wires", "tiles"]},
 ]
+const NATIVE_WEIGHT := 4.0
+const EXTRA_WEIGHT := 1.0
 const PUZZLES := ["rune", "wires", "riddle", "tiles"]
 const PUZZLE_ICONS := {"rune": "ᚱ", "wires": "🧵", "riddle": "📜", "tiles": "▦"}
 const SACRIFICE_EXCLUDED := ["key"]      # tout objet du sac peut être sacrifié, sauf les clés
@@ -108,9 +111,49 @@ static func puzzle_enabled(s: Dictionary, id: String) -> bool:
 		"tiles": return float(s.puzzleTilesOn) > 0.5
 	return false
 
+## Offres déjà tirées dans la partie (tous les niveaux du donjon) : {"methods": {id: n}, "puzzles": {id: n}}. Sert à varier les offres : plus une méthode
+## ou un puzzle a déjà été proposé, moins il a de chances de l'être de nouveau. Rien n'est ajouté à la sauvegarde : on relit les offres retenues (`trapOffer`).
+static func seen_offers(gs: GameState) -> Dictionary:
+	var m := {}
+	var p := {}
+	for lid in gs.level_states:
+		var items: Dictionary = (gs.level_states[lid] as Dictionary).get("items_state", {})
+		for iid in items:
+			var o = (items[iid] as Dictionary).get("trapOffer")
+			if o is Dictionary:
+				for id in o.get("methods", []):
+					m[str(id)] = int(m.get(str(id), 0)) + 1
+				var pz := str(o.get("puzzle", ""))
+				if pz != "":
+					p[pz] = int(p.get(pz, 0)) + 1
+	return {"methods": m, "puzzles": p}
+
+## Tirage pondéré sans remise de `n` éléments : poids de base / (1 + déjà proposés)³.
+static func _weighted_pick(pool: Array, base: Dictionary, seen: Dictionary, n: int) -> Array:
+	var left: Array = pool.duplicate()
+	var out: Array = []
+	while out.size() < n and not left.is_empty():
+		var ws: Array = []
+		var tot := 0.0
+		for id in left:
+			var w := float(base.get(id, 1.0)) / pow(1.0 + float(seen.get(id, 0)), 3.0)
+			ws.append(w)
+			tot += w
+		var r := GameRng.f("trap") * tot
+		var k := left.size() - 1
+		for i in left.size():
+			r -= float(ws[i])
+			if r < 0.0:
+				k = i
+				break
+		out.append(left[k])
+		left.remove_at(k)
+	return out
+
 ## Offre d'un piège : le type, 2 à 4 méthodes et, une fois sur deux environ, un puzzle. Tirée une seule fois par piège :
 ## `state` (l'état du piège dans le niveau, sauvegardé) la retient, et le piège propose ensuite toujours les mêmes choix.
-static func draw_offer(s: Dictionary, item: Dictionary, state: Dictionary) -> Dictionary:
+## `seen` (voir `seen_offers`) rend moins probables les méthodes et puzzles déjà proposés ailleurs dans le donjon.
+static func draw_offer(s: Dictionary, item: Dictionary, state: Dictionary, seen: Dictionary = {}) -> Dictionary:
 	if not debug_offer.is_empty():
 		return {"kind": kind_by_id(str(debug_offer.get("kind", "spikes"))), "methods": (debug_offer.get("methods", []) as Array).duplicate(),
 			"puzzle": str(debug_offer.get("puzzle", ""))}
@@ -118,16 +161,28 @@ static func draw_offer(s: Dictionary, item: Dictionary, state: Dictionary) -> Di
 	if saved is Dictionary and saved.has("kind") and saved.get("methods") is Array:
 		return {"kind": kind_by_id(str(saved.kind)), "methods": (saved.methods as Array).duplicate(), "puzzle": str(saved.get("puzzle", ""))}
 	var kind := kind_of(item)
-	var pool: Array = kind.methods.duplicate()
-	GameRng.shuffle("trap", pool)
-	var methods: Array = pool.slice(0, mini(int(s.methodCount), pool.size()))
+	var base := {}
+	var pool: Array = []
+	for id in kind.methods:
+		base[id] = NATIVE_WEIGHT
+		pool.append(id)
+	for id in kind.get("extra_methods", []):
+		base[id] = EXTRA_WEIGHT
+		pool.append(id)
+	var methods: Array = _weighted_pick(pool, base, seen.get("methods", {}), mini(int(s.methodCount), pool.size()))
 	var puzzle := ""
+	var pbase := {}
 	var pz: Array = []
 	for p in kind.puzzles:
 		if puzzle_enabled(s, p):
+			pbase[p] = NATIVE_WEIGHT
+			pz.append(p)
+	for p in kind.get("extra_puzzles", []):
+		if puzzle_enabled(s, p):
+			pbase[p] = EXTRA_WEIGHT
 			pz.append(p)
 	if not pz.is_empty() and GameRng.f("trap") * 100.0 < float(s.puzzleChancePct):
-		puzzle = str(pz[GameRng.i("trap") % pz.size()])
+		puzzle = str(_weighted_pick(pz, pbase, seen.get("puzzles", {}), 1)[0])
 	state["trapOffer"] = {"kind": kind.id, "methods": methods.duplicate(), "puzzle": puzzle}
 	return {"kind": kind, "methods": methods, "puzzle": puzzle}
 

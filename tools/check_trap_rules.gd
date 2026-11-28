@@ -54,6 +54,31 @@ func _ready() -> void:
 		if o1.methods != o2.methods or o1.puzzle != o2.puzzle or o1.kind.id != o2.kind.id:
 			bad += 1
 			print("offre instable ", o1, o2)
+	# diversité : sur un donjon de 12 pièges (offres cumulées), la plupart des méthodes sont proposées et aucune ne l'est partout
+	var tot_distinct := 0
+	var tot_max_share := 0.0
+	var runs := 100
+	for r in runs:
+		var seen := {"methods": {}, "puzzles": {}}
+		var cnt := {}
+		for t in 12:
+			var st := {}
+			var o: Dictionary = TR.draw_offer(s, {"id": "d%d_%d" % [r, t], "trapKind": ["spikes", "dart", "pit", "gas", "rune"][t % 5]}, st, seen)
+			if (o.methods as Array).size() != 3:
+				bad += 1
+			for m in o.methods:
+				seen.methods[m] = int(seen.methods.get(m, 0)) + 1
+				cnt[m] = int(cnt.get(m, 0)) + 1
+			if str(o.puzzle) != "":
+				seen.puzzles[o.puzzle] = int(seen.puzzles.get(o.puzzle, 0)) + 1
+		tot_distinct += cnt.size()
+		var mx := 0
+		for m in cnt:
+			mx = maxi(mx, int(cnt[m]))
+		tot_max_share += float(mx) / 12.0
+	print("méthodes distinctes par donjon (sur 7) : ", float(tot_distinct) / runs, " ; part de la plus fréquente : ", tot_max_share / runs)
+	if float(tot_distinct) / runs < 6.5:
+		bad += 1
 	var minc := 99
 	for n in [3, 4, 5, 6]:
 		for t in 300:

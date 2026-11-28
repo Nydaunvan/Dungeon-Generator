@@ -706,7 +706,7 @@ func _prompt_trap(it: Dictionary) -> void:
 		for c in gs.alive_party():
 			out.append(_hit_for(it, c, mult))
 		return out
-	var ctx := {"gs": gs, "s": s, "bd": trap_breakdown(), "offer": TrapRules.draw_offer(s, it, gs.item_state(_lid(), str(it.id))),
+	var ctx := {"gs": gs, "s": s, "bd": trap_breakdown(), "offer": TrapRules.draw_offer(s, it, gs.item_state(_lid(), str(it.id)), TrapRules.seen_offers(gs)),
 		"hit_random": hit_random, "hit_char": hit_char, "hit_all": hit_all}
 	var m := TrapModal.open(host, it, ctx)
 	Flows.open("trap", m, func(a: Variant): m.apply_input(a as Array), null, func(a: Variant): return a is Array and m.can_input(a as Array))
