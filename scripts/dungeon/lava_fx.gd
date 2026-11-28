@@ -536,7 +536,7 @@ static func add(view: LevelView, level: Dictionary, grid: DungeonGrid, theme: St
 			var bl := OmniLight3D.new()
 			bl.position = bp
 			bl.light_color = Color(1.0, 0.42, 0.14)
-			bl.light_energy = 1.1
+			bl.light_energy = 0.45
 			bl.omni_range = 5.0
 			bl.omni_attenuation = 1.6
 			bl.shadow_enabled = false

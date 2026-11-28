@@ -95,7 +95,7 @@ static func select(grid: DungeonGrid, level: Dictionary, niches: Dictionary, for
 						s = 0.95 if (hh >> 20) % 2 == 0 else -0.95
 					else:
 						s = (_f(hh, 1) - 0.5) * 0.5
-					out["%d,%d,%d,%d" % [x, y, d.x, d.y]] = {"x": x, "y": y, "d": d, "hh": hh, "s": s, "tc": -0.5 + _f(hh, 2) * 0.28, "depth": 1.15 + _f(hh, 3) * 0.45}
+					out["%d,%d,%d,%d" % [x, y, d.x, d.y]] = {"x": x, "y": y, "d": d, "hh": hh, "s": s, "tc": -0.5 + _f(hh, 2) * 0.28, "depth": 1.30 + _f(hh, 3) * 0.40}
 					taken.append(cell)
 					break
 	_cache_key = key
@@ -115,7 +115,7 @@ static func anchor(sp: Dictionary) -> Vector3:
 	var d: Vector2i = sp.d
 	var dv := Vector3(d.x, 0.0, d.y)
 	var right := Vector3.UP.cross(-dv)
-	return Vector3(int(sp.x) * CELL, 0.0, int(sp.y) * CELL) + dv * (HALF + 0.55) + right * float(sp.s) + Vector3(0, HALF + float(sp.tc) + 0.2, 0)
+	return Vector3(int(sp.x) * CELL, 0.0, int(sp.y) * CELL) + dv * (HALF + 0.9) + right * float(sp.s) + Vector3(0, HALF + float(sp.tc) + 0.2, 0)
 
 # ------------------------------------------------------------------ maillage
 
@@ -172,7 +172,7 @@ static func build(parts: Dictionary, counts: Dictionary, sp: Dictionary) -> void
 		if absf(absf(qt) - 2.0) < 1e-3:
 			qt = 2.0 if qt > 0.0 else -2.0
 		qq.append(Vector2(qs, qt))
-		rr.append(Vector2(s0 + (ps - s0) * 0.80, tc + (pt - tc) * 0.78 - (0.12 if sn < -0.3 else 0.0)))
+		rr.append(Vector2(s0 + (ps - s0) * 0.72, tc + (pt - tc) * 0.66 - 0.12))      # le tunnel se resserre : la lave n'est qu'un éclat au fond
 	var P := func(v: Vector2, z: float) -> Vector3: return wc + right * v.x + Vector3.UP * v.y + dv * z
 	var wuv := func(v: Vector2) -> Vector2: return Vector2((v.x + HALF) / CELL, 1.0 - (v.y + HALF) / CELL)
 	var piv: Vector3 = P.call(Vector2(s0, tc), depth * 0.5)
@@ -189,7 +189,7 @@ static func build(parts: Dictionary, counts: Dictionary, sp: Dictionary) -> void
 		# ébrasement : de l'ouverture au fond (pierre en haut et sur les côtés, magma en rampe dans le bas)
 		var ai := fposmod(float(angs[i]), TAU)
 		var aj := fposmod(float(angs[j]), TAU)
-		var lower: bool = ai > PI * 1.1 and ai < PI * 1.9 and aj > PI * 1.1 and aj < PI * 1.9 and aj > ai
+		var lower: bool = ai > PI * 1.1 and ai < PI * 1.9 and aj > PI * 1.1 and aj < PI * 1.9 and aj > ai and false      # plus de rampe de lave : la lave reste au fond, tout l'ébrasement est en pierre
 		var r0: Vector2 = rr[i]
 		var r1: Vector2 = rr[j]
 		var seg := a0.distance_to(a1)
@@ -211,7 +211,7 @@ static func build(parts: Dictionary, counts: Dictionary, sp: Dictionary) -> void
 			_tri(wall, A, B, C, toward, Vector2(u0, 0.0), Vector2(u1, 0.0), Vector2(u1, depth / CELL))
 			_tri(wall, A, C, D, toward, Vector2(u0, 0.0), Vector2(u1, depth / CELL), Vector2(u0, depth / CELL))
 		# fond : nappe de lave
-		_tri(magma, P.call(Vector2(s0, tc), depth), D, C, n, Vector2(1.0, 0.0), Vector2(0.9, 0.0), Vector2(0.9, 0.0))
+		_tri(magma, P.call(Vector2(s0, tc), depth), D, C, n, Vector2(1.0, 0.0), Vector2(0.55, 0.0), Vector2(0.55, 0.0))
 	counts["wall"] += 2 * N_ANG * 2
 	counts["magma"] += 2 * N_ANG
 
