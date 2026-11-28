@@ -23,8 +23,12 @@ const CLOTH := Color("5a4632")
 const SKIN := Color("c8a07c")
 const RUNE_COL := Color("a8741f")
 
-static func _blk(b: PropMeshes.B, ctr: Vector3, hs: Vector3, col: Color, sd: int, bev := 0.012) -> void:
-	PropCraft._sb(b, ctr, hs, col, sd, bev)
+static func _blk(b: PropMeshes.B, ctr: Vector3, hs: Vector3, col: Color, sd: int, bev := 0.012, wood := false) -> void:
+	if wood:
+		PropCraft._sb(b, ctr, hs, col, sd, bev)      # bois PBR
+	else:
+		b.m = MATTE
+		PropGothic.bbox(b, ctr, hs, minf(bev, 0.45 * minf(hs.x, minf(hs.y, hs.z))), col, sd, 0.003)
 
 static func _stone(b: PropMeshes.B) -> void:
 	b.matte_stone = true
@@ -37,10 +41,10 @@ static func bell_frame(b: PropMeshes.B) -> void:
 	_stone(b)
 	for sx in [-1.0, 1.0]:
 		_blk(b, Vector3(sx * 0.58, 0.04, 0.0), Vector3(0.2, 0.04, 0.28), ST_D, 21 if sx < 0 else 22, 0.015)
-		_blk(b, Vector3(sx * 0.58, 1.02, 0.0), Vector3(0.07, 0.98, 0.07), WOOD, 23 if sx < 0 else 24, 0.012)
-		_blk(b, Vector3(sx * 0.58, 0.3, 0.14), Vector3(0.05, 0.035, 0.13), WOOD_D, 25 if sx < 0 else 26, 0.008)       # contrefiche
+		_blk(b, Vector3(sx * 0.58, 1.02, 0.0), Vector3(0.07, 0.98, 0.07), WOOD, 23 if sx < 0 else 24, 0.012, true)
+		_blk(b, Vector3(sx * 0.58, 0.3, 0.14), Vector3(0.05, 0.035, 0.13), WOOD_D, 25 if sx < 0 else 26, 0.008, true)       # contrefiche
 		b.rbox(Vector3(sx * 0.46, 1.72, 0.0), Vector3(0.035, 0.17, 0.035), WOOD_D, Basis(Vector3(0, 0, 1), -sx * 0.7))   # jambe de force
-	_blk(b, Vector3(0, 1.98, 0.0), Vector3(0.7, 0.07, 0.08), WOOD, 27, 0.014)
+	_blk(b, Vector3(0, 1.98, 0.0), Vector3(0.7, 0.07, 0.08), WOOD, 27, 0.014, true)
 	b.m = METAL
 	for sx in [-1.0, 1.0]:
 		b.box(Vector3(sx * 0.58, 1.98, 0.0), Vector3(0.09, 0.09, 0.012), IRON)         # collier de fer
@@ -51,7 +55,7 @@ static func bell_frame(b: PropMeshes.B) -> void:
 
 ## Corps de la cloche, suspendu : le sommet est à l'origine (pivot), la lèvre à 0,68 m plus bas. `pitch` 0 grave (grande), 1 médiane, 2 aiguë (petite).
 static func bell_body(b: PropMeshes.B, pitch: int) -> void:
-	b.m = METAL
+	b.m = PropMeshes.S_BRASS
 	var k: float = [1.28, 1.0, 0.76][clampi(pitch, 0, 2)]
 	var prof: Array = []
 	for p in [[0.0, 0.0], [0.05, 0.0], [0.07, -0.05], [0.1, -0.15], [0.13, -0.27], [0.17, -0.4], [0.215, -0.52], [0.26, -0.6], [0.3, -0.655], [0.315, -0.685], [0.295, -0.69], [0.255, -0.665], [0.0, -0.6]]:
@@ -199,7 +203,7 @@ static func scale_base(b: PropMeshes.B) -> void:
 
 ## Fléau (origine = pivot, longueur 1,4 m) et crochets d'extrémité.
 static func scale_beam(b: PropMeshes.B) -> void:
-	b.m = METAL
+	b.m = PropMeshes.S_BRASS
 	b.box(Vector3(0, 0, 0), Vector3(0.7, 0.025, 0.02), IRON_L)
 	b.rbox(Vector3(0, 0.09, 0), Vector3(0.012, 0.09, 0.012), IRON, Basis.IDENTITY)
 	b.ellipsoid(Vector3(0, 0.19, 0), Vector3(0.025, 0.025, 0.025), BRONZE, 8, 5)
@@ -210,7 +214,7 @@ static func scale_beam(b: PropMeshes.B) -> void:
 
 ## Plateau : l'origine est le crochet, trois chaînes descendent à la coupelle (0,6 m plus bas).
 static func scale_pan(b: PropMeshes.B) -> void:
-	b.m = METAL
+	b.m = PropMeshes.S_BRASS
 	for k in 3:
 		var a := TAU * float(k) / 3.0
 		b.frustum(Vector3(0, 0, 0), Vector3(sin(a) * 0.26, -0.58, cos(a) * 0.26), 0.006, 0.006, 4, IRON, false)

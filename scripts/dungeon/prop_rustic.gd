@@ -27,7 +27,7 @@ static func barrel(b: PropMeshes.B, v: int) -> void:
 	var H := 0.95
 	var ns := 20
 	var rings := 12
-	b.m = MATTE
+	b.m = PropMeshes.S_WOOD
 	# fond intérieur sombre : on le voit entre les douelles
 	var inner: Array = []
 	for i in rings + 1:
@@ -86,13 +86,13 @@ static func barrel(b: PropMeshes.B, v: int) -> void:
 		b.lathe([Vector2(0.0, 0.0), Vector2(0.03, 0.0), Vector2(0.03, 0.12), Vector2(0.0, 0.12)], 8, Color("b08a30"), tp + Vector3(0.0, 0.0, 0.0), 0.0, 0.0, true, 1.0, 1.0)
 		b.box(tp + Vector3(0.0, 0.0, 0.06), Vector3(0.012, 0.012, 0.06), Color("b08a30"))
 		b.box(tp + Vector3(0.0, 0.14, 0.0), Vector3(0.045, 0.012, 0.012), Color("b08a30"))
-	b.m = MATTE
+	b.m = PropMeshes.S_WOOD
 
 # ------------------------------------------------------------------ caisse
 
 ## Caisse : montants d'angle, trois planches par face (joints, clous), renfort en croix, couvercle à planches et tasseaux, équerres de fer ; v1 : couvercle entrouvert sur de la paille.
 static func crate(b: PropMeshes.B, v: int) -> void:
-	b.m = MATTE
+	b.m = PropMeshes.S_WOOD
 	b.box(Vector3(0, 0.5, 0), Vector3(0.43, 0.43, 0.43), Color("1a1008"))      # fond sombre derrière les joints
 	for sx in [-1.0, 1.0]:
 		for sz in [-1.0, 1.0]:
@@ -140,7 +140,7 @@ static func crate(b: PropMeshes.B, v: int) -> void:
 		for x in [-0.34, 0.34]:
 			b.ellipsoid(Vector3(x, float(n[1]), 0.472), Vector3(0.011, 0.011, 0.006), IRON_L, 5, 3)
 		b.xf = o4
-	b.m = MATTE
+	b.m = PropMeshes.S_WOOD
 
 # ------------------------------------------------------------------ sac
 
@@ -196,7 +196,7 @@ static func jar(b: PropMeshes.B) -> void:
 
 ## Tabouret : assise ronde chanfreinée, trois pieds évasés et tourillons.
 static func stool(b: PropMeshes.B) -> void:
-	b.m = MATTE
+	b.m = PropMeshes.S_WOOD
 	b.lathe([Vector2(0.0, 0.43), Vector2(0.19, 0.43), Vector2(0.21, 0.45), Vector2(0.21, 0.47), Vector2(0.19, 0.49), Vector2(0.0, 0.49)], 16, PropMeshes.B.sh(WOOD, 1.08), Vector3.ZERO, 0.05, 0.0, true)
 	for k in 3:
 		var a := TAU * float(k) / 3.0 + 0.3
@@ -331,21 +331,34 @@ static func mushrooms(b: PropMeshes.B, v: int) -> void:
 
 ## Bougie : dans une soucoupe de laiton à bord relevé, cire coulée en filets et en flaque, mèche noircie (la flamme est posée par RoomProps).
 static func candle(b: PropMeshes.B, v: int) -> void:
-	b.m = METAL
-	b.lathe([Vector2(0.0, 0.0), Vector2(0.09, 0.0), Vector2(0.12, 0.018), Vector2(0.125, 0.032), Vector2(0.105, 0.028), Vector2(0.07, 0.022), Vector2(0.0, 0.026)], 14, Color("b08a30"), Vector3.ZERO, 0.0, 0.0, true)
-	b.lathe([Vector2(0.0, 0.026), Vector2(0.032, 0.026), Vector2(0.03, 0.05), Vector2(0.0, 0.05)], 8, Color("b08a30"))
-	b.m = MATTE
-	var wax := Color("eee3c4")
-	b.lathe([Vector2(0.0, 0.026), Vector2(0.088, 0.026), Vector2(0.095, 0.032), Vector2(0.07, 0.04), Vector2(0.0, 0.042)], 12, PropMeshes.B.sh(wax, 0.95), Vector3.ZERO, 0.0, 0.18, true)      # flaque
-	b.lathe([Vector2(0.0, 0.0), Vector2(0.04, 0.0), Vector2(0.0405, 0.34), Vector2(0.036, 0.365), Vector2(0.0, 0.375)], 12, wax, Vector3(0, 0.04, 0), 0.0, 0.1, true)
-	for k in 3:
-		var a := TAU * float(k) / 3.0 + 0.5
-		var hh := 0.1 + 0.07 * PropMeshes.B.h(k, v, 71)
-		b.ellipsoid(Vector3(sin(a) * 0.04, 0.4 - hh * 0.5, cos(a) * 0.04), Vector3(0.011, hh * 0.5, 0.011), PropMeshes.B.sh(wax, 1.0), 6, 4)
-		b.ellipsoid(Vector3(sin(a) * 0.04, 0.4 - hh, cos(a) * 0.04), Vector3(0.014, 0.014, 0.014), wax, 6, 3)
-	b.box(Vector3(0, 0.395, 0), Vector3(0.0035, 0.022, 0.0035), Color("1a1410"))
+	var BR := Color("b88c34")
+	var BRD := Color("8f6a22")
+	var WX := Color("eee3c4")
+	b.m = PropMeshes.S_BRASS
+	# socle large à tore et godron, tige tournée à perles, coupelle à rebord relevé, anneau de prise
+	b.lathe([Vector2(0.0, 0.0), Vector2(0.092, 0.0), Vector2(0.118, 0.01), Vector2(0.126, 0.02), Vector2(0.122, 0.03), Vector2(0.1, 0.034), Vector2(0.075, 0.03), Vector2(0.05, 0.036),
+		Vector2(0.03, 0.05), Vector2(0.026, 0.07), Vector2(0.034, 0.078), Vector2(0.026, 0.088), Vector2(0.0, 0.09)], 32, BR, Vector3.ZERO, 0.0, 0.0, true)
+	b.hoop(0.118, 0.014, 0.006, 0.006, BRD, 32)
+	b.hoop(0.098, 0.032, 0.004, 0.004, BRD, 32)
+	var ring := PropGothic.bezier(Vector3(0.115, 0.026, 0.0), Vector3(0.2, 0.08, 0.0), Vector3(0.21, -0.05, 0.0), Vector3(0.11, 0.012, 0.0), 14)
+	PropGothic.tube(b, ring, 0.011, 0.011, BR, 8)
+	b.lathe([Vector2(0.0, 0.0), Vector2(0.056, 0.0), Vector2(0.062, 0.006), Vector2(0.05, 0.014), Vector2(0.0, 0.012)], 24, BR, Vector3(0, 0.066, 0), 0.0, 0.0, true)       # bobèche
+	b.m = PropMeshes.S_WAX
+	b.lathe([Vector2(0.0, 0.0), Vector2(0.066, 0.0), Vector2(0.074, 0.006), Vector2(0.06, 0.014), Vector2(0.0, 0.014)], 24, PropMeshes.B.sh(WX, 0.95), Vector3(0, 0.074, 0), 0.0, 0.2, true)      # flaque figée
+	# fût de cire : léger fuseau, sommet fondu en cratère, bord irrégulier
+	b.lathe([Vector2(0.0, 0.0), Vector2(0.042, 0.0), Vector2(0.0425, 0.18), Vector2(0.039, 0.3), Vector2(0.04, 0.346), Vector2(0.036, 0.362), Vector2(0.026, 0.352), Vector2(0.018, 0.34), Vector2(0.0, 0.338)],
+		28, WX, Vector3(0, 0.086, 0), 0.0, 0.09, true)
+	for k in 5:        # coulures : fuseau aminci et goutte arrondie, orientées au hasard de la variante
+		var a := TAU * float(k) / 5.0 + 0.4 + PropMeshes.B.h(k, v, 70) * 0.8
+		var hh := 0.07 + 0.11 * PropMeshes.B.h(k, v, 71)
+		var rr := 0.0425 + 0.0015
+		b.ellipsoid(Vector3(sin(a) * rr, 0.43 - hh * 0.5, cos(a) * rr), Vector3(0.0085, hh * 0.5, 0.0085), PropMeshes.B.sh(WX, 1.0), 8, 5)
+		b.ellipsoid(Vector3(sin(a) * rr, 0.43 - hh, cos(a) * rr), Vector3(0.0125, 0.013, 0.0125), WX, 8, 4)
+	# mèche : fil noirci recourbé
+	b.m = PropMeshes.MATTE
+	var wick := PropGothic.bezier(Vector3(0, 0.42, 0), Vector3(0, 0.45, 0), Vector3(0.004, 0.46, 0.002), Vector3(0.008, 0.452, 0.003), 6)
+	PropGothic.tube(b, wick, 0.0032, 0.002, Color("1a1410"), 5)
 
-# ------------------------------------------------------------------ pierre et bois travaillés
 
 static func _sb(b: PropMeshes.B, ctr: Vector3, hs: Vector3, col: Color, seedv := 0, bev := 0.02) -> void:
 	PropGothic.bbox(b, ctr, hs, minf(bev, minf(hs.x, minf(hs.y, hs.z)) * 0.45), col, seedv, 0.004)
@@ -451,7 +464,7 @@ static func skull(b: PropMeshes.B, p: Vector3, yaw: float) -> void:
 
 ## Râtelier d'armes : montants et lisses chanfreinés, ferrures ; v0 : quatre lances à fer en feuille, douille et fanion ; v1 : épées sur chevilles.
 static func weapon_rack(b: PropMeshes.B, v: int) -> void:
-	b.m = MATTE
+	b.m = PropMeshes.S_WOOD
 	for sx in [-0.8, 0.8]:
 		_sb(b, Vector3(sx, 0.95, -0.1), Vector3(0.055, 0.95, 0.045), DARK, 1 + int(sx * 3), 0.012)
 		_sb(b, Vector3(sx, 1.95, -0.1), Vector3(0.08, 0.03, 0.06), WOOD, 3 + int(sx * 3), 0.01)
@@ -462,7 +475,7 @@ static func weapon_rack(b: PropMeshes.B, v: int) -> void:
 			b.m = METAL
 			for sx in [-0.8, 0.8]:
 				b.box(Vector3(sx, y, -0.075), Vector3(0.075, 0.03, 0.004), IRON)
-			b.m = MATTE
+			b.m = PropMeshes.S_WOOD
 		for k in 4:
 			_spear(b, 0.05, 1.85 + 0.12 * float(k % 2), -0.55 + 0.37 * float(k), 0.03 + 0.02 * float(k % 2), 0.02 * float(1 - (k % 2) * 2), k)
 	else:
@@ -474,7 +487,7 @@ static func weapon_rack(b: PropMeshes.B, v: int) -> void:
 			var o := b.push(Transform3D(Basis(Vector3(0, 0, 1), PI * 0.5), Vector3(0.62 + 0.05 * float(k % 2), y, 0.05)))
 			PropMeshes._sword(b, 0.7 - 0.05 * float(k))
 			b.xf = o
-	b.m = MATTE
+	b.m = PropMeshes.S_WOOD
 
 static func _spear(b: PropMeshes.B, y0: float, y1: float, x: float, z: float, lean: float, k: int) -> void:
 	var o := b.push(Transform3D(Basis(Vector3(0, 0, 1), lean), Vector3(x, y0, z)))
@@ -571,5 +584,5 @@ static func sconce(b: PropMeshes.B) -> void:
 	var brace := PropGothic.bezier(Vector3(0, -0.13, 0.03), Vector3(0, -0.14, 0.14), Vector3(0, -0.12, 0.2), Vector3(0, -0.05, 0.235), 8)
 	PropGothic.tube(b, brace, 0.01, 0.009, IRON, 5)
 	b.lathe([Vector2(0.0, 0.0), Vector2(0.06, 0.0), Vector2(0.078, 0.05), Vector2(0.068, 0.062), Vector2(0.03, 0.04), Vector2(0.0, 0.035)], 12, IRON, Vector3(0, -0.02, 0.24), 0.0, 0.0, true)
-	b.m = MATTE
-	b.lathe([Vector2(0.034, 0.035), Vector2(0.034, 0.26), Vector2(0.0, 0.265)], 8, Color("e8dcc0"), Vector3(0, -0.02, 0.24), 0.0, 0.1, true)
+	b.m = PropMeshes.S_WAX
+	b.lathe([Vector2(0.034, 0.035), Vector2(0.034, 0.25), Vector2(0.029, 0.262), Vector2(0.02, 0.254), Vector2(0.0, 0.252)], 20, Color("e8dcc0"), Vector3(0, -0.02, 0.24), 0.0, 0.08, true)

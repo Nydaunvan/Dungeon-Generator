@@ -775,3 +775,10 @@ Tout est un objet de niveau (`lvl.items`, champ `type`) : sauvegarde, rejeu et a
 
 **Génération.** `MechEvents.place` (`scripts/rules/mech_events.gd`, appelé après `_place_pendulums`) : générateur à part seedé par `hash("mech|" + id du niveau)` — aucun tirage du hasard général, donc carte, monstres et butin d'une graine ne changent pas (testé par `check_mech_events`, chance à 0 contre défaut). Réglages `TrapRules.DEFAULTS` : `mechChancePct` (50), `mechMinLevel` (1), `mechMaxPerLevel` (2) et un poids `mechW_*` par famille ; carte « Événements de donjon » du panneau des pièges. Chaque événement ajoute seulement des objets (aucune case de carte ne change) : éléments groupés dans un même coin (≤ 9 pas), plaque d'indice sur un mur plus près de l'arrivée que le groupe, dalles/braseros/cloches/statues hors du chemin forcé, récompense = coffre caché (`startHidden`) révélé par le dernier élément. Cul-de-sac pour le mur fissuré, clé de cage ailleurs sur le niveau, corde de la fosse placée AVANT la fosse. Désactivé dans l'ancien labyrinthe (`legacy_layout`, pas de coffres). Tests : `check_mechanisms` (règles), `check_admin_mech` (atelier), `check_mech_events` (génération) ; capture : `tools/shot_mech.gd -- kind=bells`.
 
+
+## Accessoires HD : matériaux PBR procéduraux (PropTex)
+
+- `scripts/dungeon/prop_tex.gd` génère à la volée (FastNoiseLite, mis en cache par type) des matériaux PBR : bois, cuir, papier, cire, laiton (albedo + normal + rugosité).
+- `PropMeshes.B` expose les surfaces `S_WOOD`, `S_LEATHER`, `S_PAPER`, `S_WAX`, `S_BRASS` (en plus de MATTE/METAL/GLOW/SURF_STONE/SURF_GOLD) ; `NS = 10`.
+- Bibliothèque (livres en tour de révolution, nervures, étiquettes), bougies (cire coulante, mèche), bougeoirs/candélabres (laiton), tables, bancs, tonneaux, caisses, établis, étal et cloches/balance de mécanismes utilisent ces surfaces.
+- Rendu vérifié en GL Compatibility (pas Forward+). Aucun impact sur graines, sauvegardes ou déterminisme.

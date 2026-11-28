@@ -278,13 +278,15 @@ static func _book(b: PropMeshes.B, p: Vector3) -> void:
 const DARK_W := Color("3b2814")
 
 static func _candle_tray(b: PropMeshes.B, p: Vector3, h: float) -> void:
-	b.m = METAL
-	b.lathe([Vector2(0.0, 0.0), Vector2(0.09, 0.0), Vector2(0.1, 0.012), Vector2(0.075, 0.03), Vector2(0.045, 0.036), Vector2(0.0, 0.034)], 14, BRONZE, p, 0.0, 0.0, true)
-	b.m = MATTE
-	b.lathe([Vector2(0.036, 0.03), Vector2(0.038, h * 0.5), Vector2(0.034, h), Vector2(0.0, h + 0.006)], 10, Color("e6dcbc"), p, 0.0, 0.06, true)
-	b.lathe([Vector2(0.034, 0.03), Vector2(0.05, 0.036), Vector2(0.038, 0.07), Vector2(0.03, 0.05)], 8, Color("d8cca8"), p + Vector3(0.0, 0.0, 0.0), 0.0, 0.2, true)      # cire coulée au pied
+	b.m = PropMeshes.S_BRASS
+	b.lathe([Vector2(0.0, 0.0), Vector2(0.09, 0.0), Vector2(0.1, 0.012), Vector2(0.075, 0.03), Vector2(0.045, 0.036), Vector2(0.0, 0.034)], 28, BRONZE, p, 0.0, 0.0, true)
+	b.hoop(0.095, 0.01, 0.004, 0.004, Color("8f6a22"), 28)
+	b.m = PropMeshes.S_WAX
+	b.lathe([Vector2(0.036, 0.03), Vector2(0.038, h * 0.5), Vector2(0.034, h - 0.01), Vector2(0.026, h + 0.002), Vector2(0.012, h - 0.006), Vector2(0.0, h - 0.008)], 22, Color("e6dcbc"), p, 0.0, 0.06, true)
+	b.lathe([Vector2(0.034, 0.03), Vector2(0.05, 0.036), Vector2(0.038, 0.07), Vector2(0.03, 0.05)], 14, Color("d8cca8"), p + Vector3(0.0, 0.0, 0.0), 0.0, 0.2, true)      # cire coulée au pied
+	b.m = PropMeshes.MATTE
+	b.box(p + Vector3(0, h + 0.012, 0), Vector3(0.002, 0.012, 0.002), Color("1a1410"))
 
-# ------------------------------------------------------------------ candélabre en fer forgé
 
 ## Bougies de chaque variante : [x, hauteur de la coupelle, hauteur de la bougie].
 const LIGHTS := [
@@ -340,8 +342,11 @@ static func candelabra(b: PropMeshes.B, v: int) -> void:
 		var yc := float(l[1])
 		var hc := float(l[2])
 		var cw := PropMeshes.B.jit(Color("e4d9b8"), 0.07, v * 5 + vi)
-		b.lathe([Vector2(0.03, yc + 0.02), Vector2(0.032, yc + hc * 0.5), Vector2(0.028 + 0.004 * PropMeshes.B.h(vi, v, 2), yc + hc), Vector2(0.0, yc + hc + 0.006)], 10, cw, Vector3(x, 0, 0), 0.0, 0.08, true)
-		b.lathe([Vector2(0.028, yc + hc * 0.6), Vector2(0.04, yc + hc * 0.55), Vector2(0.034, yc + hc * 0.3), Vector2(0.03, yc + hc * 0.3)], 6, PropMeshes.B.sh(cw, 0.92), Vector3(x + 0.0, 0, 0.0), 0.0, 0.3, true)      # coulure
+		b.m = PropMeshes.S_WAX
+		b.lathe([Vector2(0.03, yc + 0.02), Vector2(0.032, yc + hc * 0.5), Vector2(0.028 + 0.004 * PropMeshes.B.h(vi, v, 2), yc + hc - 0.004), Vector2(0.02, yc + hc + 0.002), Vector2(0.01, yc + hc - 0.004), Vector2(0.0, yc + hc - 0.005)], 20, cw, Vector3(x, 0, 0), 0.0, 0.08, true)
+		b.lathe([Vector2(0.028, yc + hc * 0.6), Vector2(0.04, yc + hc * 0.55), Vector2(0.034, yc + hc * 0.3), Vector2(0.03, yc + hc * 0.3)], 10, PropMeshes.B.sh(cw, 0.92), Vector3(x + 0.0, 0, 0.0), 0.0, 0.3, true)      # coulure
+		b.m = PropMeshes.MATTE
+		b.box(Vector3(x, yc + hc + 0.01, 0), Vector3(0.0022, 0.011, 0.0022), Color("1a1410"))
 		vi += 1
 
 # ------------------------------------------------------------------ mobilier de salle commune (bois ancien)
@@ -353,7 +358,7 @@ const W_G := Color("75664f")           # bois lessivé par l'usage (zones de pas
 
 ## Planche de bois : bloc chanfreiné ; `n` bandes longitudinales de teinte légèrement différente imitent le fil.
 static func _plank(b: PropMeshes.B, ctr: Vector3, hs: Vector3, bev: float, col: Color, seedv: int) -> void:
-	b.m = MATTE
+	b.m = PropMeshes.S_WOOD
 	bbox(b, ctr, hs, bev, col, seedv, 0.003)
 	var top := ctr.y + hs.y
 	var nb := 3
@@ -366,7 +371,7 @@ static func _plank(b: PropMeshes.B, ctr: Vector3, hs: Vector3, bev: float, col: 
 
 ## Table à tréteaux : plateau de planches inégales, traverses d'extrémité, tréteaux à pieds et semelle, entretoise chevillée.
 static func table(b: PropMeshes.B, w: float, d: float) -> void:
-	b.m = MATTE
+	b.m = PropMeshes.S_WOOD
 	var n := 5
 	var pw := d / float(n)
 	for i in n:
@@ -394,7 +399,7 @@ static func table(b: PropMeshes.B, w: float, d: float) -> void:
 
 ## Banc : assise épaisse sur deux semelles à jambes obliques, entretoise basse.
 static func bench(b: PropMeshes.B) -> void:
-	b.m = MATTE
+	b.m = PropMeshes.S_WOOD
 	bbox(b, Vector3(0, 0.44, 0), Vector3(1.5, 0.035, 0.15), 0.008, PropMeshes.B.jit(W_A, 0.1, 5), 31, 0.003)
 	b.box(Vector3(0.3, 0.4755, 0.02), Vector3(0.5, 0.0008, 0.03), W_G)      # zone polie par l'usage
 	b.box(Vector3(-0.55, 0.4755, -0.03), Vector3(0.35, 0.0008, 0.025), W_B)

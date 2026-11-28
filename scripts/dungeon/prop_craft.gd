@@ -23,32 +23,55 @@ const CREAM := Color("d8c9a0")
 const PAGE := Color("d9cba2")
 
 static func _sb(b: PropMeshes.B, ctr: Vector3, hs: Vector3, col: Color, seedv: int, bev := 0.006) -> void:
-	b.m = MATTE
+	b.m = PropMeshes.S_WOOD
 	PropGothic.bbox(b, ctr, hs, minf(bev, 0.45 * minf(hs.x, minf(hs.y, hs.z))), col, seedv, 0.003)
 
 # ------------------------------------------------------------------ bibliothèque
 
 const BOOK_PAL := [Color("7a2a2a"), Color("2a4a6a"), Color("3a5a2a"), Color("6a4a22"), Color("4a2a5a"), Color("8a6a2a"), Color("2f2f36"), Color("7a3a1a"), Color("224a48"), Color("5a1f33")]
 
+## Livre HD : bloc de pages en papier, dos bombé et plats en cuir grené, nerfs en relief, coins et filets de laiton, étiquette de titre aux lignes de texte, signet.
 static func _book(b: PropMeshes.B, x: float, y: float, bw: float, bh: float, bd: float, col: Color, k: int, lean: float) -> void:
 	var o := b.push(Transform3D(Basis(Vector3(0, 0, 1), lean), Vector3(x + bw * 0.5, y, 0.02)))
-	b.m = MATTE
-	b.box(Vector3(0, bh * 0.5, -0.004), Vector3(bw * 0.5 - 0.002, bh * 0.5 - 0.004, bd * 0.5 - 0.012), PAGE)           # tranche des pages
-	b.box(Vector3(0, bh * 0.5, bd * 0.5 - 0.008), Vector3(bw * 0.5, bh * 0.5, 0.009), col)                              # dos
-	b.box(Vector3(0, 0.003, 0.0), Vector3(bw * 0.5, 0.004, bd * 0.5), B.sh(col, 0.8))                                    # plat inférieur
-	b.box(Vector3(0, bh - 0.003, 0.0), Vector3(bw * 0.5, 0.004, bd * 0.5), B.sh(col, 0.85))                              # plat supérieur
-	b.box(Vector3(0, bh * 0.5, bd * 0.5 + 0.0008), Vector3(bw * 0.5 - 0.002, bh * 0.5 - 0.01, 0.0015), B.sh(col, 1.1))
+	var zf := bd * 0.5          # face du dos (vers +Z)
+	b.m = PropMeshes.S_PAPER
+	b.box(Vector3(0, bh * 0.5, -0.004), Vector3(bw * 0.5 - 0.003, bh * 0.5 - 0.006, bd * 0.5 - 0.014), PAGE)                  # bloc de pages
+	for j in 3:        # feuillets en relief sur la tranche de tête (lignes plus claires)
+		b.box(Vector3(0, bh - 0.0065, -0.004 + (float(j) - 1.0) * bd * 0.18), Vector3(bw * 0.5 - 0.004, 0.0008, 0.002), B.sh(PAGE, 1.06))
+	b.m = PropMeshes.S_LEATHER
+	b.lathe([Vector2(0.0, 0.002), Vector2(bw * 0.5, 0.002), Vector2(bw * 0.5, bh - 0.002), Vector2(0.0, bh - 0.002)], 12, col, Vector3(0, 0, zf - 0.012), 0.0, 0.0, true, 1.0, 0.34)      # dos bombé
+	b.box(Vector3(0, 0.0035, -0.002), Vector3(bw * 0.5, 0.0035, zf - 0.002), B.sh(col, 0.78))                              # plat inférieur
+	b.box(Vector3(0, bh - 0.0035, -0.002), Vector3(bw * 0.5, 0.0035, zf - 0.002), B.sh(col, 0.84))                         # plat supérieur
+	b.box(Vector3(-bw * 0.5 + 0.0015, bh * 0.5, -zf + 0.012), Vector3(0.0015, bh * 0.5, 0.004), B.sh(col, 0.7))              # charnière arrière
+	var nerfs := 2 + int(B.h(k, 4, 71) * 3.0)
+	if bw > 0.04:
+		for j in nerfs:            # nerfs en relief sur le dos
+			var ny := bh * (0.14 + 0.72 * float(j) / float(maxi(1, nerfs - 1)))
+			b.box(Vector3(0, ny, zf + 0.0075), Vector3(bw * 0.5 + 0.0006, 0.0038, 0.0032), B.sh(col, 0.9))
 	var style := int(B.h(k, 3, 71) * 4.0)
-	b.m = METAL
-	if style == 0:       # nerfs dorés
-		for j in 3:
-			b.box(Vector3(0, bh * (0.25 + 0.25 * float(j)), bd * 0.5 + 0.0028), Vector3(bw * 0.5, 0.004, 0.0012), GOLD)
-	elif style == 1:     # bandes de tête et de pied
-		b.box(Vector3(0, bh - 0.035, bd * 0.5 + 0.0028), Vector3(bw * 0.5, 0.003, 0.0012), GOLD)
-		b.box(Vector3(0, 0.035, bd * 0.5 + 0.0028), Vector3(bw * 0.5, 0.003, 0.0012), GOLD)
-	b.m = MATTE
-	if style >= 2 and bw > 0.04:     # étiquette de titre
-		b.box(Vector3(0, bh * 0.62, bd * 0.5 + 0.0024), Vector3(bw * 0.5 - 0.008, bh * 0.1, 0.001), CREAM)
+	b.m = PropMeshes.S_BRASS
+	if style == 0:       # filets dorés sur chaque nerf
+		for j in nerfs:
+			var ny := bh * (0.14 + 0.72 * float(j) / float(maxi(1, nerfs - 1)))
+			b.box(Vector3(0, ny, zf + 0.0107), Vector3(bw * 0.5 - 0.001, 0.0011, 0.0006), GOLD)
+	elif style == 1:     # bandes de tête et de pied et petit fleuron
+		b.box(Vector3(0, bh - 0.03, zf + 0.0082), Vector3(bw * 0.5, 0.003, 0.0012), GOLD)
+		b.box(Vector3(0, 0.03, zf + 0.0082), Vector3(bw * 0.5, 0.003, 0.0012), GOLD)
+		var fo := b.push(Transform3D(Basis(Vector3(0, 0, 1), PI * 0.25), Vector3(0, bh * 0.5, zf + 0.0088)))
+		b.box(Vector3.ZERO, Vector3(minf(0.012, bw * 0.28), minf(0.012, bw * 0.28), 0.0008), GOLD)
+		b.xf = fo
+	if bh > 0.32 and bw > 0.05:      # coins de laiton sur les grands volumes
+		for sy in [0.012, bh - 0.012]:
+			b.box(Vector3(0, sy, zf + 0.0075), Vector3(bw * 0.5 + 0.001, 0.009, 0.0032), BRASS)
+	if style >= 2 and bw > 0.04:     # étiquette de titre : cartouche en papier, deux lignes d'écriture
+		b.m = PropMeshes.S_PAPER
+		b.box(Vector3(0, bh * 0.62, zf + 0.0086), Vector3(bw * 0.5 - 0.008, bh * 0.1, 0.0009), CREAM)
+		b.m = PropMeshes.MATTE
+		b.box(Vector3(0, bh * 0.62 + bh * 0.04, zf + 0.0097), Vector3(bw * 0.5 - 0.014, 0.0012, 0.0004), DARK)
+		b.box(Vector3(0, bh * 0.62 - bh * 0.035, zf + 0.0097), Vector3(bw * 0.5 - 0.02 - 0.004 * B.h(k, 6, 72), 0.0012, 0.0004), DARK)
+	if B.h(k, 9, 73) < 0.14:         # signet de soie qui dépasse de la tranche
+		b.m = PropMeshes.S_LEATHER
+		b.box(Vector3(bw * 0.18, bh + 0.012, zf - 0.03), Vector3(0.004, 0.022, 0.0016), B.sh(RED, 1.2))
 	b.xf = o
 
 const B := PropMeshes.B
@@ -57,8 +80,9 @@ static func bookshelf(b: PropMeshes.B, v: int) -> void:
 	var w := 1.7
 	var d := 0.4
 	var hh := 2.5
-	b.m = MATTE
-	b.box(Vector3(0, hh * 0.5, -d * 0.5 + 0.02), Vector3(w * 0.5 - 0.05, hh * 0.5, 0.015), Color("2e1e0f"))
+	b.m = PropMeshes.S_WOOD
+	for k in 4:      # fond à planches verticales
+		b.box(Vector3(-w * 0.5 + 0.17 + float(k) * (w - 0.34) / 3.0, hh * 0.5, -d * 0.5 + 0.02), Vector3((w - 0.34) / 6.0 - 0.002, hh * 0.5 - 0.02, 0.015), B.sh(Color("2e1e0f"), 0.9 + 0.2 * B.h(k, v, 80)))
 	for sx in [-1.0, 1.0]:
 		_sb(b, Vector3(sx * (w * 0.5 - 0.04), hh * 0.5, 0.0), Vector3(0.04, hh * 0.5, d * 0.5), PropGothic.W_D, 41 if sx < 0.0 else 42, 0.008)
 		b.box(Vector3(sx * (w * 0.5 - 0.0795), hh * 0.5, d * 0.5 - 0.01), Vector3(0.002, hh * 0.5 - 0.1, 0.012), PropGothic.W_G)
@@ -68,11 +92,22 @@ static func bookshelf(b: PropMeshes.B, v: int) -> void:
 	_sb(b, Vector3(0, hh - 0.016, 0.0), Vector3(w * 0.5 + 0.035, 0.014, d * 0.5 + 0.035), PropGothic.W_B, 46, 0.006)
 	for k in 7:      # denticules sous la corniche
 		b.box(Vector3(-w * 0.45 + k * w * 0.15, hh - 0.04, d * 0.5 + 0.034), Vector3(0.025, 0.018, 0.006), PropGothic.W_D)
+	for k in 15:     # oves et fers de lance sur la doucine de la corniche
+		var ox := -w * 0.5 - 0.04 + (w + 0.08) * float(k) / 14.0
+		b.ellipsoid(Vector3(ox, hh - 0.0145, d * 0.5 + 0.038), Vector3(0.017, 0.011, 0.008), B.sh(PropGothic.W_G, 0.92), 8, 5)
+	for sx in [-1.0, 1.0]:      # montants cannelés : trois rainures sombres et chapiteau
+		for k in 3:
+			b.box(Vector3(sx * (w * 0.5 - 0.04) + (float(k) - 1.0) * 0.019, hh * 0.5 + 0.02, d * 0.5 + 0.0012), Vector3(0.004, hh * 0.5 - 0.17, 0.0012), PropGothic.W_D)
+		_sb(b, Vector3(sx * (w * 0.5 - 0.04), hh - 0.135, d * 0.5 + 0.004), Vector3(0.05, 0.02, 0.012), PropGothic.W_G, 47 if sx < 0.0 else 48, 0.005)
+		for fz in [-1.0, 1.0]:      # pieds en boule sous la plinthe
+			b.ellipsoid(Vector3(sx * (w * 0.5 - 0.06), 0.018, fz * (d * 0.5 - 0.05)), Vector3(0.035, 0.022, 0.035), PropGothic.W_D, 10, 6)
 	var levels := [0.16, 0.7, 1.24, 1.78]
 	for li in levels.size():
 		var y: float = levels[li]
 		_sb(b, Vector3(0, y - 0.022, 0.0), Vector3(w * 0.5 - 0.075, 0.022, d * 0.5 - 0.004), PropGothic.W_A, 50 + li, 0.005)
+		b.m = PropMeshes.S_WOOD
 		b.box(Vector3(0, y - 0.022, d * 0.5 + 0.0), Vector3(w * 0.5 - 0.075, 0.012, 0.006), PropGothic.W_G)               # rebord clair
+		b.frustum(Vector3(-w * 0.5 + 0.08, y - 0.006, d * 0.5 + 0.0045), Vector3(w * 0.5 - 0.08, y - 0.006, d * 0.5 + 0.0045), 0.0048, 0.0048, 6, B.sh(PropGothic.W_G, 1.1), false)      # petit jonc au bord de la planche
 		var x := -w * 0.5 + 0.1
 		var idx := v * 100 + li * 20
 		var limit := w * 0.5 - 0.1
@@ -127,12 +162,19 @@ static func _ornament(b: PropMeshes.B, p: Vector3, idx: int, v: int) -> void:
 		2:       # rouleaux de parchemin
 			for j in 3:
 				var z := -0.08 + 0.08 * float(j)
-				b.frustum(p + Vector3(-0.1, 0.045, z), p + Vector3(0.1, 0.045, z), 0.04, 0.04, 8, B.jit(Color("cdbd90"), 0.1, j + idx), true)
-				b.frustum(p + Vector3(-0.045, 0.045, z), p + Vector3(-0.025, 0.045, z), 0.043, 0.043, 8, RED, false)
+				b.m = PropMeshes.S_PAPER
+				b.frustum(p + Vector3(-0.1, 0.045, z), p + Vector3(0.1, 0.045, z), 0.04, 0.04, 14, B.jit(Color("cdbd90"), 0.1, j + idx), true)
+				b.m = PropMeshes.S_LEATHER
+				b.frustum(p + Vector3(-0.045, 0.045, z), p + Vector3(-0.025, 0.045, z), 0.043, 0.043, 12, RED, false)
+			b.m = PropMeshes.MATTE
 		_:       # bougie fichée dans une soucoupe
-			b.lathe([Vector2(0.0, 0.0), Vector2(0.07, 0.0), Vector2(0.075, 0.012), Vector2(0.0, 0.008)], 12, BRASS, p)
-			b.lathe([Vector2(0.0, 0.0), Vector2(0.026, 0.0), Vector2(0.024, 0.16), Vector2(0.0, 0.16)], 10, Color("eee3c4"), p + Vector3(0, 0.01, 0), 0.0, 0.0, true)
-			b.m = MATTE
+			b.m = PropMeshes.S_BRASS
+			b.lathe([Vector2(0.0, 0.0), Vector2(0.07, 0.0), Vector2(0.075, 0.012), Vector2(0.06, 0.016), Vector2(0.0, 0.008)], 24, BRASS, p, 0.0, 0.0, true)
+			b.m = PropMeshes.S_WAX
+			b.lathe([Vector2(0.0, 0.0), Vector2(0.026, 0.0), Vector2(0.0245, 0.15), Vector2(0.02, 0.158), Vector2(0.0, 0.152)], 20, Color("eee3c4"), p + Vector3(0, 0.01, 0), 0.0, 0.05, true)
+			b.m = PropMeshes.MATTE
+			b.box(p + Vector3(0, 0.172, 0), Vector3(0.0018, 0.012, 0.0018), Color("1a1410"))
+			b.m = PropMeshes.MATTE
 
 # ------------------------------------------------------------------ épée et boucliers
 
@@ -322,7 +364,8 @@ static func _link(b: PropMeshes.B, p: Vector3, flat: bool, col: Color) -> void:
 
 static func wall_chains(b: PropMeshes.B) -> void:
 	b.m = METAL
-	_sb(b, Vector3(0, 0, 0.014), Vector3(0.3, 0.075, 0.014), IRON, 61, 0.008)
+	b.m = METAL
+	PropGothic.bbox(b, Vector3(0, 0, 0.014), Vector3(0.3, 0.075, 0.014), 0.008, IRON, 61, 0.003)
 	b.m = METAL
 	for sx in [-0.24, -0.08, 0.08, 0.24]:
 		b.ellipsoid(Vector3(sx, 0, 0.03), Vector3(0.016, 0.016, 0.01), IRON_L, 6, 3)
@@ -367,6 +410,7 @@ static func stall(b: PropMeshes.B) -> void:
 	var zb := -0.33
 	var yf := 1.95
 	var zf := 0.62
+	b.m = MATTE
 	for i in stripes:
 		var x0 := -w * 0.5 + w * float(i) / stripes
 		var x1 := -w * 0.5 + w * float(i + 1) / stripes

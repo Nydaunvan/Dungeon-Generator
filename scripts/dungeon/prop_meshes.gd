@@ -12,6 +12,12 @@ const METAL := 1
 const GLOW := 2
 const SURF_STONE := 3      # pierre PBR du thème gothic (modèles PropGothic seulement ; ailleurs : matériau MATTE)
 const SURF_GOLD := 4       # or : plus lisse et plus brillant que METAL (tas d'or, gobelets, filets des braseros ; voir PropNoble)
+const S_WOOD := 5          # matériaux PBR haute définition fabriqués par PropTex : bois à fil, cuir grené, papier, cire, laiton brossé
+const S_LEATHER := 6
+const S_PAPER := 7
+const S_WAX := 8
+const S_BRASS := 9
+const NS := 10             # nombre de surfaces d'un maillage
 
 const WOOD := Color("7a5430")
 const DARK_WOOD := Color("4a3219")
@@ -35,14 +41,14 @@ static var _mats: Array = []
 ## Constructeur de maillage (primitives lissées ou facettées, couleurs de sommets, transformation courante).
 class B:
 	var st: Array = []
-	var cnt: Array = [0, 0, 0, 0, 0]
+	var cnt: Array = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
 	var xf := Transform3D.IDENTITY
 	var m := 0
 	var ao := true
 	var matte_stone := false      # modèles de pierre PropGothic dessinés avec le matériau mat des autres thèmes (au lieu de la pierre PBR gothic)
 
 	func _init() -> void:
-		for i in 5:
+		for i in PropMeshes.NS:
 			var s := SurfaceTool.new()
 			s.begin(Mesh.PRIMITIVE_TRIANGLES)
 			st.append(s)
@@ -226,7 +232,7 @@ class B:
 
 	func commit() -> ArrayMesh:
 		var mesh := ArrayMesh.new()
-		for i in 5:
+		for i in PropMeshes.NS:
 			if cnt[i] == 0:
 				continue
 			(st[i] as SurfaceTool).commit(mesh)
@@ -273,6 +279,8 @@ static func _mat(i: int) -> Material:
 		return _stone_mat()
 	if i == SURF_GOLD:
 		return _gold_mat()
+	if i >= S_WOOD:
+		return PropTex.material(i)
 	return _mats[i]
 
 static var _gold: Material
