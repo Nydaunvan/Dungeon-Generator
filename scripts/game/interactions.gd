@@ -547,6 +547,7 @@ func _trigger_switch(it: Dictionary) -> void:
 	Sound.sfx("clank")
 	_log(L.fa(L.t("game.mech.valve_tourne") if str(it.get("style", "lever")) == "valve" else L.t("game.interactions.actionne"), it.get("name", "Levier")))
 	apply_effects(it)
+	mech._reward([it])
 
 ## Effets d'un levier ou d'un mécanisme résolu : porte ou herse déverrouillée, monstre ou objet révélé, piège bloqué, message.
 func _door_def(id: String) -> Dictionary:
@@ -583,7 +584,12 @@ func apply_effects(it: Dictionary) -> void:
 		if ist.get("hidden", def_hidden):
 			ist["hidden"] = false
 			view.entities.set_item_visible(iid, true)
-			_log(L.t("game.interactions.un_objet_apparait_jusque_la"))
+			var shown := _find_item(iid)
+			if shown.is_empty():
+				_log(L.t("game.interactions.un_objet_apparait_jusque_la"))
+			else:
+				Sound.sfx("wood_thud")
+				_log(L.fa(L.t("game.mech.objet_apparait_cap"), [str(shown.get("name", "")), _compass(Vector2i(int(it.x), int(it.y)), Vector2i(int(shown.x), int(shown.y)))]), true)
 	var pid := str(it.get("switchDisarmsId", ""))      # levier de contrepoids : bloque la hache pendulaire du niveau
 	if pid != "":
 		var pst := gs.item_state(_lid(), pid)

@@ -191,6 +191,21 @@ func _init() -> void:
 	_check(_st(axe).get("known", false), "hache marquée connue")
 	_check(logs.find("chaîne") >= 0 or logs.find("chain") >= 0, "indice du levier dans le journal")
 
+	# ---- 8b. récompense de résolution
+	print("8b. récompense")
+	var gb0: int = int(m.gs.gold)
+	var rw := _item("rw1", "switch", {"solveGold": 40})
+	m.inter._trigger_switch(rw)
+	_check(int(m.gs.gold) >= gb0 + 40, "or de résolution versé (%d -> %d)" % [gb0, int(m.gs.gold)])
+	var gb1: int = int(m.gs.gold)
+	var rw2 := _item("rw2", "switch", {})
+	m.inter._trigger_switch(rw2)
+	_check(int(m.gs.gold) > gb1, "récompense par défaut quand rien n'est configuré")
+	var gb2: int = int(m.gs.gold)
+	var rw3 := _item("rw3", "switch", {"message": "Clic."})
+	m.inter._trigger_switch(rw3)
+	_check(int(m.gs.gold) == gb2, "pas de récompense par défaut si un message est configuré")
+
 	# ---- 9. validation et nettoyage
 	print("9. validation")
 	var bad := _item("bad", "switch", {"switchOpensDoorId": "porte_fantome", "switchRevealItemId": "objet_fantome", "group": "gx", "order": 2})

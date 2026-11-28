@@ -4207,6 +4207,10 @@
   "game.mech.cage_fermee": "🔒 %s is locked in: the cage is locked and needs a key.",
   "game.mech.prisonnier_libere": "🔓 %s is freed.",
   "game.mech.prisonnier_parole": "🗣️ “%s”",
+  "game.mech.recompense_or_xp": "🎁 Reward: +%d gold, +%d XP (shared by the party).",
+  "game.mech.recompense_or": "🎁 Reward: +%d gold.",
+  "game.mech.recompense_xp": "🎁 Reward: +%d XP (shared by the party).",
+  "game.mech.objet_apparait_cap": "✨ %s appears, somewhere %s!",
   "game.mech.prisonnier_or": "🪙 In thanks, the prisoner hands you %d gold.",
   "game.mech.pont_jete": "🪜 The party uses “%s” to bridge the chasm.",
   "game.mech.fosse_racines": "🌿 Your druid raises roots: a living bridge spans the chasm.",
@@ -4325,7 +4329,10 @@
   "ui.mech.symbol_of_2": "star",
   "ui.mech.symbol_of_3": "eye",
   "ui.mech.symbol_of_4": "wave",
-  "ui.mech.symbol_of_5": "tree"
+  "ui.mech.symbol_of_5": "tree",
+  "ui.mech.ed_solve_gold": "Gold granted on solving",
+  "ui.mech.ed_solve_xp": "XP granted on solving",
+  "ui.mech.ed_solve_help": "If nothing is configured (no effect, no message, no reward), a default gold and XP reward is granted: solving always pays off."
  },
  "content": {
   "content.ce_donjon_sert_de_b": "Start a game with the Original Dungeon?",

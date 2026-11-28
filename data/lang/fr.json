@@ -4207,6 +4207,10 @@
   "game.mech.cage_fermee": "🔒 %s est enfermé : la cage est verrouillée et il faut une clé.",
   "game.mech.prisonnier_libere": "🔓 %s est libéré.",
   "game.mech.prisonnier_parole": "🗣️ « %s »",
+  "game.mech.recompense_or_xp": "🎁 Récompense : +%d or, +%d XP (réparti dans le groupe).",
+  "game.mech.recompense_or": "🎁 Récompense : +%d or.",
+  "game.mech.recompense_xp": "🎁 Récompense : +%d XP (réparti dans le groupe).",
+  "game.mech.objet_apparait_cap": "✨ %s apparaît, quelque part %s !",
   "game.mech.prisonnier_or": "🪙 En remerciement, le prisonnier vous remet %d pièces d'or.",
   "game.mech.pont_jete": "🪜 Le groupe utilise « %s » pour jeter un pont sur la fosse.",
   "game.mech.fosse_racines": "🌿 Votre druide fait jaillir des racines : un pont vivant enjambe la fosse.",
@@ -4325,7 +4329,10 @@
   "ui.mech.symbol_of_2": "de l'étoile",
   "ui.mech.symbol_of_3": "de l'œil",
   "ui.mech.symbol_of_4": "de la vague",
-  "ui.mech.symbol_of_5": "de l'arbre"
+  "ui.mech.symbol_of_5": "de l'arbre",
+  "ui.mech.ed_solve_gold": "Or offert à la résolution",
+  "ui.mech.ed_solve_xp": "XP offerte à la résolution",
+  "ui.mech.ed_solve_help": "Si rien n'est configuré (aucun effet, aucun message, aucune récompense), une récompense par défaut en or et XP est donnée : résoudre rapporte toujours quelque chose."
  },
  "content": {
   "content.ce_donjon_sert_de_b": "Ce donjon sert de <b>démonstration</b> : un parcours fixe en 3 niveaux pensé pour découvrir les mécaniques principales du jeu (combats, groupe de monstres, portes verrouillées, fontaine, marchand, objets légendaires, montée de niveau et évolution de classe...).</p><p>Pour explorer tout ce que le jeu propose réellement (taille et difficulté réglables, butin et rencontres variés à chaque partie, contenu généré différemment à chaque fois), lancez plutôt un <b>donjon aléatoire</b> depuis l'accueil.</p><p>Commencer cette démonstration ?",

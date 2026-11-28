@@ -38,6 +38,7 @@ static func place(lvls: Array, cfg: Dictionary, run_bonus: int, trap_mult: float
 				break
 			tried[kind] = true
 			if _build(kind, lv, ctx, rng, i, n, run_bonus):
+				_add_reward(lv, i, n, run_bonus)
 				n += 1
 
 # ------------------------------------------------------------------ contexte du niveau
@@ -227,6 +228,15 @@ static func _reward_chest(lv: Dictionary, ctx: Dictionary, anchor: Vector2i, rng
 		"gold": 18 + i * 9 + run_bonus * 4 + rng.randi_range(0, 10), "contents": contents, "startHidden": true}
 	lv.items.append(chest)
 	return chest
+
+## Or et XP versés à la résolution, en plus du coffre caché : portés par le premier élément de l'événement.
+static func _add_reward(lv: Dictionary, i: int, idx: int, run_bonus: int) -> void:
+	var pre := "mech_%d_%d" % [i, idx]
+	for it in lv.items:
+		if (str(it.id) == pre or str(it.id).begins_with(pre + "_")) and Mechanisms.has_effects(str(it.get("type", ""))):
+			it["solveGold"] = 12 + i * 6 + run_bonus * 3
+			it["solveXp"] = 10 + i * 5 + run_bonus * 2
+			return
 
 static func _item(lv: Dictionary, type: String, id: String, c: Vector2i, extra: Dictionary, name: String = "") -> Dictionary:
 	var it := {"id": id, "name": name if name != "" else Mechanisms.default_name(type), "icon": {"switch": "@icon:misc_lever", "brazier": "🔥", "plate": "⬇️", "bell": "🔔", "statue": "🗿", "tome": "📖", "inscription": "📜", "offering": "🛐", "crack": "🧱", "prisoner": "⛓️", "chasm": "🕳️"}.get(type, "💎"), "x": c.x, "y": c.y, "type": type}

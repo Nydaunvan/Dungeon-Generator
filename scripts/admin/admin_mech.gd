@@ -175,6 +175,9 @@ static func _effects(v: VBoxContainer, it: Dictionary, lvl: Dictionary) -> void:
 	_sel(v, _t("ui.atelier.lv_sw_item"), its, str(it.get("switchRevealItemId", "")), func(val): it["switchRevealItemId"] = val, true)
 	_sel(v, _t("ui.mech.ed_disarm"), traps, str(it.get("switchDisarmsId", "")), func(val): it["switchDisarmsId"] = val, true)
 	v.add_child(Ax.labeled(_t("common.message_affiche"), Ax.text_field(it, "message", 36, 13)))
+	v.add_child(Ax.num(it, "solveGold", 0, 0, 99999, _t("ui.mech.ed_solve_gold"), 5.0, "", func(_x): AdminLevels._touch()))
+	v.add_child(Ax.num(it, "solveXp", 0, 0, 99999, _t("ui.mech.ed_solve_xp"), 5.0, "", func(_x): AdminLevels._touch()))
+	v.add_child(Ax.para(_t("ui.mech.ed_solve_help"), 12, Ax.MUTED))
 
 ## Anomalies qui concernent cet objet (ou son groupe), avec le bouton de correction.
 static func _warnings(v: VBoxContainer, it: Dictionary, lvl: Dictionary) -> void:

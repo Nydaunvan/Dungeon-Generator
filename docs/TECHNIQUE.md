@@ -782,3 +782,10 @@ Tout est un objet de niveau (`lvl.items`, champ `type`) : sauvegarde, rejeu et a
 - `PropMeshes.B` expose les surfaces `S_WOOD`, `S_LEATHER`, `S_PAPER`, `S_WAX`, `S_BRASS` (en plus de MATTE/METAL/GLOW/SURF_STONE/SURF_GOLD) ; `NS = 10`.
 - Bibliothèque (livres en tour de révolution, nervures, étiquettes), bougies (cire coulante, mèche), bougeoirs/candélabres (laiton), tables, bancs, tonneaux, caisses, établis, étal et cloches/balance de mécanismes utilisent ces surfaces.
 - Rendu vérifié en GL Compatibility (pas Forward+). Aucun impact sur graines, sauvegardes ou déterminisme.
+
+### Récompense de résolution (mécanismes)
+
+- `MechPlay._reward(membres)` est appelé à la résolution d'un groupe (`solve`), d'une solution isolée (`solve_single`) et d'un levier seul (`_trigger_switch`). Il verse `solveGold` / `solveXp` (cumulés sur les membres ; XP répartie entre les héros vivants).
+- Sans effet, sans message et sans récompense configurés, récompense par défaut : or `10 + 5 × niveau moyen`, XP `8 + 4 × niveau moyen`. Aucun tirage : rejouable à l'identique.
+- Les événements générés (`MechEvents._add_reward`) portent `solveGold`/`solveXp` sur leur premier élément, en plus du coffre caché. L'atelier expose les deux champs sur tout mécanisme à effets.
+- La révélation d'un objet caché annonce sa direction (`game.mech.objet_apparait_cap`).

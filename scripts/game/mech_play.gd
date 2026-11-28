@@ -158,11 +158,58 @@ func solve(it: Dictionary) -> void:
 		inter.apply_effects(e)
 	if Mechanisms.members(inter.level, gid).size() > 1:
 		_log(L.t("game.mech.groupe_resolu"))
+	_reward(Mechanisms.members(inter.level, gid))
 
 ## Une solution isolée (offrande, mur, prisonnier…) : effets de l'objet lui-même.
 func solve_single(it: Dictionary) -> void:
 	Sound.sfx("mech_ok")
 	inter.apply_effects(it)
+	_reward([it])
+
+## Récompense de résolution : or et XP configurés (`solveGold`, `solveXp`, cumulés sur les membres du groupe). Sans aucun effet ni récompense
+## (mécanisme posé seul dans l'atelier), une récompense par défaut proportionnelle au niveau moyen du groupe : résoudre rapporte toujours quelque chose.
+## Aucun tirage : même résultat à chaque partie rejouée.
+func _reward(members: Array) -> void:
+	var gold := 0
+	var xp := 0
+	var configured := false
+	for e in members:
+		gold += maxi(0, int(e.get("solveGold", 0)))
+		xp += maxi(0, int(e.get("solveXp", 0)))
+		if int(e.get("rewardGold", 0)) > 0 or str(e.get("message", "")) != "":
+			configured = true
+		for k in Mechanisms.EFFECT_KEYS:
+			if str(e.get(k, "")) != "":
+				configured = true
+	var gs := inter.gs
+	if gold == 0 and xp == 0:
+		if configured:
+			return
+		var lv := 1
+		var alive: Array = gs.alive_party()
+		if not alive.is_empty():
+			var sum := 0
+			for c in alive:
+				sum += int(c.get("level", 1))
+			lv = maxi(1, int(round(float(sum) / alive.size())))
+		gold = 10 + 5 * lv
+		xp = 8 + 4 * lv
+	if gold > 0:
+		gs.gold += gold
+		Sound.coins()
+	if xp > 0:
+		var alive2: Array = gs.alive_party()
+		if not alive2.is_empty():
+			var share := maxi(1, int(round(float(xp) / alive2.size())))
+			for c in alive2:
+				Characters.award_xp(gs, c, share)
+	if gold > 0 and xp > 0:
+		_log(L.fa(L.t("game.mech.recompense_or_xp"), [gold, xp]), true)
+	elif gold > 0:
+		_log(L.fa(L.t("game.mech.recompense_or"), gold), true)
+	elif xp > 0:
+		_log(L.fa(L.t("game.mech.recompense_xp"), xp), true)
+	inter.ctrl.changed.emit()
 
 # ------------------------------------------------------------------ levier en groupe
 
