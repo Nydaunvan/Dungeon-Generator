@@ -35,6 +35,15 @@ func _init() -> void:
 		lv.set("_cell", Vector2i(int(c[0]), int(c[1])))
 		lv.call("_render_all")
 		await create_timer(0.5).timeout
+	if args.has("lvadd"):      # lvadd=statue,bell : pose ces objets dans le niveau courant (près du départ) et ouvre le dernier
+		var l0 = lv.call("_current")
+		var n := 0
+		for t in str(args.lvadd).split(","):
+			var it0: Dictionary = lv.call("_new_item", l0, int(l0.startX) + 1 + n, int(l0.startY), t)
+			lv.set("_open_item", str(it0.id))
+			n += 1
+		lv.call("_render_sub")
+		await create_timer(0.5).timeout
 	if args.has("lvopen"):
 		var o := str(args.lvopen)
 		if o == "mon":

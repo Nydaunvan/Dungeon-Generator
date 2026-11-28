@@ -23,6 +23,10 @@ const DEFAULTS := {
 	# hache pendulaire (piège de couloir : esquive au passage, désactivé par un levier de contrepoids)
 	"pendulumChancePct": 35.0, "pendulumMinLevel": 2.0, "pendulumDodgeBase": 55.0, "pendulumDexBonus": 3.0,
 	"pendulumMin": 25.0, "pendulumMax": 92.0, "pendulumDmgPct": 130.0,
+	# événements de donjon (MechEvents) : chance par niveau, niveau minimum, nombre maximal, poids de chaque famille
+	"mechChancePct": 50.0, "mechMinLevel": 1.0, "mechMaxPerLevel": 2.0,
+	"mechW_levers": 3.0, "mechW_valves": 2.0, "mechW_braziers": 2.0, "mechW_plates": 2.0, "mechW_bells": 2.0, "mechW_statues": 2.0,
+	"mechW_tomes": 2.0, "mechW_offering": 2.0, "mechW_crack": 2.0, "mechW_prisoner": 2.0, "mechW_chasm": 1.0,
 }
 
 ## Méthodes : icône, caractéristique qui compte, cible du jet.

@@ -12,6 +12,7 @@ func _init() -> void:
 	var ok := true
 	var found_seed := -1
 	var with_p := 0
+	var near_levers := 0
 	var levels_total := 0
 	var invariant := true
 	for sd in 40:
@@ -19,6 +20,7 @@ func _init() -> void:
 		var base0: Dictionary = (data.original_config as Dictionary).duplicate(true)
 		var ts: Dictionary = (base0.get("trapSettings", {}) as Dictionary).duplicate()
 		ts["pendulumChancePct"] = 0.0
+		ts["mechChancePct"] = 0.0
 		base0["trapSettings"] = ts
 		var cfg0: Dictionary = DG.build_config(base0, 4, 15, 15, "normal", [], 1, 700 + sd)
 		for li in cfg.levels.size():
@@ -26,7 +28,7 @@ func _init() -> void:
 			var lv: Dictionary = cfg.levels[li]
 			var lv0: Dictionary = cfg0.levels[li]
 			var pend: Array = lv.items.filter(func(i): return str(i.get("type", "")) == "pendulum")
-			var rest: Array = lv.items.filter(func(i): return str(i.get("type", "")) != "pendulum" and not str(i.id).begins_with("pend_lever"))
+			var rest: Array = lv.items.filter(func(i): return str(i.get("type", "")) != "pendulum" and not str(i.id).begins_with("pend_lever") and not str(i.id).begins_with("mech_"))
 			if str(lv.mapRows) != str(lv0.mapRows) or str(rest) != str(lv0.items) or str(lv.monsters) != str(lv0.monsters):
 				invariant = false
 			if pend.is_empty():
@@ -44,12 +46,17 @@ func _init() -> void:
 			var open_ahead: bool = (rows[py - 1][px] == "." and rows[py + 1][px] == ".") if ax == "ns" else (rows[py][px - 1] == "." and rows[py][px + 1] == ".")
 			if not side_wall or not open_ahead:
 				ok = false
-			if maxi(absi(int(lever[0].x) - px), absi(int(lever[0].y) - py)) < 6:
+			var cheb := maxi(absi(int(lever[0].x) - px), absi(int(lever[0].y) - py))
+			if cheb < 2:
 				ok = false
+			if cheb <= 14:
+				near_levers += 1
 			if found_seed < 0:
 				found_seed = 700 + sd
 				print("graine %d niveau %d : hache en (%d,%d) axe %s, levier en (%d,%d)" % [found_seed, li + 1, px, py, ax, int(lever[0].x), int(lever[0].y)])
-	print("niveaux avec hache : %d / %d" % [with_p, levels_total])
+	print("niveaux avec hache : %d / %d (levier à moins de 14 cases : %d)" % [with_p, levels_total, near_levers])
+	if near_levers < with_p * 0.9:
+		ok = false
 	print("RESULTAT génération -> ", "OK" if ok and with_p > 0 and invariant else "ECHEC (ok=%s invariant=%s)" % [ok, invariant])
 	# reproductible
 	var a: Dictionary = DG.build_config(data.original_config, 4, 15, 15, "normal", [], 1, found_seed)
@@ -114,7 +121,7 @@ func _init() -> void:
 		hp1 += int(c.hp)
 	# le levier bloque la hache
 	m.rig.place(m.grid, int(lever.x), int(lever.y), 1)
-	m.inter.step_items()
+	m.inter.interact_here()
 	await create_timer(1.8).timeout
 	var st: Dictionary = m.gs.item_state(m.level.id, str(pend.id))
 	var disarmed: bool = bool(st.get("disarmed", false))

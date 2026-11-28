@@ -620,6 +620,7 @@ func levels(num_levels: int, width: int, height: int, party_pow: float = 1.0) ->
 		l.erase("_fwdY")
 	_place_merchant(out)
 	_place_pendulums(out)
+	MechEvents.place(out, cfg, run_bonus, float(mod.trapMult), legacy_layout)      # énigmes et mécanismes : objets seulement, hasard à part
 	return out
 
 func _one_level(i: int, num_levels: int, mw: int, mh: int, ids: Array, prev_levels: Array, party_pow: float,
@@ -1174,6 +1175,8 @@ func _try_locking_door(grid: Array, dist: Array, rooms: Array, candidates: Array
 ## Hache pendulaire : sur certains niveaux (chance `pendulumChancePct`, à partir du niveau `pendulumMinLevel`), un piège de couloir sur le
 ## chemin de la sortie et, ailleurs sur la carte, le levier de contrepoids qui le bloque. Passage à part, avec son propre générateur
 ## (seedé par l'identifiant du niveau) : il ne consomme AUCUN tirage du hasard général, donc ne change ni les monstres ni le butin d'une graine.
+const LEVER_MIN_STEPS := 4       # pas (chemin) minimum entre le levier et la hache
+const LEVER_MAX_STEPS := 14      # …et maximum : le joueur ne tombe plus sur un levier sans hache dans le champ de vision
 func _place_pendulums(lvls: Array) -> void:
 	var s := TrapRules.cfg(cfg)
 	if float(s.pendulumChancePct) <= 0.0:
@@ -1248,21 +1251,33 @@ func _place_pendulums(lvls: Array) -> void:
 		if pool.is_empty():
 			continue
 		var spot: Dictionary = pool[rng.randi_range(0, pool.size() - 1)]
-		# levier de contrepoids : une case libre loin de la hache, ni sur le chemin forcé ni près d'un point spécial
-		var free: Array = []
+		# levier de contrepoids : cohérent avec la hache — à moins de LEVER_MAX_STEPS pas d'elle, de préférence AVANT elle sur le trajet de l'arrivée
+		# (on tire le levier, puis on rencontre la hache déjà bloquée ; à défaut, juste à côté). Jamais collé à la hache ni près d'un point spécial.
+		var from_axe := bfs(grid, int(spot.x), int(spot.y))
+		var near_axe: Array = []
+		var before_axe: Array = []
+		var any_far: Array = []
 		for y in rows.size():
 			for x in (rows[y] as String).length():
 				if (rows[y] as String)[x] != "." or occupied.has(_key(x, y)) or (x == int(spot.x) and y == int(spot.y)):
 					continue
-				if maxi(absi(x - int(spot.x)), absi(y - int(spot.y))) < 6 or int(dist[y][x]) < 0:
+				if int(dist[y][x]) < 0 or int(from_axe[y][x]) < 0:
 					continue
 				var close := false
 				for sp in specials:
 					if maxi(absi(sp.x - x), absi(sp.y - y)) <= 1:
 						close = true
 						break
-				if not close:
-					free.append(Vector2i(x, y))
+				if close:
+					continue
+				var steps := int(from_axe[y][x])
+				if steps >= LEVER_MIN_STEPS and steps <= LEVER_MAX_STEPS:
+					near_axe.append(Vector2i(x, y))
+					if int(dist[y][x]) < int(dist[int(spot.y)][int(spot.x)]):
+						before_axe.append(Vector2i(x, y))
+				if maxi(absi(x - int(spot.x)), absi(y - int(spot.y))) >= 6:
+					any_far.append(Vector2i(x, y))
+		var free: Array = before_axe if not before_axe.is_empty() else (near_axe if not near_axe.is_empty() else any_far)
 		if free.is_empty():
 			continue
 		var on_wall: Array = free.filter(func(c: Vector2i) -> bool:      # interrupteur mural : de préférence une case qui touche un mur

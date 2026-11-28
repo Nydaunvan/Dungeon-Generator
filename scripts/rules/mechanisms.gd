@@ -235,19 +235,20 @@ static func validate(level: Dictionary) -> Array:
 					out.append({"id": str(e.id), "key": "ui.mech.w_order_dup", "args": [gid, o]})
 				seen[o] = true
 		if m.size() == 1 and md == "seq":
-			out.append({"id": str(m[0].id), "key": "ui.mech.w_group_alone", "args": [gid]})
+			out.append({"id": str(m[0].id), "key": "ui.mech.w_group_alone", "args": [str(m[0].get("name", gid)) if str(gid) == str(m[0].id) else gid]})
 		var effects := 0
 		for e in m:
 			for k in EFFECT_KEYS:
 				if str(e.get(k, "")) != "":
 					effects += 1
+		var gname: String = str(gid) if m.is_empty() or str(gid) != str(m[0].id) else str(m[0].get("name", gid))      # objet seul : son nom, pas son identifiant interne
 		if effects == 0 and str(m[0].get("message", "")) == "" and m.size() > 0:
 			var any_msg := false
 			for e in m:
 				if str(e.get("message", "")) != "":
 					any_msg = true
 			if not any_msg:
-				out.append({"id": str(m[0].id), "key": "ui.mech.w_no_effect", "args": [gid]})
+				out.append({"id": str(m[0].id), "key": "ui.mech.w_no_effect", "args": [gname]})
 		if m.size() > 0 and str(m[0].get("type", "")) == "statue":
 			pass
 	return out

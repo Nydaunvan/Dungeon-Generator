@@ -30,6 +30,21 @@ const TRAP_FIELDS := [
 	["pendulumMin", "admin.general.pendule_esquive_min", 1, 0, 100],
 	["pendulumMax", "admin.general.pendule_esquive_max", 1, 0, 100],
 	["pendulumDmgPct", "admin.general.pendule_degats", 5, 50, 400],
+	["#", "ui.mech.set_sec"],
+	["mechChancePct", "ui.mech.set_chance", 5, 0, 100],
+	["mechMinLevel", "ui.mech.set_min", 1, 1, 10],
+	["mechMaxPerLevel", "ui.mech.set_max", 1, 0, 3],
+	["mechW_levers", "ui.mech.set_w_levers", 1, 0, 10],
+	["mechW_valves", "ui.mech.set_w_valves", 1, 0, 10],
+	["mechW_braziers", "ui.mech.set_w_braziers", 1, 0, 10],
+	["mechW_plates", "ui.mech.set_w_plates", 1, 0, 10],
+	["mechW_bells", "ui.mech.set_w_bells", 1, 0, 10],
+	["mechW_statues", "ui.mech.set_w_statues", 1, 0, 10],
+	["mechW_tomes", "ui.mech.set_w_tomes", 1, 0, 10],
+	["mechW_offering", "ui.mech.set_w_offering", 1, 0, 10],
+	["mechW_crack", "ui.mech.set_w_crack", 1, 0, 10],
+	["mechW_prisoner", "ui.mech.set_w_prisoner", 1, 0, 10],
+	["mechW_chasm", "ui.mech.set_w_chasm", 1, 0, 10],
 	["#", "admin.general.pieges_sec_puzzles"],
 	["puzzleChancePct", "admin.general.piege_puzzle_chance", 5, 0, 100],
 	["puzzleTwistsOn", "admin.general.piege_variantes"],
@@ -413,6 +428,10 @@ static func _p_traps(host: Control, admin: Node) -> void:
 	for sp in _section_fields("admin.general.pieges_sec_pendule"):
 		_trap_row(pe, sp, tr2)
 	_pendulum_preview(pe)
+	# ---- Événements de donjon (mécanismes générés)
+	var ev := Ax.card(cols[0], L.t("ui.mech.card_events"), L.t("ui.mech.card_events_help"), 20, 16)
+	for sp in _section_fields("ui.mech.set_sec"):
+		_trap_row(ev, sp, tr2)
 	# ---- Butin
 	var lo := Ax.card(cols[0], L.t("ui.atelier.card_loot"), "", 20, 16)
 	for sp in _section_fields("admin.general.pieges_sec_butin"):
@@ -431,7 +450,7 @@ static func _p_traps(host: Control, admin: Node) -> void:
 			_trap_switch(pz, key, L.t(sp[1]), "", tr2)
 	for z in [["Rune", "pz_runes", "pz_runes_u"], ["Wire", "pz_wires", "pz_wires_u"], ["Riddle", "pz_riddle", "pz_riddle_u"], ["Tiles", "pz_tiles", "pz_tiles_u"]]:
 		_puzzle_row(pz, str(z[0]), str(z[1]), str(z[2]), tr2)
-	_anchors(page, admin, [[L.t("ui.atelier.card_lock"), lk], [L.t("ui.atelier.card_pendulum"), pe], [L.t("ui.atelier.card_puzzles"), pz], [L.t("ui.atelier.card_loot"), lo]])
+	_anchors(page, admin, [[L.t("ui.atelier.card_lock"), lk], [L.t("ui.atelier.card_pendulum"), pe], [L.t("ui.mech.card_events"), ev], [L.t("ui.atelier.card_puzzles"), pz], [L.t("ui.atelier.card_loot"), lo]])
 
 ## Interrupteur de pièges stocké en 1.0 / 0.0 dans `trapSettings`.
 static func _trap_switch(b: Control, key: String, label: String, detail: String, tr2: Dictionary) -> Control:
