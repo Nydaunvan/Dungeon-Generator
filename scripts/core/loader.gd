@@ -5,10 +5,12 @@ extends CanvasLayer
 ## - `go(scène, genre)` : changement de scène derrière l'écran de chargement ; la partie (`main.gd`) rend compte de son avancement
 ##   avec `step()` puis termine par `finish()`.
 
-## Images gardées en mémoire pendant toute la session. « monsters » (sprites 3D) et « misc » (marchand 3D : étal, textures, magicien) n'y sont
-## PAS : ils pèsent à eux seuls plus de 150 Mo de mémoire graphique, et ne sont chargés que pour les niveaux qui les utilisent (l'écran de
-## chargement du niveau les prépare, puis ils sont libérés avec lui).
-const ASSET_DIRS := ["home", "ui", "themes", "icons", "monsters", "portraits", "sheets", "misc"]
+## Images gardées en mémoire pendant toute la session. Celles de BOOT_DIRS sont lues derrière l'écran de chargement ; « monsters » (sprites 3D)
+## et « misc » (marchand 3D : étal, textures, magicien) sont les plus lourdes : elles sont lues juste après l'affichage de l'accueil, sur des
+## fils de travail, pendant que le joueur est dans les menus (même contenu en mémoire, mais le jeu démarre bien plus vite). Sur le Web
+## (pas de fils de travail), elles restent lues au démarrage comme avant. Une image demandée avant la fin de sa lecture est simplement attendue.
+const BOOT_DIRS := ["home", "ui", "themes", "icons", "portraits", "sheets"]
+const LATE_DIRS := ["monsters", "misc"]
 const IMAGE_EXT := ["png", "jpg", "jpeg", "webp"]
 const HOME_SCENE := "res://scenes/home.tscn"
 
@@ -120,60 +122,84 @@ func boot() -> void:
 		{"label": L.t("loading.sons_effets"), "w": 0.55},
 	]
 	var base := 0.0
+	var lap_t0 := [Time.get_ticks_msec()]
+	var lap := func(name: String):      # durée de chaque étape du chargement, écrite dans le journal de session (diagnostic du temps de démarrage)
+		var now := Time.get_ticks_msec()
+		Crumbs.mark("chargement : %s %d ms" % [name, now - int(lap_t0[0])])
+		print("CHARGEMENT ", name, " ", now - int(lap_t0[0]), " ms")
+		lap_t0[0] = now
+	var upd := _start_update_check()       # la recherche de mise à jour se fait pendant le chargement, pas après
 	# 1. polices
 	screen.set_progress(base, phases[0].label)
 	await _load_fonts()
+	lap.call("polices")
 	base += float(phases[0].w)
 	# 2. images
 	screen.set_progress(base, phases[1].label)
 	await _load_images(base, float(phases[1].w))
+	lap.call("images")
 	base += float(phases[1].w)
 	# 3. code du jeu : tous les scripts et les scènes sont compilés maintenant, pas au premier clic sur « Jouer »
 	screen.set_progress(base, phases[2].label)
 	await _preload_code(base, float(phases[2].w))
+	lap.call("code")
 	base += float(phases[2].w)
 	# 4. textures procédurales et matériaux des thèmes
 	screen.set_progress(base, phases[3].label)
 	await _build_decor()
+	lap.call("décor")
 	await WarmUp.pregen_effect_resources(get_tree())       # textures d'effets de sorts : une par image, pas toutes d'un coup pendant la préparation des effets
+	lap.call("textures d'effets")
 	base += float(phases[3].w)
 	# 5. shaders : une mini-scène (murs, portes, torches, fontaine, monstres, sorts) est dessinée hors écran une fois
 	screen.set_progress(base, phases[4].label)
 	await WarmUp.icons(self)
+	lap.call("icônes")
 	await WarmUp.run(self, func(f: float): screen.set_progress(base + float(phases[4].w) * f))
+	lap.call("shaders")
 	base += float(phases[4].w)
 	# 6. sons et musiques
 	var sound_w := float(phases[5].w)
 	await Sound.preload_all(func(f: float, text: String):
 		screen.set_progress(base + sound_w * f, text))
+	lap.call("sons")
 	screen.set_progress(1.0, L.t("loading.pret"))
 	while not screen.is_full():
 		await get_tree().process_frame
-	await _check_updates()
+	await _check_updates(upd)
+	lap.call("mise à jour")
 	await get_tree().create_timer(0.25).timeout
 	booted = true
+	_prefetch_late()
 
 ## Recherche de mise à jour au lancement (Windows et Linux) : sablier derrière lequel le jeu interroge GitHub ; s'il y a du
 ## nouveau, la fenêtre s'affiche au-dessus de l'écran de chargement et le jeu attend la réponse du joueur ; sinon on continue.
-func _check_updates() -> void:
+func _start_update_check() -> Dictionary:
 	Updater.fix_windows_icon_once()
 	if not Updater.can_self_update() or not bool(Updater.pref("auto_check", true)):
-		return
-	screen.show_hourglass(L.t("ui.update.recherche"))
+		return {}
 	var u := Updater.new()
 	add_child(u)
-	var t0 := Time.get_ticks_msec()
-	var got: Array = []
-	u.check_done.connect(func(d: Dictionary): got.append(d))
+	var st := {"node": u, "got": [], "t0": Time.get_ticks_msec()}
+	u.check_done.connect(func(d: Dictionary): st.got.append(d))
 	u.check()
-	while got.is_empty():
-		await get_tree().process_frame
+	return st
+
+func _check_updates(st: Dictionary) -> void:
+	if st.is_empty():
+		return
+	var u: Node = st.node
+	var got: Array = st.got
+	if got.is_empty():
+		screen.show_hourglass(L.t("ui.update.recherche"))      # la réponse n'est pas encore arrivée : le sablier reste visible au moins un instant
+		while got.is_empty():
+			await get_tree().process_frame
+		var left := 900 - (Time.get_ticks_msec() - int(st.t0))
+		if left > 0:
+			await get_tree().create_timer(left / 1000.0).timeout
+		screen.hide_hourglass()
 	var r: Dictionary = got[0]
 	u.queue_free()
-	var left := 900 - (Time.get_ticks_msec() - t0)      # le sablier reste visible au moins un instant
-	if left > 0:
-		await get_tree().create_timer(left / 1000.0).timeout
-	screen.hide_hourglass()
 	if r.is_empty() or r.has("error"):
 		return
 	var host := CanvasLayer.new()
@@ -281,10 +307,47 @@ func _load_fonts() -> void:
 
 func _load_images(base: float, weight: float) -> void:
 	var paths: Array = []
-	for d in ASSET_DIRS:
+	var dirs: Array = BOOT_DIRS.duplicate()
+	if OS.has_feature("web"):
+		dirs.append_array(LATE_DIRS)
+	for d in dirs:
 		for n in _list("res://assets/" + d, IMAGE_EXT):
 			paths.append("res://assets/%s/%s" % [d, n])
-	await _load_threaded(paths, base, weight)
+	await _load_threaded(paths, base, weight, _window())
+
+## Nombre de lectures simultanées : suit le nombre de coeurs (entre 4 et 12) ; le fil principal ne fait que ramasser les résultats.
+func _window() -> int:
+	return clampi(OS.get_processor_count(), 4, 12)
+
+## Lecture en arrière-plan des images lourdes (monstres, marchand), sans écran de chargement : deux à la fois pour ne pas gêner le menu.
+func _prefetch_late() -> void:
+	if OS.has_feature("web"):
+		return
+	var paths: Array = []
+	for d in LATE_DIRS:
+		for n in _list("res://assets/" + d, IMAGE_EXT):
+			paths.append("res://assets/%s/%s" % [d, n])
+	var t0 := Time.get_ticks_msec()
+	var pending: Array = []
+	var next := 0
+	while next < paths.size() or not pending.is_empty():
+		while next < paths.size() and pending.size() < 2:
+			var p: String = paths[next]
+			next += 1
+			if ResourceLoader.load_threaded_request(p, "", false, ResourceLoader.CACHE_MODE_REUSE) == OK:
+				pending.append(p)
+		var still: Array = []
+		for p in pending:
+			var st := ResourceLoader.load_threaded_get_status(p)
+			if st == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+				still.append(p)
+			elif st == ResourceLoader.THREAD_LOAD_LOADED:
+				var res := ResourceLoader.load_threaded_get(p)
+				if res != null:
+					_keep.append(res)
+		pending = still
+		await get_tree().process_frame
+	Crumbs.mark("chargement : images lourdes en arrière-plan %d ms" % (Time.get_ticks_msec() - t0))
 
 ## Charge des ressources sur des fils de travail : le fil principal (donc l'épée) ne fait que ramasser les résultats, une image à la fois,
 ## au lieu de bloquer l'affichage pendant la lecture et le décodage de chaque fichier.
@@ -323,7 +386,7 @@ func _preload_code(base: float, weight: float) -> void:
 	_collect("res://scripts", ["gd"], paths)
 	for sc in ["main", "admin", "home"]:
 		paths.append("res://scenes/%s.tscn" % sc)
-	await _load_threaded(paths, base, weight, 4)
+	await _load_threaded(paths, base, weight, mini(_window(), 6))
 
 func _collect(dir: String, exts: Array, out: Array) -> void:
 	for n in ResourceLoader.list_directory(dir):
