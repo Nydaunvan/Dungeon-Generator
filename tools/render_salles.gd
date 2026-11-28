@@ -23,6 +23,9 @@ var shots := [
 	["14_ruine", 27.6, 10.5, 1, 0.0, 0.0, -4.0, 1.7],
 	["15_humide", 28.6, 3.0, 1, 0.0, 0.0, -4.0, 1.7],
 	["16_combat", 3.0, 3.0, 1, 0.0, 0.0, 0.0, 2.0],
+	["17_tresor_gauche", 22.9, 2.1, 1, 38.0, 0.0, -14.0, 1.6],
+	["18_tresor_droite", 22.9, 3.9, 1, -38.0, 0.0, -14.0, 1.6],
+	["19_cellier_proche", 15.7, 9.4, 1, 30.0, 0.0, -10.0, 1.6],
 ]
 var only: PackedStringArray = []
 var lit := 0.0      # lumière d'inspection (outil seulement) : 0 = éclairage réel du jeu

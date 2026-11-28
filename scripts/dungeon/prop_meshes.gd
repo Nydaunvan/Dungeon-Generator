@@ -11,6 +11,7 @@ const MATTE := 0
 const METAL := 1
 const GLOW := 2
 const SURF_STONE := 3      # pierre PBR du thème gothic (modèles PropGothic seulement ; ailleurs : matériau MATTE)
+const SURF_GOLD := 4       # or : plus lisse et plus brillant que METAL (tas d'or, gobelets, filets des braseros ; voir PropNoble)
 
 const WOOD := Color("7a5430")
 const DARK_WOOD := Color("4a3219")
@@ -34,13 +35,13 @@ static var _mats: Array = []
 ## Constructeur de maillage (primitives lissées ou facettées, couleurs de sommets, transformation courante).
 class B:
 	var st: Array = []
-	var cnt: Array = [0, 0, 0, 0]
+	var cnt: Array = [0, 0, 0, 0, 0]
 	var xf := Transform3D.IDENTITY
 	var m := 0
 	var ao := true
 
 	func _init() -> void:
-		for i in 4:
+		for i in 5:
 			var s := SurfaceTool.new()
 			s.begin(Mesh.PRIMITIVE_TRIANGLES)
 			st.append(s)
@@ -224,7 +225,7 @@ class B:
 
 	func commit() -> ArrayMesh:
 		var mesh := ArrayMesh.new()
-		for i in 4:
+		for i in 5:
 			if cnt[i] == 0:
 				continue
 			(st[i] as SurfaceTool).commit(mesh)
@@ -269,7 +270,27 @@ static func _mat(i: int) -> Material:
 		_mats = [mm, mt, mg]
 	if i == SURF_STONE:
 		return _stone_mat()
+	if i == SURF_GOLD:
+		return _gold_mat()
 	return _mats[i]
+
+static var _gold: Material
+
+## Or : couleur de sommet (variation d'une pièce à l'autre), métallique et lisse, avec une faible émission chaude pour qu'il garde son éclat dans la pénombre.
+static func _gold_mat() -> Material:
+	if _gold != null:
+		return _gold
+	var m := StandardMaterial3D.new()
+	m.vertex_color_use_as_albedo = true
+	m.metallic = 0.6
+	m.metallic_specular = 0.7
+	m.roughness = 0.34
+	m.emission_enabled = true
+	m.emission = Color("d8b040")
+	m.emission_energy_multiplier = 0.22
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_gold = m
+	return _gold
 
 static var _stone: Material
 
@@ -310,8 +331,9 @@ static func get_mesh(name: String) -> ArrayMesh:
 		"crate": _crate(b, v)
 		"sack": _sack(b, v)
 		"candle": _candle(b, v)
-		"brazier_iron": _brazier(b, false)
-		"brazier_gold": _brazier(b, true)
+		"brazier_iron": PropNoble.brazier(b, false)
+		"brazier_gold": PropNoble.brazier(b, true)
+		"chandelier": PropNoble.chandelier(b)
 		"bookshelf": _bookshelf(b, v)
 		"weapon_rack": _weapon_rack(b, v)
 		"shield_wall": _shield_wall(b, v)
@@ -336,14 +358,11 @@ static func get_mesh(name: String) -> ArrayMesh:
 		"stalagmite": _stalagmite(b, v, false)
 		"stalactite": _stalagmite(b, v, true)
 		"mushrooms": _mushrooms(b, v)
-		"gold_pile": _gold_mound(b, 0.45, 0.34, v, 55)
-		"gold_hoard":
-			_gold_mound(b, 1.0, 0.85, v, 190)
-			_goblet(b, Vector3(0.7, 0.1, 0.5))
-			_bars(b, Vector3(-0.8, 0.0, 0.7), 0.4)
-		"coins": _coin_scatter(b, v)
-		"gold_bars": _bars(b, Vector3.ZERO, 0.0)
-		"vase": _vase(b, v)
+		"gold_pile": PropNoble.mound(b, 0.45, 0.34, v, 110, false)
+		"gold_hoard": PropNoble.mound(b, 1.0, 0.85, v, 520, true)
+		"coins": PropNoble.coin_scatter(b, v)
+		"gold_bars": PropNoble.bars(b, Vector3.ZERO, 0.0)
+		"vase": PropNoble.vase(b, v)
 		"bones": _bones(b, v)
 		"skull": _skull(b, Vector3.ZERO, 0.0)
 		"wall_chains": _wall_chains(b)
@@ -354,7 +373,7 @@ static func get_mesh(name: String) -> ArrayMesh:
 	_cache[name] = mesh
 	return mesh
 
-const MODELS := ["barrel", "crate", "sack", "candle", "brazier_iron", "brazier_gold", "bookshelf", "weapon_rack", "shield_wall", "dummy", "altar", "altar_g", "table_long_g", "bench_g", "candelabra", "candelabra_g", "sconce", "rock", "rubble", "column_stump", "column_fallen", "table_long", "table_small", "bench", "stool", "tableware", "fireplace", "stalagmite", "stalactite", "mushrooms", "gold_pile", "gold_hoard", "coins", "gold_bars", "vase", "bones", "skull", "wall_chains", "throne", "stall"]
+const MODELS := ["barrel", "crate", "sack", "candle", "brazier_iron", "brazier_gold", "bookshelf", "weapon_rack", "shield_wall", "dummy", "altar", "altar_g", "table_long_g", "bench_g", "candelabra", "candelabra_g", "sconce", "rock", "rubble", "column_stump", "column_fallen", "table_long", "table_small", "bench", "stool", "tableware", "fireplace", "stalagmite", "stalactite", "mushrooms", "gold_pile", "gold_hoard", "coins", "gold_bars", "vase", "chandelier", "bones", "skull", "wall_chains", "throne", "stall"]
 
 # ------------------------------------------------------------------ modèles
 
@@ -419,23 +438,6 @@ static func _candle(b: B, v: int) -> void:
 	b.ellipsoid(Vector3(-0.025, 0.2, 0.03), Vector3(0.012, 0.05, 0.012), B.sh(WAX, 0.97), 6, 4)
 	b.lathe([Vector2(0.0, 0.03), Vector2(0.075, 0.03), Vector2(0.06, 0.05), Vector2(0.0, 0.06)], 10, WAX, Vector3.ZERO)
 	b.box(Vector3(0, 0.4, 0), Vector3(0.004, 0.02, 0.004), Color("20180f"))
-
-static func _brazier(b: B, gold: bool) -> void:
-	var met := GOLD if gold else IRON
-	var met2 := B.sh(met, 0.78)
-	b.m = METAL
-	# pied rond, balustre à bagues, coupe évasée à bord roulé
-	b.lathe([Vector2(0.0, 0.0), Vector2(0.3, 0.0), Vector2(0.3, 0.035), Vector2(0.24, 0.06), Vector2(0.11, 0.1), Vector2(0.07, 0.16), Vector2(0.1, 0.24),
-		Vector2(0.065, 0.3), Vector2(0.06, 0.52), Vector2(0.105, 0.58), Vector2(0.065, 0.64), Vector2(0.07, 0.72), Vector2(0.17, 0.78), Vector2(0.3, 0.86),
-		Vector2(0.38, 0.96), Vector2(0.4, 1.0), Vector2(0.37, 1.0), Vector2(0.33, 0.94), Vector2(0.22, 0.86), Vector2(0.0, 0.82)], 18, met, Vector3.ZERO, 0.0, 0.0, true)
-	b.hoop(0.385, 0.985, 0.05, 0.025, met2, 18)
-	b.hoop(0.28, 0.835, 0.03, 0.02, met2, 16)
-	b.m = GLOW
-	b.lathe([Vector2(0.0, 0.93), Vector2(0.27, 0.92), Vector2(0.31, 0.95), Vector2(0.22, 1.02), Vector2(0.0, 1.04)], 12, Color("ff8a30"), Vector3.ZERO, 0.0, 0.3)
-	b.m = MATTE
-	for k in 6:
-		var a := TAU * float(k) / 6.0 + 0.3
-		b.rock(Vector3(sin(a) * 0.19, 1.0, cos(a) * 0.19), Vector3(0.075, 0.05, 0.06), k + 5, Color("1c1814"))
 
 static func _bookshelf(b: B, v: int) -> void:
 	var w := 1.7
@@ -778,62 +780,6 @@ static func _mushrooms(b: B, v: int) -> void:
 		b.lathe([Vector2(0.0, 0.0), Vector2(0.08 * s, 0.0), Vector2(0.075 * s, 0.03 * s), Vector2(0.05 * s, 0.06 * s), Vector2(0.0, 0.08 * s)], 10, Color("5affb0"), Vector3(x, 0.115 * s, z), 0.1, 0.0, true)
 		b.m = MATTE
 
-# ------------------------------------------------------------------ trésor
-
-static func _coin(b: B, p: Vector3, tilt: Vector3, r := 0.05) -> void:
-	var o := b.push(Transform3D(Basis.from_euler(tilt), p))
-	b.lathe([Vector2(0.0, 0.0), Vector2(r, 0.0), Vector2(r, 0.008), Vector2(r * 0.85, 0.01), Vector2(0.0, 0.01)], 10, B.jit(GOLD, 0.12, int(p.x * 997 + p.z * 31)))
-	b.xf = o
-
-static func _gold_mound(b: B, rad: float, ht: float, v: int, ncoin: int) -> void:
-	b.m = METAL
-	var prof: Array = []
-	var steps := [[1.0, 0.0], [0.94, 0.12], [0.8, 0.32], [0.6, 0.55], [0.38, 0.78], [0.16, 0.94], [0.0, 1.0]]
-	for p in steps:
-		prof.append(Vector2(rad * float(p[0]), ht * float(p[1])))
-	b.lathe(prof, 20, B.sh(GOLD, 1.0), Vector3.ZERO, 0.03, 0.45, true)
-	for i in ncoin:
-		var a := B.h(i, v, 71) * TAU
-		var t := sqrt(B.h(i, v, 72)) * 0.85
-		var r := rad * t
-		var y := ht * (1.0 - t) * 0.92 + 0.01
-		_coin(b, Vector3(sin(a) * r, y, cos(a) * r), Vector3((B.h(i, v, 73) - 0.5) * 1.2, B.h(i, v, 74) * TAU, (B.h(i, v, 75) - 0.5) * 1.2), (0.04 + 0.025 * B.h(i, v, 76)) * (1.0 + rad * 0.5))
-	var gems := [Color("c02a3a"), Color("2a6ac0"), Color("2ac07a")]
-	for i in 3:
-		var a := B.h(i, v, 81) * TAU
-		var t := 0.2 + B.h(i, v, 82) * 0.4
-		b.ellipsoid(Vector3(sin(a) * rad * t, ht * (1.0 - t) * 0.95 + 0.025, cos(a) * rad * t), Vector3(0.04, 0.035, 0.04), gems[i], 6, 3, 0.0, i, true)
-	b.m = MATTE
-
-static func _bars(b: B, p: Vector3, yaw: float) -> void:
-	b.m = METAL
-	var o := b.push(Transform3D(Basis(Vector3.UP, yaw), p))
-	for lv in 3:
-		for k in (3 - lv):
-			b.box(Vector3(-0.1 * (2 - lv) + 0.2 * k, 0.04 + lv * 0.08, 0), Vector3(0.095, 0.04, 0.045), B.jit(GOLD, 0.1, lv * 5 + k))
-	b.xf = o
-	b.m = MATTE
-
-static func _goblet(b: B, p: Vector3) -> void:
-	b.m = METAL
-	b.lathe([Vector2(0.0, 0.0), Vector2(0.07, 0.0), Vector2(0.06, 0.02), Vector2(0.02, 0.05), Vector2(0.018, 0.12), Vector2(0.06, 0.16), Vector2(0.075, 0.24), Vector2(0.06, 0.24), Vector2(0.0, 0.18)], 12, GOLD, p, 0.0, 0.0, true)
-	b.m = MATTE
-
-static func _vase(b: B, v: int) -> void:
-	var clay := Color("a8532e")
-	var band := Color("e6c47a")
-	if v == 0:
-		b.lathe([Vector2(0.0, 0.0), Vector2(0.06, 0.0), Vector2(0.14, 0.1), Vector2(0.24, 0.3), Vector2(0.26, 0.48), Vector2(0.22, 0.68), Vector2(0.12, 0.82), Vector2(0.09, 0.9), Vector2(0.12, 0.94), Vector2(0.115, 0.98), Vector2(0.09, 0.96)], 14, clay, Vector3.ZERO, 0.0, 0.0, true)
-		b.hoop(0.255, 0.5, 0.05, 0.006, band, 14)
-		b.hoop(0.19, 0.72, 0.03, 0.006, band, 14)
-		for sx in [-1.0, 1.0]:
-			b.frustum(Vector3(sx * 0.09, 0.86, 0), Vector3(sx * 0.2, 0.84, 0), 0.025, 0.025, 6, clay, false)
-			b.frustum(Vector3(sx * 0.2, 0.84, 0), Vector3(sx * 0.25, 0.66, 0), 0.025, 0.025, 6, clay, false)
-	else:
-		b.lathe([Vector2(0.0, 0.0), Vector2(0.14, 0.0), Vector2(0.2, 0.1), Vector2(0.3, 0.3), Vector2(0.3, 0.45), Vector2(0.22, 0.6), Vector2(0.14, 0.64), Vector2(0.15, 0.68), Vector2(0.0, 0.7)], 14, Color("5a6a8a"), Vector3.ZERO, 0.0, 0.0, true)
-		b.hoop(0.295, 0.38, 0.05, 0.006, band, 14)
-		b.lathe([Vector2(0.0, 0.64), Vector2(0.1, 0.66), Vector2(0.12, 0.72), Vector2(0.04, 0.8), Vector2(0.04, 0.84), Vector2(0.0, 0.84)], 10, Color("5a6a8a"), Vector3.ZERO, 0.0, 0.0, true)
-
 # ------------------------------------------------------------------ repaire
 
 static func _bone(b: B, a: Vector3, bp: Vector3, r: float) -> void:
@@ -964,14 +910,3 @@ static func _stall(b: B) -> void:
 
 static func _table_small(b: B) -> void:
 	_table(b, 1.8, 1.0)
-
-static func _coin_scatter(b: B, v: int) -> void:
-	b.m = METAL
-	for i in 9:
-		var a := B.h(i, v, 101) * TAU
-		var r := B.h(i, v, 102) * 0.42
-		var y := 0.0
-		_coin(b, Vector3(sin(a) * r, 0.002, cos(a) * r), Vector3((B.h(i, v, 103) - 0.5) * 0.25, B.h(i, v, 104) * TAU, (B.h(i, v, 105) - 0.5) * 0.25), 0.05)
-		if i % 4 == 0:
-			_coin(b, Vector3(sin(a) * r, 0.014, cos(a) * r), Vector3(0.0, B.h(i, v, 106) * TAU, 0.0), 0.05)
-	b.m = MATTE

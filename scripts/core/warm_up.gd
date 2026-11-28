@@ -196,6 +196,18 @@ static func run(host: Node, progress: Callable) -> void:
 				mats_root.add_child(q)
 				i += 1
 			rig.place(grid, 3, 3, 0))
+	# 2b. accessoires de salle à surface « or » (matériau métallique émissif à part : sans ceci, sa première apparition compile son shader en pleine partie)
+	steps.append(func():
+		for c in mats_root.get_children():
+			c.queue_free()
+		var i := 0
+		for mn in ["gold_bars", "brazier_gold", "vase0"]:
+			var q := MeshInstance3D.new()
+			q.mesh = PropMeshes.get_mesh(mn)
+			q.position = rig.position + Vector3(-1.0 + float(i) * 1.0, -0.6, -2.5)
+			mats_root.add_child(q)
+			i += 1
+		rig.place(grid, 3, 3, 0))
 	# 3. effets de sorts et de coups
 	var styles := {}
 	for sp in cfg.get("spells", []):

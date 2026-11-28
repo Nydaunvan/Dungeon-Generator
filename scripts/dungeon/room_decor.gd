@@ -321,50 +321,14 @@ static func _rug(root: Node3D, rect: Rect2i, inside: Dictionary, theme: String) 
 static func _chandelier(root: Node3D, rect: Rect2i, inside: Dictionary, theme: String) -> void:
 	if rect.size.x < 3 or rect.size.y < 3:
 		return
-	var p := _pal(theme)
-	var cxw := (rect.position.x + rect.size.x * 0.5 - 0.5) * CELL
-	var czw := (rect.position.y + rect.size.y * 0.5 - 0.5) * CELL
 	var n := Node3D.new()
-	n.position = Vector3(cxw, 0, czw)
+	n.position = Vector3((rect.position.x + rect.size.x * 0.5 - 0.5) * CELL, CELL - 1.0, (rect.position.y + rect.size.y * 0.5 - 0.5) * CELL)
 	root.add_child(n)
-	var iron := StandardMaterial3D.new()
-	iron.albedo_color = Color(0.12, 0.1, 0.09)
-	iron.metallic = 0.6
-	iron.roughness = 0.5
-	var chain := CylinderMesh.new()
-	chain.top_radius = 0.03
-	chain.bottom_radius = 0.03
-	chain.height = 0.9
-	chain.radial_segments = 6
-	chain.material = iron
-	var cm := MeshInstance3D.new()
-	cm.mesh = chain
-	cm.position = Vector3(0, CELL - 0.45, 0)
-	n.add_child(cm)
-	var ring := TorusMesh.new()
-	ring.inner_radius = 0.42
-	ring.outer_radius = 0.5
-	ring.rings = 16
-	ring.ring_segments = 6
-	ring.material = iron
-	var rm := MeshInstance3D.new()
-	rm.mesh = ring
-	rm.position = Vector3(0, CELL - 0.95, 0)
-	n.add_child(rm)
-	for i in 6:
-		var a := TAU * float(i) / 6.0
-		var pos := Vector3(cos(a) * 0.46, CELL - 0.95, sin(a) * 0.46)
-		var cand := CylinderMesh.new()
-		cand.top_radius = 0.04
-		cand.bottom_radius = 0.04
-		cand.height = 0.22
-		cand.radial_segments = 6
-		cand.material = iron
-		var cmi := MeshInstance3D.new()
-		cmi.mesh = cand
-		cmi.position = pos + Vector3(0, 0.12, 0)
-		n.add_child(cmi)
-		_flame(n.position + pos + Vector3(0, 0.3, 0), 0.5, "warm", theme)
+	var mi := MeshInstance3D.new()
+	mi.mesh = PropMeshes.get_mesh("chandelier")      # fer forgé à huit bougies (PropNoble.chandelier), la chaîne monte jusqu'au plafond
+	n.add_child(mi)
+	for fp in PropNoble.chandelier_flames():
+		_flame(n.position + (fp as Vector3), 0.34, "warm", theme)
 
 # ------------------------------------------------------------------ bannières
 
