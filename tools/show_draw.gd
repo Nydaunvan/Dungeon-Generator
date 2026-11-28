@@ -18,10 +18,11 @@ func _ready() -> void:
 		var cnt := 0
 		for m in lv.monsters:
 			if m.get("isBoss", false):
-				boss = "%s (%s)" % [m.name, str(m.icon).replace("@icon:", "")]
+				boss = "%s [P%d]" % [m.name, DungeonGenerator.tier_of(Data.config, str(m.icon).replace("@icon:", ""))]
 			else:
 				cnt += 1
-				names[m.name] = int(names.get(m.name, 0)) + 1
+				var lbl := "%s[P%d]" % [m.name, DungeonGenerator.tier_of(Data.config, str(m.icon).replace("@icon:", ""))]
+				names[lbl] = int(names.get(lbl, 0)) + 1
 		print("ÉTAGE %d | thème %-7s | %d monstres | %s" % [i, lv.theme, cnt, ", ".join(names.keys().map(func(k): return "%s×%d" % [k, names[k]]))])
 		print("          boss : %s" % boss)
 		i += 1

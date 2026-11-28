@@ -42,6 +42,42 @@ func _ready() -> void:
 						bad += 1
 				elif not pool.has(id):
 					bad += 1
+	# paliers : début de donjon surtout palier 1, fin surtout palier 3 ; dernier étage = boss de palier le plus élevé ; multiplicateurs réglables
+	var early := [0, 0]
+	var late := [0, 0]
+	var last_boss_bad := 0
+	for sd in 40:
+		seed(5000 + sd)
+		var c2: Dictionary = DungeonGenerator.build_config(Data.config, 7, 15, 13, "normal", [])
+		var k := 0
+		for lv in c2.levels:
+			for m in lv.monsters:
+				var mid := str(m.icon).replace("@icon:", "")
+				var t := DungeonGenerator.tier_of(Data.config, mid)
+				if m.get("isBoss", false):
+					if k == c2.levels.size() - 1 and t != 3:
+						last_boss_bad += 1
+				elif k == 0:
+					early[1] += 1
+					early[0] += 1 if t == 1 else 0
+				elif k >= 5:
+					late[1] += 1
+					late[0] += 1 if t == 3 else 0
+			k += 1
+	print("palier 1 aux étages 1 : %d/%d ; palier 3 aux étages 6-7 : %d/%d ; dernier boss hors palier max : %d" % [early[0], early[1], late[0], late[1], last_boss_bad])
+	if float(early[0]) / maxf(1.0, early[1]) < 0.5:
+		fails.append("trop peu de palier 1 au début")
+	if float(late[0]) / maxf(1.0, late[1]) < 0.4:
+		fails.append("trop peu de palier 3 en fin de donjon")
+	if last_boss_bad > 0:
+		fails.append("le boss du dernier étage n'est pas du palier maximum")
+	if not (DungeonGenerator.tier_mult(Data.config, 1) < DungeonGenerator.tier_mult(Data.config, 3)):
+		fails.append("multiplicateurs de palier incohérents")
+	var tweaked: Dictionary = Data.config.duplicate(true)
+	tweaked["monsterTiers"]["mon_veuve"] = 3
+	tweaked["tierSettings"]["mult3"] = 1.5
+	if DungeonGenerator.tier_of(tweaked, "mon_veuve") != 3 or not is_equal_approx(DungeonGenerator.tier_mult(tweaked, 3), 1.5) or DungeonGenerator.tier_of({}, "mon_inconnu") != 2:
+		fails.append("réglages de palier non pris en compte")
 	seed(1000)
 	var again: Dictionary = DungeonGenerator.build_config(Data.config, 4, 15, 13, "normal", [])
 	if JSON.stringify(again.levels) != ref:

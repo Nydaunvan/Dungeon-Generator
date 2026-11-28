@@ -8,7 +8,7 @@ extends RefCounted
 ## (elle modifie le dictionnaire {config, save, …} sur place et renvoie la liste des changements en clair).
 ## `tools/check_saves.tscn` rejoue ces migrations sur une sauvegarde d'ancienne version.
 
-const SCHEMA := 20
+const SCHEMA := 21
 
 ## Anciennes icônes d'éléments fournis par le jeu, remplacées : {id de sort : [ancienne icône, nouvelle icône]}.
 const SPELL_ICON_CHANGES := {"spell_bard2": ["🎶", "@icon:spell_sonicnote"]}
@@ -76,6 +76,8 @@ static func migrate(d: Dictionary, defaults: Dictionary) -> Array[String]:
 				notes.append_array(_v18_to_v19(d, defaults))
 			19:
 				notes.append_array(_v19_to_v20(d))
+			20:
+				notes.append_array(_v20_to_v21(d, defaults))
 		v += 1
 	d["schema"] = SCHEMA
 	return notes
@@ -494,6 +496,28 @@ static func _v17_to_v18(d: Dictionary) -> Array[String]:
 		n += _crown_fix(inv)
 		n += _crown_worn((sv as Dictionary).get("party", []), inv)
 	return ["couronne d'or sertie : %d objet(s) passé(s) en casque" % n] if n > 0 else []
+
+## v20 → v21 : paliers des monstres Atlas Noir. Les réglages `monsterTiers` (palier de chaque monstre et boss) et `tierSettings` (multiplicateurs de Force / Dex / Con par palier)
+## sont ajoutés à la configuration ; une valeur déjà présente n'est jamais écrasée. Les donjons déjà générés ne changent pas.
+static func _v20_to_v21(d: Dictionary, defaults: Dictionary) -> Array[String]:
+	var cfg = d.get("config")
+	if not (cfg is Dictionary) or (cfg as Dictionary).is_empty():
+		return []
+	var c: Dictionary = cfg
+	var added := 0
+	for key in ["monsterTiers", "tierSettings"]:
+		var src = defaults.get(key, {})
+		if not (src is Dictionary):
+			continue
+		if not (c.get(key) is Dictionary):
+			c[key] = (src as Dictionary).duplicate(true)
+			added += 1
+		else:
+			for k in src:
+				if not (c[key] as Dictionary).has(k):
+					c[key][k] = src[k]
+					added += 1
+	return ["paliers des monstres : %d réglage(s) ajouté(s)" % added] if added > 0 else []
 
 ## v19 → v20 : compétences vivantes. Une ancienne sauvegarde n'a pas d'état « living » : il naît vide à la première utilisation (rien n'est inventé
 ## rétroactivement, les compétences jouent exactement comme avant). Un état présent mais d'un autre format est écarté sans toucher au reste.

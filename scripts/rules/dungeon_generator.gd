@@ -177,10 +177,60 @@ static func atlas_boss_pool() -> Array:
 		_atlas_boss_cache = _icon_pool("Boss Atlas Noir")
 	return _atlas_boss_cache
 
-static func pick_tiered_monster(depth: int, num_levels: int) -> Array:
+## Paliers des monstres et des boss (1 = début de donjon, 2 = milieu, 3 = fin). Valeurs par défaut ; l'atelier (Règles du jeu › Combat › « Paliers des monstres »)
+## les règle dans `cfg.monsterTiers`. Une créature sans palier connu est de palier 2 : tout nouveau monstre entre donc dans le tirage sans réglage.
+const DEFAULT_TIERS := {
+	"mon_rampant_suture": 1, "mon_porc_cadavre": 1, "mon_mange_main": 1, "mon_crane_murmure": 1, "mon_crache_os": 1,
+	"mon_veilleur_os": 2, "mon_moine_decharne": 2, "mon_chien_ossuaire": 2, "mon_nourrice_putride": 2, "mon_porte_pustules": 2, "mon_veuve": 2,
+	"mon_fossoyeur": 3, "mon_porte_cercueil": 3, "mon_gardien_vertebres": 3, "mon_boucher_ecorche": 3,
+	"boss_roi_pierres": 1, "boss_paladin_renverse": 3,
+}
+## Poids des trois paliers selon l'avancement dans le donjon (premier tiers, milieu, fin) : ceux de l'ancien bestiaire.
+const TIER_WEIGHTS := [[0.70, 0.25, 0.05], [0.20, 0.65, 0.15], [0.05, 0.25, 0.70]]
+## Multiplicateur de Force / Dex / Con d'un monstre selon son palier (réglable : `cfg.tierSettings.mult1..3`).
+const DEFAULT_TIER_MULT := [0.9, 1.0, 1.15]
+
+static func tier_of(cfg: Dictionary, id: String) -> int:
+	var t = cfg.get("monsterTiers", {})
+	if t is Dictionary and (t as Dictionary).has(id):
+		return clampi(int(t[id]), 1, 3)
+	return int(DEFAULT_TIERS.get(id, 2))
+
+static func tier_mult(cfg: Dictionary, tier: int) -> float:
+	var ts = cfg.get("tierSettings", {})
+	var dflt: float = DEFAULT_TIER_MULT[clampi(tier, 1, 3) - 1]
+	if ts is Dictionary:
+		return clampf(float((ts as Dictionary).get("mult%d" % clampi(tier, 1, 3), dflt)), 0.3, 3.0)
+	return dflt
+
+## Choisit une entrée [nom, id] de `pool` selon la profondeur : palier tiré avec TIER_WEIGHTS ; si aucune créature n'a ce palier, le plus proche qui en a un
+## (à égalité, au hasard). `force_top` : dernier étage d'un boss, toujours du palier le plus élevé présent.
+static func _pick_by_tier(pool: Array, cfg: Dictionary, depth: int, num_levels: int, force_top: bool = false) -> Array:
+	var by_tier := {1: [], 2: [], 3: []}
+	for e in pool:
+		by_tier[tier_of(cfg, str(e[1]))].append(e)
+	var p := float(depth) / (num_levels - 1) if num_levels > 1 else 0.0
+	var w: Array = TIER_WEIGHTS[0] if p < 0.4 else (TIER_WEIGHTS[1] if p < 0.75 else TIER_WEIGHTS[2])
+	var r := randf()
+	var want := 1 if r < float(w[0]) else (2 if r < float(w[0]) + float(w[1]) else 3)
+	var tie := randf() < 0.5
+	if force_top:
+		want = 3
+	var best := 0
+	var best_d := 99
+	for t in [1, 2, 3]:
+		if (by_tier[t] as Array).is_empty():
+			continue
+		var dd := absi(t - want)
+		if dd < best_d or (dd == best_d and (tie if t > best else not tie)):
+			best = t
+			best_d = dd
+	return choice(by_tier[best]) if best != 0 else choice(pool)
+
+static func pick_tiered_monster(depth: int, num_levels: int, cfg: Dictionary = {}) -> Array:
 	var pool := atlas_pool()
 	if not pool.is_empty():
-		return choice(pool)
+		return _pick_by_tier(pool, cfg, depth, num_levels)
 	var p := float(depth) / (num_levels - 1) if num_levels > 1 else 0.0
 	var w: Array
 	if p < 0.4:
@@ -195,6 +245,12 @@ static func pick_tiered_monster(depth: int, num_levels: int) -> Array:
 	if r < w[0] + w[1]:
 		return choice(TIER2)
 	return choice(TIER3)
+
+static func pick_boss(depth: int, num_levels: int, cfg: Dictionary = {}) -> Array:
+	var pool := atlas_boss_pool()
+	if pool.is_empty():
+		return choice(ATLAS_BOSSES)
+	return _pick_by_tier(pool, cfg, depth, num_levels, depth == num_levels - 1)
 
 static func _depth_bonus(depth: int, rate: float) -> float:
 	return minf(depth, 4) * rate + maxf(0, depth - 4) * rate * 0.5
@@ -678,12 +734,13 @@ func _one_level(i: int, num_levels: int, mw: int, mh: int, ids: Array, prev_leve
 		if room.is_empty():
 			break
 		used[_key(room.x, room.y)] = true
-		var fl: Array = pick_tiered_monster(i, num_levels)
+		var fl: Array = pick_tiered_monster(i, num_levels, cfg)
+		var tmult := tier_mult(cfg, tier_of(cfg, str(fl[1])))
 		var is_group := randf() < 0.3 * float(mod.groupChanceMult)
 		var group_size := mini((2 if randf() < 0.6 else 3), int(mod.maxGroupSize)) if is_group else 0
-		var m_force := maxi(4, int(round((base_force + randi_range(-2, 2)) * party_pow * diff_mult)))
-		var m_dex := maxi(4, int(round((base_dex + randi_range(-2, 2)) * party_pow * diff_mult)))
-		var m_con := maxi(4, int(round((base_con + randi_range(-2, 2)) * party_pow * diff_mult)))
+		var m_force := maxi(4, int(round((base_force + randi_range(-2, 2)) * party_pow * diff_mult * tmult)))
+		var m_dex := maxi(4, int(round((base_dex + randi_range(-2, 2)) * party_pow * diff_mult * tmult)))
+		var m_con := maxi(4, int(round((base_con + randi_range(-2, 2)) * party_pow * diff_mult * tmult)))
 		var power := (m_force + m_dex + m_con) / baseline
 		var ability := ""
 		if not damage_spells.is_empty() and randf() < 0.3:
@@ -750,7 +807,7 @@ func _one_level(i: int, num_levels: int, mw: int, mh: int, ids: Array, prev_leve
 	used[_key(boss_cell.x, boss_cell.y)] = true
 	# jamais un monstre à moins de 3 cases du boss (pas de combat sur combat) : un monstre trop proche cède la place
 	monsters = monsters.filter(func(m): return absi(int(m.x) - int(boss_cell.x)) + absi(int(m.y) - int(boss_cell.y)) >= 3)
-	var bf: Array = choice(atlas_boss_pool() if not atlas_boss_pool().is_empty() else ATLAS_BOSSES)
+	var bf: Array = pick_boss(i, num_levels, cfg)
 	var bbf := 22.0 + _depth_bonus(i, 6)
 	var bbd := 16.0 + _depth_bonus(i, 4)
 	var bbc := 20.0 + _depth_bonus(i, 6)

@@ -48,6 +48,30 @@
  "monsterResistChancePct": 70,
  "bossResist": true,
  "bossRage": true,
+ "monsterTiers": {
+  "mon_rampant_suture": 1,
+  "mon_porc_cadavre": 1,
+  "mon_mange_main": 1,
+  "mon_crane_murmure": 1,
+  "mon_crache_os": 1,
+  "mon_veilleur_os": 2,
+  "mon_moine_decharne": 2,
+  "mon_chien_ossuaire": 2,
+  "mon_nourrice_putride": 2,
+  "mon_porte_pustules": 2,
+  "mon_veuve": 2,
+  "mon_fossoyeur": 3,
+  "mon_porte_cercueil": 3,
+  "mon_gardien_vertebres": 3,
+  "mon_boucher_ecorche": 3,
+  "boss_roi_pierres": 1,
+  "boss_paladin_renverse": 3
+ },
+ "tierSettings": {
+  "mult1": 0.9,
+  "mult2": 1,
+  "mult3": 1.15
+ },
  "xpSettings": {
   "healRatio": 0.8
  },

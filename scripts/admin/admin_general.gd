@@ -283,6 +283,19 @@ static func _p_combat(host: Control, admin: Node) -> void:
 	_note(r, L.t("admin.general.effets_monstres_aide"))
 	_s(r, L.t("admin.general.effets_monstres_chance"), "monsterStatusChancePct", 0, 100, 1, 60, " %")
 	_c(r, L.t("admin.general.effets_boss_systematique"), "bossStatus", true)
+	# ---- Paliers des monstres Atlas Noir (donjons aléatoires)
+	var tr := Ax.card(cols[0], L.t("admin.general.paliers_titre"), L.t("admin.general.paliers_aide"))
+	_note(tr, L.t("admin.general.paliers_note"))
+	for pe in DungeonGenerator.atlas_pool():
+		_s(tr, str(pe[0]), "monsterTiers." + str(pe[1]), 1, 3, 1, float(DungeonGenerator.DEFAULT_TIERS.get(str(pe[1]), 2)))
+	_sub(tr, L.t("admin.general.paliers_boss"), 10)
+	for pe in DungeonGenerator.atlas_boss_pool():
+		_s(tr, str(pe[0]), "monsterTiers." + str(pe[1]), 1, 3, 1, float(DungeonGenerator.DEFAULT_TIERS.get(str(pe[1]), 2)))
+	_sub(tr, L.t("admin.general.paliers_mult"), 10)
+	_note(tr, L.t("admin.general.paliers_mult_aide"))
+	_s(tr, L.t("admin.general.paliers_mult1"), "tierSettings.mult1", 0.5, 2, 0.05, 0.9, " ×")
+	_s(tr, L.t("admin.general.paliers_mult2"), "tierSettings.mult2", 0.5, 2, 0.05, 1.0, " ×")
+	_s(tr, L.t("admin.general.paliers_mult3"), "tierSettings.mult3", 0.5, 2, 0.05, 1.15, " ×")
 	# ---- Boss et résistances
 	var b := Ax.card(cols[1], L.t("ui.atelier.card_boss"), L.t("admin.general.boss_aide"))
 	_s(b, L.t("admin.general.boss_pv"), "bossHpMult", 0.5, 10, 0.1, 1.8, " ×")
@@ -299,7 +312,7 @@ static func _p_combat(host: Control, admin: Node) -> void:
 	_s(u, L.t("admin.general.ultime_gain_coup"), "ultimateSettings.gainHit", 0, 100, 1, 10)
 	_s(u, L.t("admin.general.ultime_gain_subi"), "ultimateSettings.gainTaken", 0, 100, 1, 6)
 	_s(u, L.t("admin.general.ultime_gain_soutien"), "ultimateSettings.gainSupport", 0, 100, 1, 6)
-	_anchors(page, admin, [[L.t("ui.atelier.card_turn"), t], [L.t("common.endurance"), e], [L.t("admin.general.ultime_titre"), u], [L.t("ui.atelier.card_rage"), r], [L.t("ui.atelier.card_boss"), b]])
+	_anchors(page, admin, [[L.t("ui.atelier.card_turn"), t], [L.t("common.endurance"), e], [L.t("admin.general.ultime_titre"), u], [L.t("ui.atelier.card_rage"), r], [L.t("admin.general.paliers_titre"), tr], [L.t("ui.atelier.card_boss"), b]])
 
 # ------------------------------------------------------------------ Progression
 
