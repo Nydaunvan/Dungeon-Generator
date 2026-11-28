@@ -83,6 +83,12 @@ static func has_stair_frame(theme: String, level: Dictionary) -> bool:
 	_theme = theme
 	return (not _parts("portal_stair").is_empty() or not _parts("stair_frame").is_empty())
 
+static func has_door_frame(theme: String, level: Dictionary) -> bool:
+	if not applies(theme, level):
+		return false
+	_theme = theme
+	return (not _parts("portal_door").is_empty() or not _parts("door_frame").is_empty())
+
 ## Vide le cache des modèles (outils : changement de `placeholders`).
 static func reset_cache() -> void:
 	_parts_cache.clear()

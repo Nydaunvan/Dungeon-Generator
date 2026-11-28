@@ -208,6 +208,24 @@ static func run(host: Node, progress: Callable) -> void:
 			mats_root.add_child(q)
 			i += 1
 		rig.place(grid, 3, 3, 0))
+	# 2c. portes et escaliers 3D (PortalKit) : fer, bois, glace, braise, bronze et pierre à part, compilés au chargement
+	steps.append(func():
+		for c in mats_root.get_children():
+			c.queue_free()
+		var i := 0
+		for sn in ["stone", "dirt", "ice", "lava_kit", "temple"]:
+			var q := MeshInstance3D.new()
+			q.mesh = PortalKit.gate_mesh(sn)
+			q.position = rig.position + Vector3(-1.6 + float(i) * 0.8, -0.2, -2.5)
+			q.scale = Vector3.ONE * 0.25
+			mats_root.add_child(q)
+			var f := MeshInstance3D.new()
+			f.mesh = PortalKit.frame_mesh(sn, "door")
+			f.position = q.position + Vector3(0, -0.4, 0)
+			f.scale = Vector3.ONE * 0.2
+			mats_root.add_child(f)
+			i += 1
+		rig.place(grid, 3, 3, 0))
 	# 3. effets de sorts et de coups
 	var styles := {}
 	for sp in cfg.get("spells", []):
