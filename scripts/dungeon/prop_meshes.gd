@@ -335,9 +335,9 @@ static func get_mesh(name: String) -> ArrayMesh:
 		"brazier_iron": PropNoble.brazier(b, false)
 		"brazier_gold": PropNoble.brazier(b, true)
 		"chandelier": PropNoble.chandelier(b)
-		"bookshelf": _bookshelf(b, v)
+		"bookshelf": PropCraft.bookshelf(b, v)
 		"weapon_rack": PropRustic.weapon_rack(b, v)
-		"shield_wall": _shield_wall(b, v)
+		"shield_wall": PropCraft.shield_wall(b, v)
 		"dummy": PropRustic.dummy(b)
 		"altar":
 			b.matte_stone = true
@@ -356,7 +356,7 @@ static func get_mesh(name: String) -> ArrayMesh:
 		"table_small": PropGothic.table(b, 1.8, 1.0)
 		"bench": PropGothic.bench(b)
 		"stool": PropRustic.stool(b)
-		"tableware": _tableware(b)
+		"tableware": PropCraft.tableware(b)
 		"fireplace": PropRustic.fireplace(b)
 		"stalagmite": PropRustic.stalagmite(b, v, false)
 		"stalactite": PropRustic.stalagmite(b, v, true)
@@ -366,11 +366,11 @@ static func get_mesh(name: String) -> ArrayMesh:
 		"coins": PropNoble.coin_scatter(b, v)
 		"gold_bars": PropNoble.bars(b, Vector3.ZERO, 0.0)
 		"vase": PropNoble.vase(b, v) if v == 0 else PropRustic.jar(b)
-		"bones": _bones(b, v)
+		"bones": PropCraft.bones(b, v)
 		"skull": PropRustic.skull(b, Vector3.ZERO, 0.0)
-		"wall_chains": _wall_chains(b)
+		"wall_chains": PropCraft.wall_chains(b)
 		"throne": PropRustic.throne(b)
-		"stall": _stall(b)
+		"stall": PropCraft.stall(b)
 		_: pass
 	var mesh := b.commit()
 	_cache[name] = mesh
