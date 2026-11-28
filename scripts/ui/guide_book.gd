@@ -8,7 +8,7 @@ const CHAPTERS := [
 	{"key": "ui.guide.ch1", "ids": ["demarrage", "accueil", "fenetres", "deplacement", "commandes"]},
 	{"key": "ui.guide.ch2", "ids": ["combat", "vitesse", "stats", "sorts", "vivantes", "vivantes_valeurs", "statuts"]},
 	{"key": "ui.guide.ch3", "ids": ["equipement", "progression", "formules"]},
-	{"key": "ui.guide.ch4", "ids": ["boutique", "village", "monstres", "bestiaire", "fontaines", "pieges"]},
+	{"key": "ui.guide.ch4", "ids": ["boutique", "village", "monstres", "bestiaire", "fontaines", "pieges", "mecanismes"]},
 	{"key": "ui.guide.ch5", "ids": ["sauvegarde", "son", "parametres"]},
 	{"key": "ui.guide.ch6", "ids": ["compte", "defis", "recompenses", "tchat"]},
 	{"key": "ui.guide.ch7", "ids": ["editeur", "versions", "admin_en_ligne"]},
