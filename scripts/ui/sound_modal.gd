@@ -31,6 +31,7 @@ static func _slider(parent: Control, title: String, value: float, on_change: Cal
 	s.step = 0.05
 	s.value = value
 	s.custom_minimum_size = Vector2(300, 28)
+	SliderSkin.apply(s)
 	s.value_changed.connect(on_change)
 	if on_release.is_valid():
 		s.drag_ended.connect(func(_c): on_release.call())

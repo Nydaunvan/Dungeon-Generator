@@ -167,6 +167,7 @@ func _build_view_controls() -> void:
 		sl.max_value = 1.0
 		sl.step = 0.01
 		sl.value = cfg[1]
+		SliderSkin.apply(sl, 3, 18)
 		var which: String = cfg[2]
 		sl.value_changed.connect(func(v: float):
 			if which == "sfx":

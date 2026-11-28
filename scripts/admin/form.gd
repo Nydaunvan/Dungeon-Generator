@@ -304,7 +304,6 @@ static func panel(parent: Control, title: String) -> VBoxContainer:
 
 # ------------------------------------------------------------------ réglages en ligne (curseur + valeur + « par défaut »)
 
-static var _dot: Texture2D = null
 static var _pending: Array = []
 
 ## Exécute tout de suite les enregistrements automatiques en attente (avant de quitter ou de reconstruire une page).
@@ -316,34 +315,8 @@ static func flush() -> void:
 			(e.act as Callable).call()
 	_pending.clear()
 
-static func _dot_tex() -> Texture2D:
-	if _dot == null:
-		var img := Image.create(22, 22, false, Image.FORMAT_RGBA8)
-		for y in 22:
-			for x in 22:
-				var d := Vector2(x + 0.5, y + 0.5).distance_to(Vector2(11, 11))
-				var a := clampf(11.0 - d, 0.0, 1.0)
-				var col := Color("e8b45c") if d < 8.0 else Color("2a1a06")
-				img.set_pixel(x, y, Color(col.r, col.g, col.b, a))
-		_dot = ImageTexture.create_from_image(img)
-	return _dot
-
 static func _slider_style(slider: HSlider) -> void:
-	var track := StyleBoxFlat.new()
-	track.bg_color = Color("3a2c18")
-	track.set_corner_radius_all(3)
-	track.content_margin_top = 3
-	track.content_margin_bottom = 3
-	slider.add_theme_stylebox_override("slider", track)
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = Color("e8b45c")
-	fill.set_corner_radius_all(3)
-	fill.content_margin_top = 3
-	fill.content_margin_bottom = 3
-	slider.add_theme_stylebox_override("grabber_area", fill)
-	slider.add_theme_stylebox_override("grabber_area_highlight", fill)
-	for k in ["grabber", "grabber_highlight", "grabber_disabled"]:
-		slider.add_theme_icon_override(k, _dot_tex())
+	SliderSkin.apply(slider, 3, 20)
 
 ## Réglage numérique d'une page de règles : libellé, curseur, valeur modifiable, et rappel « par défaut » dès que la valeur s'en écarte.
 ## Renvoie le SpinBox (la valeur reste lue/écrite par l'appelant comme avec `num_row`).

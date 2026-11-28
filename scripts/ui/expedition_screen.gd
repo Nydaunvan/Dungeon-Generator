@@ -459,33 +459,7 @@ func _slider_row(parent: Control, key: String, label: String, lo: int, hi: int, 
 		_refresh_dungeon())
 
 static func _style_slider(s: HSlider) -> void:
-	var track := StyleBoxFlat.new()
-	track.bg_color = Color.BLACK
-	track.border_color = UiTheme.BRONZE_DARK
-	track.set_border_width_all(1)
-	track.set_corner_radius_all(5)
-	track.content_margin_top = 4
-	track.content_margin_bottom = 4
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = Color("c8892f")
-	fill.set_corner_radius_all(5)
-	fill.content_margin_top = 4
-	fill.content_margin_bottom = 4
-	s.add_theme_stylebox_override("slider", track)
-	s.add_theme_stylebox_override("grabber_area", fill)
-	s.add_theme_stylebox_override("grabber_area_highlight", fill)
-	var img := Image.create(24, 24, false, Image.FORMAT_RGBA8)
-	for y in 24:
-		for x in 24:
-			var d := Vector2(x + 0.5, y + 0.5).distance_to(Vector2(12, 12))
-			if d <= 11.0:
-				var c := Color("fff3c4").lerp(Color("a8661c"), clampf((Vector2(x, y).distance_to(Vector2(9, 8))) / 16.0, 0.0, 1.0))
-				if d > 9.0:
-					c = Color.BLACK
-				img.set_pixel(x, y, c)
-	var tex := ImageTexture.create_from_image(img)
-	s.add_theme_icon_override("grabber", tex)
-	s.add_theme_icon_override("grabber_highlight", tex)
+	SliderSkin.apply(s)
 
 func _refresh_dungeon() -> void:
 	for k in _sliders:

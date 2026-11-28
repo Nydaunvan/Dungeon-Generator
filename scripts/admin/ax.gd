@@ -28,7 +28,6 @@ const CLEAR := Color(0, 0, 0, 0)
 
 static var _fonts: Dictionary = {}
 static var _grad: StyleBoxTexture = null
-static var _knob_tex: Texture2D = null
 
 # ------------------------------------------------------------------ polices
 
@@ -553,19 +552,6 @@ static func switch(on: bool, cb: Callable) -> AxSwitch:
 
 # ------------------------------------------------------------------ curseur + valeur (pages de règles)
 
-static func _knob() -> Texture2D:
-	if _knob_tex == null:
-		var n := 32                                    # dessiné en 32 px pour l'écran HiDPI, affiché à 16
-		var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
-		for y in n:
-			for x in n:
-				var d := Vector2(x + 0.5, y + 0.5).distance_to(Vector2(n * 0.5, n * 0.5))
-				var a := clampf(n * 0.5 - d + 0.5, 0.0, 1.0)
-				var col := GOLD_L if d < n * 0.5 - 4.0 else FIELD
-				img.set_pixel(x, y, Color(col.r, col.g, col.b, a))
-		_knob_tex = ImageTexture.create_from_image(img)
-	return _knob_tex
-
 ## Curseur doré (piste 6 px #2a2014, remplissage or, pouce rond #ffd88a cerclé #14100a).
 static func slider(value: float, lo: float, hi: float, step: float) -> HSlider:
 	var s := HSlider.new()
@@ -577,15 +563,7 @@ static func slider(value: float, lo: float, hi: float, step: float) -> HSlider:
 	s.focus_mode = Control.FOCUS_NONE
 	s.custom_minimum_size = Vector2(0, 20)
 	s.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var track := sb(TRACK, CLEAR, 3, 0, 0, 3)
-	var fill := sb(Color("d9a444"), CLEAR, 3, 0, 0, 3)
-	s.add_theme_stylebox_override("slider", track)
-	s.add_theme_stylebox_override("grabber_area", fill)
-	s.add_theme_stylebox_override("grabber_area_highlight", fill)
-	var k := _knob()
-	for n in ["grabber", "grabber_highlight", "grabber_disabled"]:
-		s.add_theme_icon_override(n, k)
-	s.add_theme_constant_override("center_grabber", 0)
+	SliderSkin.apply(s, 3, 20)
 	return s
 
 ## Ligne de réglage des pages de règles : libellé + « par défaut », curseur 140 px, case de valeur 62 px (bordure or si modifiée).
