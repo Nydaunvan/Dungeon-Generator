@@ -98,8 +98,8 @@ static func vase(b: PropMeshes.B, v: int) -> void:
 ## Pièce : petit disque à liseré en relief.
 static func coin(b: PropMeshes.B, p: Vector3, tilt: Vector3, r: float, col: Color) -> void:
 	var o := b.push(Transform3D(Basis.from_euler(tilt), p))
-	var th := 0.012
-	b.lathe([Vector2(0.0, 0.0), Vector2(r, 0.0), Vector2(r, th), Vector2(r * 0.8, th), Vector2(0.0, th * 0.55)], 8, col)
+	var th := 0.01
+	b.lathe([Vector2(r, 0.0), Vector2(r, th), Vector2(r * 0.84, th * 1.25), Vector2(r * 0.76, th), Vector2(0.0, th * 0.7)], 10, col)
 	b.xf = o
 
 static func _coin_col(i: int, v: int) -> Color:
@@ -130,8 +130,10 @@ static func mound(b: PropMeshes.B, rad: float, ht: float, v: int, ncoin: int, ho
 		var a := PropMeshes.B.h(i, v, 71) * TAU
 		var t := sqrt(PropMeshes.B.h(i, v, 72)) * 0.94
 		var y := _mound_y(ht, t) * 0.97 + 0.008
-		var tilt := Vector3((PropMeshes.B.h(i, v, 73) - 0.5) * 1.1, PropMeshes.B.h(i, v, 74) * TAU, (PropMeshes.B.h(i, v, 75) - 0.5) * 1.1)
-		coin(b, Vector3(sin(a) * rad * t, y, cos(a) * rad * t), tilt, (0.045 + 0.028 * PropMeshes.B.h(i, v, 76)) * (1.0 + rad * 0.45), _coin_col(i, v))
+		var spread := 0.5 + 1.0 * t      # plus couchées au sommet, plus dressées sur les flancs
+		var tilt := Vector3((PropMeshes.B.h(i, v, 73) - 0.5) * spread * 1.6, PropMeshes.B.h(i, v, 74) * TAU, (PropMeshes.B.h(i, v, 75) - 0.5) * spread * 1.6)
+		var cr := (0.03 + 0.02 * PropMeshes.B.h(i, v, 76)) * (1.0 + rad * 0.3)
+		coin(b, Vector3(sin(a) * rad * t, y - cr * 0.25 * t, cos(a) * rad * t), tilt, cr, _coin_col(i, v))
 	var gems := [Color("c02a3a"), Color("2a6ac0"), Color("2ac07a"), Color("8a3ac0"), Color("d8b028")]
 	for i in (7 if hoard else 4):
 		var a := PropMeshes.B.h(i, v, 81) * TAU

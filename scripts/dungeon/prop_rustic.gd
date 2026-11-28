@@ -208,23 +208,6 @@ static func stool(b: PropMeshes.B) -> void:
 		var p1 := Vector3(sin(a1) * 0.2, 0.18, cos(a1) * 0.2)
 		b.frustum(p0, p1, 0.012, 0.012, 5, DARK, false)
 
-## Banc : planche épaisse sur deux traverses, pieds en A chevillés et entretoise.
-static func bench(b: PropMeshes.B) -> void:
-	b.m = MATTE
-	b.box(Vector3(0, 0.45, 0), Vector3(0.75 * 2.0, 0.035, 0.16), PropMeshes.B.jit(WOOD, 0.1, 5))
-	b.box(Vector3(0, 0.455, 0.158), Vector3(1.49, 0.03, 0.006), PropMeshes.B.sh(DARK, 0.6))
-	for sx in [-1.0, 1.0]:
-		b.box(Vector3(sx * 1.05, 0.405, 0.0), Vector3(0.055, 0.02, 0.13), DARK)
-		for sz in [-1.0, 1.0]:
-			b.rbox(Vector3(sx * 1.13, 0.21, sz * 0.09), Vector3(0.03, 0.23, 0.03), PropMeshes.B.jit(DARK, 0.08, int(sx + sz * 3)), Basis(Vector3(0, 0, 1), sx * 0.12) * Basis(Vector3(1, 0, 0), -sz * 0.09))
-		b.box(Vector3(sx * 1.13, 0.16, 0.0), Vector3(0.026, 0.026, 0.1), DARK)
-	b.box(Vector3(0, 0.16, 0.0), Vector3(1.1, 0.02, 0.02), DARK)
-	b.m = METAL
-	for sx in [-1.0, 1.0]:
-		b.ellipsoid(Vector3(sx * 1.2, 0.466, 0.0), Vector3(0.016, 0.01, 0.016), IRON_L, 5, 3)
-		b.ellipsoid(Vector3(sx * 0.9, 0.466, 0.0), Vector3(0.016, 0.01, 0.016), IRON_L, 5, 3)
-	b.m = MATTE
-
 # ------------------------------------------------------------------ pierres et grotte
 
 const STONE := Color("8a8782")
@@ -361,3 +344,232 @@ static func candle(b: PropMeshes.B, v: int) -> void:
 		b.ellipsoid(Vector3(sin(a) * 0.04, 0.4 - hh * 0.5, cos(a) * 0.04), Vector3(0.011, hh * 0.5, 0.011), PropMeshes.B.sh(wax, 1.0), 6, 4)
 		b.ellipsoid(Vector3(sin(a) * 0.04, 0.4 - hh, cos(a) * 0.04), Vector3(0.014, 0.014, 0.014), wax, 6, 3)
 	b.box(Vector3(0, 0.395, 0), Vector3(0.0035, 0.022, 0.0035), Color("1a1410"))
+
+# ------------------------------------------------------------------ pierre et bois travaillés
+
+static func _sb(b: PropMeshes.B, ctr: Vector3, hs: Vector3, col: Color, seedv := 0, bev := 0.02) -> void:
+	PropGothic.bbox(b, ctr, hs, minf(bev, minf(hs.x, minf(hs.y, hs.z)) * 0.45), col, seedv, 0.004)
+
+const EMBER := Color("ff6a1a")
+const CLOTH_R := Color("8a2a2a")
+
+## Cheminée : âtre, piédroits d'assises irrégulières, linteau à corbeaux, manteau saillant, hotte, fond noirci de briques, bûches, chenets et lit de braises.
+static func fireplace(b: PropMeshes.B) -> void:
+	b.m = MATTE
+	var sd := 0.3
+	_sb(b, Vector3(0, 0.07, 0.0), Vector3(1.04, 0.07, 0.32), STONE_D, 1, 0.025)
+	for sx in [-1.0, 1.0]:
+		for k in 5:
+			var off := (PropMeshes.B.h(k, int(sx), 3) - 0.5) * 0.03
+			var w := 0.22 + (0.03 if k % 2 == 0 else 0.0)
+			_sb(b, Vector3(sx * (0.78 + off), 0.35 + float(k) * 0.28, 0.0), Vector3(w, 0.135, sd - 0.005), PropMeshes.B.jit(STONE if k % 2 == 0 else STONE_D, 0.12, k + int(sx * 3)), k * 3 + int(sx) + 5, 0.015)
+	_sb(b, Vector3(0, 1.45, 0.0), Vector3(1.0, 0.16, sd), STONE, 11, 0.02)
+	for k in 5:
+		_sb(b, Vector3(-0.8 + 0.4 * float(k), 1.45, sd + 0.012), Vector3(0.185, 0.125, 0.014), PropMeshes.B.jit(STONE, 0.1, k + 9), 20 + k, 0.01)
+	for sx in [-1.0, 1.0]:
+		_sb(b, Vector3(sx * 1.0, 1.62, 0.04), Vector3(0.12, 0.1, 0.24), PropMeshes.B.sh(STONE, 0.92), 30 + int(sx), 0.02)
+		_sb(b, Vector3(sx * 1.0, 1.5, 0.12), Vector3(0.09, 0.07, 0.16), PropMeshes.B.sh(STONE, 0.85), 33 + int(sx), 0.02)
+	_sb(b, Vector3(0, 1.8, 0.04), Vector3(1.14, 0.07, 0.38), PropMeshes.B.sh(STONE, 1.05), 40, 0.025)
+	_sb(b, Vector3(0, 2.2, -0.02), Vector3(0.8, 0.33, 0.24), STONE_D, 41, 0.02)
+	_sb(b, Vector3(0, 2.18, 0.0), Vector3(0.62, 0.4, 0.2), PropMeshes.B.sh(STONE_D, 0.9), 42, 0.02)
+	b.box(Vector3(0, 0.95, -0.22), Vector3(0.56, 0.88, 0.04), Color("0e0b09"))
+	for r in 6:
+		for k in 3:
+			b.box(Vector3(-0.38 + 0.38 * float(k) + (0.19 if r % 2 == 1 else 0.0) - 0.19, 0.18 + 0.17 * float(r), -0.183), Vector3(0.17, 0.07, 0.01), PropMeshes.B.sh(Color("2a1d16"), 0.8 + 0.4 * PropMeshes.B.h(k, r, 61)))
+	_sb(b, Vector3(0, 0.06, 0.55), Vector3(0.9, 0.05, 0.3), STONE, 50, 0.02)
+	b.lathe([Vector2(0.0, 0.14), Vector2(0.4, 0.13), Vector2(0.4, 0.17), Vector2(0.0, 0.2)], 12, Color("2a2420"), Vector3(0, 0.0, 0.0), 0.0, 0.3, true)
+	b.m = 2
+	for k in 9:
+		var a := PropMeshes.B.h(k, 0, 71) * TAU
+		var r := PropMeshes.B.h(k, 0, 72) * 0.3
+		b.ellipsoid(Vector3(sin(a) * r, 0.19, cos(a) * r * 0.5), Vector3(0.07, 0.025, 0.06), PropMeshes.B.jit(EMBER, 0.2, k), 6, 3, 0.2, k, true)
+	b.m = MATTE
+	for lg in [[0.0, 0.26, 0.05, 0.2, 0.07], [0.0, 0.24, 0.0, -0.5, 0.065], [0.02, 0.36, 0.02, 1.4, 0.06]]:
+		var o := b.push(Transform3D(Basis(Vector3.UP, float(lg[3])) * Basis(Vector3(0, 0, 1), PI * 0.5), Vector3(float(lg[0]), float(lg[1]), float(lg[2]))))
+		b.lathe([Vector2(0.0, -0.4), Vector2(float(lg[4]), -0.4), Vector2(float(lg[4]), 0.4), Vector2(0.0, 0.4)], 8, Color("3b2412"), Vector3.ZERO, 0.1, 0.12, true)
+		b.m = 2
+		b.lathe([Vector2(0.0, 0.4), Vector2(float(lg[4]) * 0.9, 0.4), Vector2(float(lg[4]) * 0.9, 0.41), Vector2(0.0, 0.41)], 8, EMBER)
+		b.m = MATTE
+		b.xf = o
+	b.m = METAL
+	for sx in [-0.45, 0.45]:
+		b.box(Vector3(sx, 0.2, 0.18), Vector3(0.025, 0.12, 0.025), IRON)
+		b.ellipsoid(Vector3(sx, 0.34, 0.18), Vector3(0.04, 0.04, 0.04), IRON_L, 7, 4)
+		b.box(Vector3(sx, 0.03, 0.1), Vector3(0.025, 0.02, 0.1), IRON)
+	b.box(Vector3(0, 0.3, 0.18), Vector3(0.46, 0.018, 0.018), IRON)
+	b.m = MATTE
+
+## Trône : estrade à deux degrés, siège de pierre à coussin rouge galonné, dossier haut en ogive à pointes de fer, accoudoirs à crânes, crânes en frise.
+static func throne(b: PropMeshes.B) -> void:
+	b.m = MATTE
+	_sb(b, Vector3(0, 0.07, 0.0), Vector3(0.96, 0.07, 0.85), STONE_D, 1, 0.03)
+	_sb(b, Vector3(0, 0.2, 0.05), Vector3(0.76, 0.07, 0.65), STONE, 2, 0.03)
+	_sb(b, Vector3(0, 0.5, 0.05), Vector3(0.5, 0.23, 0.46), PropMeshes.B.sh(STONE, 0.95), 3, 0.03)
+	b.lathe([Vector2(0.0, 0.0), Vector2(0.5, 0.0), Vector2(0.52, 0.04), Vector2(0.46, 0.09), Vector2(0.0, 0.1)], 14, CLOTH_R, Vector3(0, 0.74, 0.05), 0.0, 0.0, true, 1.0, 0.92)
+	b.m = METAL
+	b.hoop(0.5, 0.76, 0.02, 0.012, Color("e0b040"), 16)
+	b.m = MATTE
+	_sb(b, Vector3(0, 1.3, -0.38), Vector3(0.54, 0.98, 0.1), STONE, 4, 0.04)
+	for sx in [-1.0, 1.0]:
+		_sb(b, Vector3(sx * 0.58, 1.3, -0.38), Vector3(0.07, 0.9, 0.11), PropMeshes.B.sh(STONE, 0.88), 5 + int(sx), 0.03)
+	b.lathe([Vector2(0.0, 0.0), Vector2(0.54, 0.0), Vector2(0.5, 0.2), Vector2(0.3, 0.38), Vector2(0.0, 0.46)], 16, STONE, Vector3(0, 2.28, -0.38), 0.0, 0.0, true, 1.0, 0.2)
+	b.lathe([Vector2(0.0, 0.0), Vector2(0.12, 0.0), Vector2(0.06, 0.2), Vector2(0.0, 0.36)], 8, PropMeshes.B.sh(STONE, 0.9), Vector3(0, 2.7, -0.38), 0.0, 0.0, true, 1.0, 0.7)
+	for sx in [-1.0, 1.0]:
+		_sb(b, Vector3(sx * 0.62, 0.62, 0.05), Vector3(0.1, 0.07, 0.4), STONE, 10 + int(sx), 0.02)
+		_sb(b, Vector3(sx * 0.62, 0.34, 0.0), Vector3(0.1, 0.19, 0.34), PropMeshes.B.sh(STONE, 0.8), 12 + int(sx), 0.02)
+		skull(b, Vector3(sx * 0.62, 0.7, 0.4), sx * 0.2)
+	b.m = METAL
+	for k in 7:
+		var x := -0.5 + float(k) * 0.167
+		b.frustum(Vector3(x, 2.2, -0.38), Vector3(x, 2.5 - absf(x) * 0.28, -0.38), 0.025, 0.0, 6, IRON_L, true)
+	b.m = MATTE
+	skull(b, Vector3(0, 2.0, -0.28), 0.0)
+	skull(b, Vector3(-0.35, 1.8, -0.28), 0.1)
+	skull(b, Vector3(0.35, 1.8, -0.28), -0.1)
+
+## Crâne : crâne bombé, pommettes, orbites profondes, ouverture nasale, rangée de dents et mâchoire.
+static func skull(b: PropMeshes.B, p: Vector3, yaw: float) -> void:
+	var m0 := b.m
+	b.m = MATTE
+	var bone := Color("e2dac2")
+	var dark := Color("0e0a08")
+	var o := b.push(Transform3D(Basis(Vector3.UP, yaw), p))
+	b.ellipsoid(Vector3(0, 0.105, -0.005), Vector3(0.09, 0.093, 0.105), bone, 12, 8, 0.02, 3)
+	b.ellipsoid(Vector3(0, 0.07, 0.055), Vector3(0.07, 0.05, 0.05), PropMeshes.B.sh(bone, 0.97), 10, 6)
+	for sx in [-1.0, 1.0]:
+		b.ellipsoid(Vector3(sx * 0.062, 0.075, 0.07), Vector3(0.022, 0.016, 0.026), PropMeshes.B.sh(bone, 1.04), 7, 4)
+		b.ellipsoid(Vector3(sx * 0.036, 0.105, 0.082), Vector3(0.027, 0.03, 0.024), dark, 9, 6)
+		b.ellipsoid(Vector3(sx * 0.036, 0.126, 0.086), Vector3(0.03, 0.008, 0.016), PropMeshes.B.sh(bone, 1.05), 7, 3)
+	b.tri_flat(Vector3(-0.012, 0.065, 0.107), Vector3(0.012, 0.065, 0.107), Vector3(0.0, 0.092, 0.1), Vector3(0, 0, 1), dark, dark, dark)
+	for k in 8:
+		b.box(Vector3(-0.0385 + 0.011 * float(k), 0.044, 0.1), Vector3(0.0045, 0.0085, 0.004), PropMeshes.B.sh(bone, 1.08))
+	b.ellipsoid(Vector3(0, 0.016, 0.06), Vector3(0.05, 0.018, 0.045), PropMeshes.B.sh(bone, 0.94), 10, 4)
+	for k in 6:
+		b.box(Vector3(-0.027 + 0.011 * float(k), 0.03, 0.095), Vector3(0.0045, 0.007, 0.004), PropMeshes.B.sh(bone, 1.02))
+	b.xf = o
+	b.m = m0
+
+## Râtelier d'armes : montants et lisses chanfreinés, ferrures ; v0 : quatre lances à fer en feuille, douille et fanion ; v1 : épées sur chevilles.
+static func weapon_rack(b: PropMeshes.B, v: int) -> void:
+	b.m = MATTE
+	for sx in [-0.8, 0.8]:
+		_sb(b, Vector3(sx, 0.95, -0.1), Vector3(0.055, 0.95, 0.045), DARK, 1 + int(sx * 3), 0.012)
+		_sb(b, Vector3(sx, 1.95, -0.1), Vector3(0.08, 0.03, 0.06), WOOD, 3 + int(sx * 3), 0.01)
+		_sb(b, Vector3(sx, 0.04, -0.1), Vector3(0.12, 0.04, 0.2), DARK, 5 + int(sx * 3), 0.01)
+	if v == 0:
+		for y in [0.55, 1.35]:
+			_sb(b, Vector3(0, y, -0.04), Vector3(0.82, 0.04, 0.04), WOOD, int(y * 10), 0.01)
+			b.m = METAL
+			for sx in [-0.8, 0.8]:
+				b.box(Vector3(sx, y, -0.075), Vector3(0.075, 0.03, 0.004), IRON)
+			b.m = MATTE
+		for k in 4:
+			_spear(b, 0.05, 1.85 + 0.12 * float(k % 2), -0.55 + 0.37 * float(k), 0.03 + 0.02 * float(k % 2), 0.02 * float(1 - (k % 2) * 2), k)
+	else:
+		_sb(b, Vector3(0, 1.0, -0.12), Vector3(0.78, 0.55, 0.02), PropMeshes.B.sh(DARK, 0.85), 9, 0.008)
+		for k in 3:
+			var y := 0.62 + 0.38 * float(k)
+			for sx in [-0.62, 0.62]:
+				_sb(b, Vector3(sx, y - 0.03, 0.0), Vector3(0.025, 0.025, 0.1), WOOD, k * 2 + int(sx * 3), 0.008)
+			var o := b.push(Transform3D(Basis(Vector3(0, 0, 1), PI * 0.5), Vector3(0.62 + 0.05 * float(k % 2), y, 0.05)))
+			PropMeshes._sword(b, 0.7 - 0.05 * float(k))
+			b.xf = o
+	b.m = MATTE
+
+static func _spear(b: PropMeshes.B, y0: float, y1: float, x: float, z: float, lean: float, k: int) -> void:
+	var o := b.push(Transform3D(Basis(Vector3(0, 0, 1), lean), Vector3(x, y0, z)))
+	var ln := y1 - y0
+	b.frustum(Vector3.ZERO, Vector3(0, ln, 0), 0.02, 0.017, 8, PropMeshes.B.jit(WOOD, 0.1, k * 7), false)
+	b.m = METAL
+	b.lathe([Vector2(0.024, ln - 0.05), Vector2(0.03, ln - 0.03), Vector2(0.03, ln + 0.05), Vector2(0.018, ln + 0.07)], 8, IRON_L, Vector3.ZERO, 0.0, 0.0, true)
+	var c := Color("c4c8d0")
+	var by := ln + 0.07
+	var lf := [Vector3(0, by, 0.0), Vector3(0.05, by + 0.1, 0.0), Vector3(0, by + 0.3, 0.0), Vector3(-0.05, by + 0.1, 0.0)]
+	for sz in [-1.0, 1.0]:
+		var ridge := Vector3(0, by + 0.1, sz * 0.012)
+		for i in 4:
+			b.tri_flat(lf[i], lf[(i + 1) % 4], ridge, Vector3(0, 0, sz), PropMeshes.B.sh(c, 0.9 + 0.12 * float(i % 2)), c, c)
+	b.m = MATTE
+	b.lathe([Vector2(0.0, 0.0), Vector2(0.03, 0.0), Vector2(0.04, -0.05), Vector2(0.06, -0.12), Vector2(0.0, -0.1)], 8, CLOTH_R, Vector3(0, ln - 0.06, 0.0), 0.05, 0.1, true)
+	b.xf = o
+
+## Mannequin d'entraînement : poteau sur pied en croix à jambes de force, torse de paille sanglé et cordé, cible peinte, tête de toile cousue sous un casque rouillé, bouclier et épée.
+static func dummy(b: PropMeshes.B) -> void:
+	b.m = MATTE
+	_sb(b, Vector3(0, 0.05, 0), Vector3(0.45, 0.05, 0.08), DARK, 1, 0.012)
+	_sb(b, Vector3(0, 0.05, 0), Vector3(0.08, 0.05, 0.45), DARK, 2, 0.012)
+	for k in 4:
+		var a := TAU * float(k) / 4.0 + PI * 0.25
+		b.frustum(Vector3(sin(a) * 0.3, 0.1, cos(a) * 0.3), Vector3(sin(a) * 0.06, 0.55, cos(a) * 0.06), 0.025, 0.02, 6, WOOD, false)
+	b.frustum(Vector3(0, 0.1, 0), Vector3(0, 1.75, 0), 0.06, 0.055, 10, WOOD, false)
+	_sb(b, Vector3(0, 1.3, 0), Vector3(0.58, 0.05, 0.05), WOOD, 3, 0.012)
+	b.lathe([Vector2(0.0, 0.7), Vector2(0.2, 0.72), Vector2(0.24, 1.0), Vector2(0.23, 1.3), Vector2(0.14, 1.42), Vector2(0.0, 1.43)], 14, Color("a8925a"), Vector3.ZERO, 0.06, 0.14, true, 1.0, 0.75)
+	for yy in [0.8, 1.0, 1.2]:
+		b.hoop(0.222 + 0.01 * sin(yy * 6.0), yy, 0.035, 0.018, ROPE, 14)
+	for rr in 3:
+		var rad := 0.13 - 0.04 * float(rr)
+		var o5 := b.push(Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(0, 1.06, 0.178 + 0.004 * float(rr))))
+		b.lathe([Vector2(0.0, 0.0), Vector2(rad, 0.0), Vector2(rad, 0.004), Vector2(0.0, 0.004)], 14, CLOTH_R if rr % 2 == 0 else Color("e8dcc0"))
+		b.xf = o5
+	for sx in [-1.0, 1.0]:
+		for k in 5:
+			var a := (PropMeshes.B.h(k, int(sx), 5) - 0.5) * 0.8
+			b.frustum(Vector3(sx * 0.58, 1.3, 0.0), Vector3(sx * (0.66 + 0.04 * PropMeshes.B.h(k, 2, 5)), 1.3 + a * 0.15, a * 0.1), 0.012, 0.002, 4, Color("c4aa66"), false)
+	b.ellipsoid(Vector3(0, 1.58, 0), Vector3(0.15, 0.17, 0.15), Color("b09a6c"), 12, 8, 0.05, 4)
+	b.box(Vector3(0, 1.57, 0.147), Vector3(0.004, 0.06, 0.003), Color("3a2c18"))
+	for sx in [-1.0, 1.0]:
+		for ang in [0.78, -0.78]:
+			var o2 := b.push(Transform3D(Basis(Vector3(0, 0, 1), ang), Vector3(sx * 0.05, 1.62, 0.145)))
+			b.box(Vector3.ZERO, Vector3(0.025, 0.004, 0.003), Color("2a1c10"))
+			b.xf = o2
+	b.m = METAL
+	b.lathe([Vector2(0.17, 1.52), Vector2(0.175, 1.62), Vector2(0.13, 1.74), Vector2(0.0, 1.82)], 12, Color("6a5a4a"), Vector3.ZERO, 0.0, 0.0, true)
+	b.hoop(0.172, 1.53, 0.03, 0.012, IRON_L, 12)
+	b.m = MATTE
+	var o := b.push(Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(-0.5, 1.15, 0.1)))
+	b.lathe([Vector2(0.0, 0.0), Vector2(0.28, 0.0), Vector2(0.28, 0.03), Vector2(0.0, 0.06)], 16, WOOD, Vector3.ZERO, 0.0, 0.0, false, 1.0, 1.0, CLOTH_R)
+	b.xf = o
+	PropMeshes._sword(b, 0.5)
+
+## Colonne brisée : base et plinthe chanfreinées, fût cannelé, sommet éclaté en dalles, éclats au sol.
+static func column_stump(b: PropMeshes.B) -> void:
+	b.m = MATTE
+	_sb(b, Vector3(0, 0.08, 0), Vector3(0.4, 0.08, 0.4), STONE_D, 1, 0.03)
+	b.lathe([Vector2(0.0, 0.16), Vector2(0.31, 0.16), Vector2(0.34, 0.2), Vector2(0.28, 0.25), Vector2(0.265, 0.3), Vector2(0.27, 1.2), Vector2(0.255, 1.3), Vector2(0.0, 1.3)], 20, STONE, Vector3.ZERO, 0.09, 0.0, true)
+	for k in 5:
+		var a := TAU * float(k) / 5.0 + 0.4
+		var h := 0.16 + PropMeshes.B.h(k, 2, 9) * 0.2
+		var o := b.push(Transform3D(Basis(Vector3.UP, a) * Basis(Vector3.RIGHT, 0.25), Vector3(sin(a) * 0.17, 1.3 + h * 0.4, cos(a) * 0.17)))
+		_sb(b, Vector3.ZERO, Vector3(0.1, h * 0.5, 0.07), PropMeshes.B.jit(STONE, 0.1, k), k + 3, 0.02)
+		b.xf = o
+	for k in 4:
+		var a := TAU * float(k) / 4.0 + 1.0
+		boulder(b, Vector3(sin(a) * 0.5, 0.06, cos(a) * 0.5), Vector3(0.12, 0.09, 0.1), k + 3, STONE_D, 0.1)
+
+## Colonne couchée : fût cannelé en tambours disjoints, base chanfreinée, éclats.
+static func column_fallen(b: PropMeshes.B) -> void:
+	b.m = MATTE
+	var drums := [[0.0, 0.55], [0.58, 0.55], [1.2, 0.35]]
+	for i in drums.size():
+		var ln := float(drums[i][1])
+		var o := b.push(Transform3D(Basis(Vector3(0, 0, 1), -PI * 0.5), Vector3(-0.9 + float(drums[i][0]) * 1.0, 0.29 - 0.01 * float(i), 0.04 * float(i))))
+		b.lathe([Vector2(0.0, 0.0), Vector2(0.27, 0.0), Vector2(0.29, 0.04), Vector2(0.27, 0.07), Vector2(0.27, ln - 0.07), Vector2(0.29, ln - 0.04), Vector2(0.27, ln), Vector2(0.0, ln)], 20, PropMeshes.B.jit(STONE, 0.06, i), Vector3.ZERO, 0.09, 0.0, true)
+		b.xf = o
+	_sb(b, Vector3(1.1, 0.1, 0.2), Vector3(0.3, 0.1, 0.3), STONE_D, 7, 0.03)
+	for k in 3:
+		boulder(b, Vector3(0.95 + 0.12 * float(k), 0.08, -0.15 + 0.14 * float(k)), Vector3(0.12, 0.09, 0.1), k + 4, STONE_D, 0.1)
+	boulder(b, Vector3(-1.05, 0.06, 0.25), Vector3(0.14, 0.08, 0.1), 5, STONE_D, 0.1)
+
+## Applique murale : platine rivetée, bras en volute, coupelle de fer et bougie (la flamme est posée à (0, 0,3, 0,27)).
+static func sconce(b: PropMeshes.B) -> void:
+	b.m = METAL
+	b.box(Vector3(0, 0, 0.012), Vector3(0.05, 0.14, 0.012), IRON)
+	for sy in [-1.0, 1.0]:
+		b.ellipsoid(Vector3(0.0, sy * 0.1, 0.028), Vector3(0.013, 0.013, 0.009), IRON_L, 6, 3)
+	var arm := PropGothic.bezier(Vector3(0, 0.02, 0.03), Vector3(0, -0.12, 0.08), Vector3(0, 0.02, 0.2), Vector3(0, -0.02, 0.23), 10)
+	PropGothic.tube(b, arm, 0.014, 0.011, IRON, 6)
+	var brace := PropGothic.bezier(Vector3(0, -0.13, 0.03), Vector3(0, -0.14, 0.14), Vector3(0, -0.12, 0.2), Vector3(0, -0.05, 0.235), 8)
+	PropGothic.tube(b, brace, 0.01, 0.009, IRON, 5)
+	b.lathe([Vector2(0.0, 0.0), Vector2(0.06, 0.0), Vector2(0.078, 0.05), Vector2(0.068, 0.062), Vector2(0.03, 0.04), Vector2(0.0, 0.035)], 12, IRON, Vector3(0, -0.02, 0.24), 0.0, 0.0, true)
+	b.m = MATTE
+	b.lathe([Vector2(0.034, 0.035), Vector2(0.034, 0.26), Vector2(0.0, 0.265)], 8, Color("e8dcc0"), Vector3(0, -0.02, 0.24), 0.0, 0.1, true)

@@ -319,11 +319,7 @@ static func _autel(P: Dictionary, ctx: Dictionary, feature: bool, vw: Vector3) -
 
 ## Candélabre au sol : en gothic, fer forgé à trois variantes (silhouette, nombre et hauteur des bougies) choisies d'après la position, flammes de tailles légèrement différentes.
 static func _candelabrum(P: Dictionary, cp: Vector3, gothic: bool) -> void:
-	if not gothic:
-		_model(P, "candelabra", cp)
-		for fp in PropMeshes.CANDELABRA_FLAMES:
-			_flame(P, cp + fp + Vector3(0, 0.03, 0), 0.4)
-		return
+	# fer forgé à trois variantes dans tous les thèmes (l'ancien modèle en laiton n'est plus posé)
 	var v := _var(cp, 3)
 	_model(P, "candelabra_g%d" % v, cp, float(_var(cp, 8)) * TAU / 8.0)
 	var yaw := float(_var(cp, 8)) * TAU / 8.0

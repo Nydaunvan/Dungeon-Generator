@@ -39,6 +39,7 @@ class B:
 	var xf := Transform3D.IDENTITY
 	var m := 0
 	var ao := true
+	var matte_stone := false      # modèles de pierre PropGothic dessinés avec le matériau mat des autres thèmes (au lieu de la pierre PBR gothic)
 
 	func _init() -> void:
 		for i in 5:
@@ -229,7 +230,7 @@ class B:
 			if cnt[i] == 0:
 				continue
 			(st[i] as SurfaceTool).commit(mesh)
-			mesh.surface_set_material(mesh.get_surface_count() - 1, PropMeshes._mat(i))
+			mesh.surface_set_material(mesh.get_surface_count() - 1, PropMeshes._mat(0 if (i == PropMeshes.SURF_STONE and matte_stone) else i))
 		return mesh
 
 # ------------------------------------------------------------------ matériaux
@@ -335,38 +336,40 @@ static func get_mesh(name: String) -> ArrayMesh:
 		"brazier_gold": PropNoble.brazier(b, true)
 		"chandelier": PropNoble.chandelier(b)
 		"bookshelf": _bookshelf(b, v)
-		"weapon_rack": _weapon_rack(b, v)
+		"weapon_rack": PropRustic.weapon_rack(b, v)
 		"shield_wall": _shield_wall(b, v)
-		"dummy": _dummy(b)
-		"altar": _altar(b)
+		"dummy": PropRustic.dummy(b)
+		"altar":
+			b.matte_stone = true
+			PropGothic.altar(b)
 		"altar_g": PropGothic.altar(b)
 		"candelabra_g": PropGothic.candelabra(b, v)
 		"table_long_g": PropGothic.table(b, 3.2, 0.95)
 		"bench_g": PropGothic.bench(b)
 		"candelabra": _candelabra(b)
-		"sconce": _sconce(b)
+		"sconce": PropRustic.sconce(b)
 		"rock": PropRustic.rock(b, v)
 		"rubble": PropRustic.rubble(b, v)
-		"column_stump": _column_stump(b)
-		"column_fallen": _column_fallen(b)
-		"table_long": _table(b, 3.2, 0.95)
-		"table_small": _table_small(b)
-		"bench": PropRustic.bench(b)
+		"column_stump": PropRustic.column_stump(b)
+		"column_fallen": PropRustic.column_fallen(b)
+		"table_long": PropGothic.table(b, 3.2, 0.95)
+		"table_small": PropGothic.table(b, 1.8, 1.0)
+		"bench": PropGothic.bench(b)
 		"stool": PropRustic.stool(b)
 		"tableware": _tableware(b)
-		"fireplace": _fireplace(b)
+		"fireplace": PropRustic.fireplace(b)
 		"stalagmite": PropRustic.stalagmite(b, v, false)
 		"stalactite": PropRustic.stalagmite(b, v, true)
 		"mushrooms": PropRustic.mushrooms(b, v)
-		"gold_pile": PropNoble.mound(b, 0.45, 0.34, v, 110, false)
-		"gold_hoard": PropNoble.mound(b, 1.0, 0.85, v, 520, true)
+		"gold_pile": PropNoble.mound(b, 0.45, 0.34, v, 260, false)
+		"gold_hoard": PropNoble.mound(b, 1.0, 0.85, v, 1000, true)
 		"coins": PropNoble.coin_scatter(b, v)
 		"gold_bars": PropNoble.bars(b, Vector3.ZERO, 0.0)
 		"vase": PropNoble.vase(b, v) if v == 0 else PropRustic.jar(b)
 		"bones": _bones(b, v)
-		"skull": _skull(b, Vector3.ZERO, 0.0)
+		"skull": PropRustic.skull(b, Vector3.ZERO, 0.0)
 		"wall_chains": _wall_chains(b)
-		"throne": _throne(b)
+		"throne": PropRustic.throne(b)
 		"stall": _stall(b)
 		_: pass
 	var mesh := b.commit()
@@ -809,7 +812,7 @@ static func _bones(b: B, v: int) -> void:
 		var yaw := B.h(i, v, 94) * TAU
 		var d := Vector3(sin(yaw), 0.0, cos(yaw)) * ln * 0.5
 		_bone(b, p - d, p + d, 0.024)
-	_skull(b, Vector3(0.05, 0.0, 0.0) + Vector3(0.15, 0, 0.1) * float(v), B.h(v, 4, 95) * TAU)
+	PropRustic.skull(b, Vector3(0.05, 0.0, 0.0) + Vector3(0.15, 0, 0.1) * float(v), B.h(v, 4, 95) * TAU)
 	if v >= 1:
 		for k in 5:
 			var o := b.push(Transform3D(Basis(Vector3.UP, 1.2) * Basis(Vector3.RIGHT, 0.0), Vector3(-0.35, 0.0, -0.2 + 0.07 * k)))
