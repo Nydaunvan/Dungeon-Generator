@@ -127,6 +127,9 @@ static func color_name(i: int) -> String:
 static func symbol_name(i: int) -> String:
 	return L.t("ui.mech.symbol_%d" % clampi(i, 0, SYMBOLS - 1))
 
+static func symbol_of(i: int) -> String:
+	return L.t("ui.mech.symbol_of_%d" % clampi(i, 0, SYMBOLS - 1))
+
 static func pitch_name(i: int) -> String:
 	return L.t("ui.mech.pitch_%d" % clampi(i, 0, PITCHES - 1))
 
@@ -138,7 +141,7 @@ static func element_label(it: Dictionary) -> String:
 	match str(it.get("type", "")):
 		"switch":
 			return L.fa(L.t("ui.mech.lbl_valve") if str(it.get("style", "lever")) == "valve" else L.t("ui.mech.lbl_lever"), color_name(int(it.get("color", 0))))
-		"plate": return L.fa(L.t("ui.mech.lbl_plate"), symbol_name(int(it.get("symbol", 0))))
+		"plate": return L.fa(L.t("ui.mech.lbl_plate"), symbol_of(int(it.get("symbol", 0))))
 		"bell": return L.fa(L.t("ui.mech.lbl_bell"), pitch_name(int(it.get("pitch", 1))))
 		"statue": return L.fa(L.t("ui.mech.lbl_statue"), [str(it.get("name", "")), face_name(int(it.get("targetFacing", 0)))])
 		"brazier": return str(it.get("name", L.t("ui.mech.t_brazier")))

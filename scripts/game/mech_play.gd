@@ -309,7 +309,7 @@ func _plate(it: Dictionary) -> void:
 			_log(L.t("game.mech.dalle_voleur"))
 			return
 		Sound.sfx("mech_fail")
-		_log(L.fa(L.t("game.mech.dalle_fausse"), Mechanisms.symbol_name(int(it.get("symbol", 0)))))
+		_log(L.fa(L.t("game.mech.dalle_fausse"), Mechanisms.symbol_of(int(it.get("symbol", 0)))))
 		reset_group(it)
 		var hits: Array = []
 		for c in inter.gs.alive_party():
@@ -323,7 +323,7 @@ func _plate(it: Dictionary) -> void:
 	st["pressed"] = true
 	Sound.sfx("clank")
 	_vis(it, "pressed", true)
-	_log(L.fa(L.t("game.mech.dalle_enfoncee"), Mechanisms.symbol_name(int(it.get("symbol", 0)))))
+	_log(L.fa(L.t("game.mech.dalle_enfoncee"), Mechanisms.symbol_of(int(it.get("symbol", 0)))))
 	if res == "done":
 		solve(it)
 
