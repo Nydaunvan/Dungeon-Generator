@@ -43,7 +43,8 @@ func _ready() -> void:
 	torch.omni_range = 18.0
 	cam.add_child(torch)
 	DirAccess.make_dir_recursive_absolute(out)
-	var shots := [["porte", Vector3(16.0, 1.6, 8.0), -90.0], ["escalier", Vector3(12.0, 1.6, 7.0), 0.0], ["porte_proche", Vector3(18.5, 1.6, 8.0), -90.0]]
+	var shots := [["porte", Vector3(16.0, 1.6, 8.0), -90.0], ["escalier", Vector3(12.0, 1.6, 7.0), 0.0], ["porte_proche", Vector3(18.5, 1.6, 8.0), -90.0],
+		["escalier_oblique", Vector3(9.0, 1.4, 6.0), 28.0], ["escalier_proche", Vector3(12.0, 1.5, 3.6), 0.0], ["escalier_bas", Vector3(12.6, 0.5, 5.0), 12.0]]
 	for s in shots:
 		cam.position = s[1]
 		cam.rotation = Vector3(0.0, deg_to_rad(float(s[2])), 0.0)

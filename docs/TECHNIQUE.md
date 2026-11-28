@@ -789,3 +789,10 @@ Tout est un objet de niveau (`lvl.items`, champ `type`) : sauvegarde, rejeu et a
 - Sans effet, sans message et sans récompense configurés, récompense par défaut : or `10 + 5 × niveau moyen`, XP `8 + 4 × niveau moyen`. Aucun tirage : rejouable à l'identique.
 - Les événements générés (`MechEvents._add_reward`) portent `solveGold`/`solveXp` sur leur premier élément, en plus du coffre caché. L'atelier expose les deux champs sur tout mécanisme à effets.
 - La révélation d'un objet caché annonce sa direction (`game.mech.objet_apparait_cap`).
+
+## Herses HD (PortalKit)
+
+- `PortalKit._forged_gate` : herse de fer forgé (styles stone, damp, ruins, ice, lava, gothic ; le style `dirt` garde sa herse de bois). Cadre-guide qui suit l'intrados de la baie (`opening`), barreaux ronds (`G.cyl`, 8 pans) à pointe vers le sol, traverses doublées devant/derrière avec manchons et rivets.
+- Tout est découpé dans la baie (`_half_at` donne la largeur libre à chaque hauteur) : plus aucun élément (traverses de braise de la forge, givre) ne déborde sur la maçonnerie. Profondeur de GATE_Z ± 0,04, derrière les ressauts de l'encadrement qui cachent les bords.
+- Fer PBR : `PropTex.forged_maps()` (martelé, piqûres, relief et rugosité), projection triplanaire locale, teinte du thème conservée. Rendu vérifié en GL Compatibility.
+- Contrôle visuel : `tools/render_portes.tscn` (nouvelles vues oblique, proche, basse).

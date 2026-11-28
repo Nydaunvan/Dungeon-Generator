@@ -141,3 +141,20 @@ static func _brass() -> StandardMaterial3D:
 	m.emission = Color("c89a38")
 	m.emission_energy_multiplier = 0.1
 	return m
+
+
+static var _forged: Dictionary = {}
+
+## Fer forgé (herses) : martelé, piqûres de rouille, rayures de forge ; neutre (la teinte vient du matériau et des couleurs de sommet). Mis en cache.
+static func forged_maps() -> Dictionary:
+	if _forged.is_empty():
+		var a := _noise(77, 0.05, 5).get_seamless_image(256, 256, false, false, 0.2)
+		var pits := _noise(78, 0.35, 3, FastNoiseLite.TYPE_CELLULAR).get_seamless_image(256, 256, false, false, 0.2)
+		for y in 256:
+			for x in 256:
+				var c := a.get_pixel(x, y)
+				var p := pits.get_pixel(x, y).r
+				var v := clampf(c.r * 0.85 + p * 0.3, 0.0, 1.0)
+				a.set_pixel(x, y, Color(v, v, v))
+		_forged = _maps(a, 1.9, 0.9, 1.6, 0.9)
+	return _forged

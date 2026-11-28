@@ -109,6 +109,33 @@ class G:
 			tri(k, a, c, tip, (a + c) * 0.5 - b, col)
 		quad(k, q[0], q[1], q[2], q[3], -up, col)
 
+	## Prisme à `sides` pans (barreau rond) de `b` à `t`, rayon `r` (rayon du haut `r2` si donné), bouts fermés.
+	func cyl(k: String, b: Vector3, t: Vector3, r: float, sides := 8, col := Color.WHITE, r2 := -1.0) -> void:
+		var up := (t - b).normalized()
+		var ax := Vector3.RIGHT if absf(up.x) < 0.9 else Vector3.UP
+		var u := up.cross(ax).normalized()
+		var v := up.cross(u).normalized()
+		var rt := r if r2 < 0.0 else r2
+		for i in sides:
+			var a0 := TAU * float(i) / float(sides)
+			var a1 := TAU * float(i + 1) / float(sides)
+			var d0 := u * cos(a0) + v * sin(a0)
+			var d1 := u * cos(a1) + v * sin(a1)
+			var mid := (d0 + d1) * 0.5
+			quad(k, b + d0 * r, b + d1 * r, t + d1 * rt, t + d0 * rt, mid, col)
+			tri(k, b, b + d1 * r, b + d0 * r, -up, col)
+			tri(k, t, t + d0 * rt, t + d1 * rt, up, col)
+
+	## Barre plate d'un point à un autre dans le plan du vantail (x, y) : largeur `w` dans le plan, épaisseur `d` en profondeur, centrée en profondeur `z`.
+	func bar2d(k: String, a: Vector2, b: Vector2, z: float, w: float, d: float, col := Color.WHITE, over := 0.0) -> void:
+		var dir := b - a
+		var len := dir.length()
+		if len < 1e-4:
+			return
+		var ang := atan2(dir.y, dir.x)
+		var mid := (a + b) * 0.5
+		rbox(k, Vector3(mid.x, mid.y, z), Vector3(len * 0.5 + over, w * 0.5, d * 0.5), Basis(Vector3(0, 0, 1), ang), col)
+
 	## Bloc d'arc (voussoir) : centre `c` (x, y), rayons r0 < r1, angles a0, a1 (rad), profondeur z0..z1.
 	func wedge(k: String, c: Vector2, r0: float, r1: float, a0: float, a1: float, z0: float, z1: float, col := Color.WHITE) -> void:
 		var am := (a0 + a1) * 0.5
@@ -469,6 +496,8 @@ static func _gate_geometry(theme: String) -> G:
 	var kind := str(st.gate)
 	var poly := opening(theme)
 	var hw: float = st.hw
+	if kind != "wood":
+		return _forged_gate(theme, kind, poly, hw)
 	var g := G.new()
 	var wood := kind == "wood"
 	var bar_w := 0.1 if wood else 0.036
@@ -529,6 +558,91 @@ static func _gate_geometry(theme: String) -> G:
 			g.box("ember", Vector3(-hw + 0.1, yc - 0.006 + yo, z + 0.022), Vector3(hw - 0.1, yc + 0.006 + yo, z + 0.03))
 	return g
 
+## Demi-largeur libre de la baie à la hauteur `y` (le point le plus à droite dont la voûte est encore au-dessus de `y`).
+static func _half_at(poly: PackedVector2Array, y: float, hw: float) -> float:
+	var x := 0.0
+	while x < hw and _top_at(poly, x + 0.02) >= y:
+		x += 0.02
+	return x
+
+## Herse de fer forgé : cadre-guide qui suit l'intrados de la baie (le vantail coulisse dans les rainures des piédroits et de la voûte), barreaux ronds terminés en
+## pointe vers le bas, traverses doublées (devant et derrière) rivetées à chaque croisement. Tout est découpé dans la baie, rien ne déborde sur la maçonnerie.
+## Profondeur totale : de GATE_Z - 0.04 à GATE_Z + 0.04 ; les ressauts de l'encadrement, plus en avant, cachent les bords.
+static func _forged_gate(theme: String, kind: String, poly: PackedVector2Array, hw: float) -> G:
+	var g := G.new()
+	var z := GATE_Z
+	var yo := -CELL * 0.5
+	var surf := "iron" if kind != "bronze" else "bronze"
+	var rusty := kind == "rusty"
+	var ruins := str(theme) == "ruins"
+	var inset := 0.07
+	var n := poly.size()
+	# --- cadre : segments de l'intrados décalés vers l'intérieur
+	var inner: Array = []
+	for i in n:
+		var a := poly[i]
+		var prev := poly[maxi(i - 1, 0)]
+		var nxt := poly[mini(i + 1, n - 1)]
+		var t := (nxt - prev).normalized()
+		var nrm := Vector2(-t.y, t.x)
+		if nrm.dot(Vector2(0.0, 1.0) - a) < 0.0:
+			nrm = -nrm
+		inner.append(a + nrm * inset)
+	for i in n - 1:
+		var a2: Vector2 = inner[i]
+		var b2: Vector2 = inner[i + 1]
+		g.bar2d(surf, Vector2(a2.x, a2.y + yo), Vector2(b2.x, b2.y + yo), z, 0.085, 0.07, Color(0.92, 0.92, 0.92), 0.035)
+		# fine moulure au bord intérieur (relief du cadre)
+		g.bar2d(surf, Vector2(a2.x, a2.y + yo), Vector2(b2.x, b2.y + yo), z + 0.036, 0.04, 0.014, Color(1, 1, 1), 0.03)
+	for i in range(1, n - 1, 3):      # clous de cadre
+		var q: Vector2 = inner[i]
+		g.pyramid(surf, Vector3(q.x, q.y + yo, z + 0.04), 0.022, Vector3(q.x, q.y + yo, z + 0.075), Color(1, 1, 1))
+	# --- barreaux
+	var gap := 0.26
+	var span := _half_at(poly, 0.9, hw) - 0.17
+	var nb := int(floor(span / gap)) * 2 + 1
+	var r := 0.024
+	var bars: Array = []
+	for i in nb:
+		var x := (float(i) - float(nb - 1) * 0.5) * gap
+		var top := _top_at(poly, x) - inset - 0.01
+		if top <= 0.8:
+			continue
+		if rusty and ruins and hash01(i, 5, 9) < 0.14:
+			top = top * (0.5 + 0.3 * hash01(i, 6, 9))      # ruines : barreaux cassés
+		bars.append([x, top])
+		var shade := 0.86 + 0.14 * hash01(i, 11, 9)
+		var col := Color(shade, shade, shade)
+		var lean := 0.0
+		if rusty and ruins and hash01(i, 7, 9) < 0.25:
+			lean = (hash01(i, 8, 9) - 0.5) * 0.1
+		g.cyl(surf, Vector3(x, 0.3 + yo, z), Vector3(x + lean, top + yo, z), r, 8, col)
+		g.cyl(surf, Vector3(x, 0.3 + yo, z), Vector3(x, 0.36 + yo, z), r * 1.55, 8, col)      # bague
+		g.pyramid(surf, Vector3(x, 0.3 + yo, z), r * 1.0, Vector3(x, 0.0 + yo, z), col)      # pointe vers le sol
+		if kind == "frost":
+			g.pyramid("ice", Vector3(x, top - 0.05 + yo, z), 0.02, Vector3(x, top - 0.28 * (0.4 + hash01(i, 3, 9)) + yo, z))
+	# --- traverses : doubles, clouées à chaque barreau, arrêtées à l'intérieur du cadre
+	for yc in [0.2, 1.0, 1.9, 2.55]:
+		var half := _half_at(poly, yc + 0.1, hw) - inset - 0.03
+		if half < 0.25:
+			continue
+		var tall := 0.1 if yc < 0.3 else 0.065
+		g.box(surf, Vector3(-half, yc - tall * 0.5 + yo, z + 0.03), Vector3(half, yc + tall * 0.5 + yo, z + 0.044), Color(0.95, 0.95, 0.95))
+		g.box(surf, Vector3(-half, yc - tall * 0.5 + yo, z - 0.044), Vector3(half, yc + tall * 0.5 + yo, z - 0.03), Color(0.8, 0.8, 0.8))
+		for b in bars:
+			var bx: float = b[0]
+			if absf(bx) > half - 0.04 or float(b[1]) < yc:
+				continue
+			g.box(surf, Vector3(bx - 0.04, yc - tall * 0.5 - 0.018 + yo, z - 0.05), Vector3(bx + 0.04, yc + tall * 0.5 + 0.018 + yo, z + 0.05), Color(0.7, 0.7, 0.7))      # manchon
+			g.pyramid("bronze" if kind == "bronze" else surf, Vector3(bx, yc + yo, z + 0.05), 0.022, Vector3(bx, yc + yo, z + 0.078), Color(1.1, 1.1, 1.1))      # rivet
+		if kind == "frost":
+			for k in 4:
+				var ix := lerpf(-half, half, (float(k) + 0.5) / 4.0)
+				g.pyramid("ice", Vector3(ix, yc - 0.03 + yo, z), 0.026, Vector3(ix, yc - 0.03 - 0.13 - 0.1 * hash01(k, 4, 9) + yo, z))
+		if kind == "forge":
+			g.box("ember", Vector3(-half + 0.03, yc - 0.006 + yo, z + 0.046), Vector3(half - 0.03, yc + 0.006 + yo, z + 0.052))
+	return g
+
 # ------------------------------------------------------------------ matériaux
 
 ## Pierre du thème en projection triplanaire (même principe que KitDecor._with_theme_stone), clé par thème.
@@ -565,6 +679,17 @@ static func _acc_mat(key: String, theme: String) -> Material:
 	m.vertex_color_use_as_albedo = true
 	match key:
 		"iron":
+			var fm := PropTex.forged_maps()
+			m.albedo_texture = fm.albedo
+			m.normal_enabled = true
+			m.normal_texture = fm.normal
+			m.normal_scale = 0.9
+			m.roughness_texture = fm.rough
+			m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
+			m.uv1_triplanar = true
+			m.uv1_world_triplanar = false
+			m.uv1_scale = Vector3.ONE * 3.0
+			m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 			var metal := _door_tint(theme, "metal", "#7a7a78")
 			m.albedo_color = Color(0.2, 0.2, 0.22).lerp(metal.darkened(0.45), 0.7)
 			m.metallic = 0.55
