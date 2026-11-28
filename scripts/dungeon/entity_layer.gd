@@ -161,13 +161,16 @@ func populate(level: Dictionary, grid: DungeonGrid = null, sliced: bool = false)
 				n.position += Vector3(dof.x, 0.0, dof.y)
 		n.visible = not bool(it.get("startHidden", false))
 		add_child(n)
+		if not (type == "decor" and it.get("wall", "") != ""):
+			_rarity_halo(n, it)
 		if type != "decor" or str(it.get("wall", "")) == "":
 			_register(items, p, n, it)
 
 ## Places du butin au sol, dans le repère de la case : `u` le long du mur, `v` en s'éloignant du centre vers le mur du coffre (le coffre occupe
-## v ≈ 0,9 à 1,6 sur u ∈ ±0,7). Les premières places sont devant le coffre, bien visibles du joueur ; deux places ne se recouvrent jamais.
-const LOOT_SPOTS := [Vector2(0.0, 0.75), Vector2(-0.95, 0.75), Vector2(0.95, 0.75), Vector2(-0.5, 0.2), Vector2(0.5, 0.2),
-	Vector2(-1.4, 0.2), Vector2(1.4, 0.2), Vector2(-1.45, 1.3), Vector2(1.45, 1.3), Vector2(0.0, -0.35), Vector2(-1.0, -0.35), Vector2(1.0, -0.35)]
+## v ≈ 0,9 à 1,6 sur u ∈ ±0,7 ; un objet fait environ 0,7 m de large : la première rangée est donc à v = 0,05, au moins 0,5 m devant le coffre, espacée de 1,3 m,
+## et les places de côté à plus de 1,7 m de son axe). Deux places ne se recouvrent jamais.
+const LOOT_SPOTS := [Vector2(0.0, 0.05), Vector2(-1.3, 0.05), Vector2(1.3, 0.05), Vector2(-0.65, -0.75), Vector2(0.65, -0.75),
+	Vector2(-1.3, -1.45), Vector2(1.3, -1.45), Vector2(0.0, -1.45), Vector2(-1.7, 0.95), Vector2(1.7, 0.95), Vector2(-1.95, -0.75), Vector2(1.95, -0.75)]
 
 ## Décalage (x, z) dans la case de la place `slot` ; `dir_a` : angle (rad) de la direction du mur du coffre. Au-delà des places réservées, une
 ## couronne de plus en plus large autour du centre.
@@ -197,6 +200,32 @@ func drop_loot(def: Dictionary) -> void:
 	var from := Vector3(cell.x * LevelBuilder.CELL, 1.2, cell.y * LevelBuilder.CELL)
 	_spill_one(from, cell, float(def.get("dropDir", 0.0)), def, true, int(def.get("dropSlot", 0)), 0.1)
 
+## Léger halo de la couleur de rareté sous un équipement posé au sol (arme, armure, bijou) ; ni potions, ni clés, ni parchemins. Renvoie le matériau du halo (ou null).
+func _rarity_halo(n: MeshInstance3D, def: Dictionary) -> StandardMaterial3D:
+	if Inventory.slot_of(def) == "":
+		return null
+	var h: float = n.get_meta("h")
+	var col := Rarity.color(def)
+	var q := QuadMesh.new()
+	q.size = Vector2(h * 1.6, h * 1.6)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	m.billboard_keep_scale = true
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.albedo_texture = ProceduralTextures.glow()
+	m.albedo_color = Color(col.r, col.g, col.b, 0.42 if Rarity.is_special(def) else 0.16)
+	m.render_priority = -1
+	var halo := MeshInstance3D.new()
+	halo.name = "RarityHalo"
+	halo.mesh = q
+	halo.material_override = m
+	halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	n.add_child(halo)
+	return m
+
 func _spill_one(from: Vector3, cell: Vector2i, dir_a: float, def: Dictionary, keep: bool, slot: int, delay: float) -> void:
 	var icon := str(def.get("icon", ""))
 	var n := _make_sprite(icon, false, true)
@@ -206,6 +235,7 @@ func _spill_one(from: Vector3, cell: Vector2i, dir_a: float, def: Dictionary, ke
 	_place_on_floor(n, cell, icon, true)
 	var off := drop_offset(slot, dir_a)
 	var land := n.position + Vector3(off.x, 0.0, off.y)
+	var halo_mat := _rarity_halo(n, def)
 	n.position = from
 	n.visible = false
 	if keep:
@@ -225,6 +255,8 @@ func _spill_one(from: Vector3, cell: Vector2i, dir_a: float, def: Dictionary, ke
 	n.material_override = m
 	tw.tween_property(n, "position:y", land.y + 0.5, 0.35).set_trans(Tween.TRANS_SINE)       # le butin s'élève et s'efface : il rejoint la besace
 	tw.parallel().tween_property(m, "albedo_color:a", 0.0, 0.35)
+	if halo_mat != null:
+		tw.parallel().tween_property(halo_mat, "albedo_color:a", 0.0, 0.35)
 	tw.tween_callback(n.queue_free)
 
 ## Ouvre (avec animation) ou montre ouvert (sans) le coffre `id`.
