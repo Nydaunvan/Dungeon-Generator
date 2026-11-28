@@ -8,6 +8,9 @@ const UP := 0.61         ## inclinaison de l'axe du levier au repos (rad, ≈ 35
 const DOWN := 2.53       ## inclinaison une fois actionné (≈ 145°) : le manche regarde vers le bas
 const HEIGHT := 1.2      ## hauteur du centre de la plaque au-dessus du sol (m)
 
+## Couleurs des manches (rouge, bleu, vert, or, violet, blanc) : elles distinguent les leviers d'une combinaison (voir Mechanisms.COLORS).
+const COLORS := [Color("a02a2a"), Color("2a56a8"), Color("2f8040"), Color("d9aa3a"), Color("7040a0"), Color("e8e4d8")]
+
 static var _mats: Dictionary = {}
 static var _texs: Dictionary = {}
 
@@ -81,8 +84,14 @@ static func _mat(kind: String) -> StandardMaterial3D:
 			m.albedo_texture = _noise_tex("wood", false)
 			m.roughness = 0.8
 		_:
-			m.albedo_color = Color("0b0907")
-			m.roughness = 1.0
+			if kind.length() == 2 and kind.begins_with("c") and kind.substr(1).is_valid_int():      # couleur du manche (c0..c5), voir COLORS
+				m.albedo_color = COLORS[clampi(int(kind.substr(1)), 0, COLORS.size() - 1)]
+				m.albedo_texture = _noise_tex("wood", false)
+				m.roughness = 0.62
+				m.metallic = 0.1
+			else:
+				m.albedo_color = Color("0b0907")
+				m.roughness = 1.0
 	_mats[kind] = m
 	return m
 
@@ -126,9 +135,11 @@ static func _ring(parent: Node3D, r_in: float, r_out: float, pos: Vector3, kind:
 	t.ring_segments = 14
 	return _add(parent, t, pos, kind, rot)
 
-static func make() -> Node3D:
+static func make(style: String = "lever", color: int = 0) -> Node3D:
 	var root := Node3D.new()
 	root.set_meta("wall_lever", true)
+	root.set_meta("style", style)
+	var ck := "c%d" % clampi(color, 0, COLORS.size() - 1)
 	var rx := Vector3(PI / 2.0, 0, 0)
 	# plaque de fer martelé : fond, cadre en relief, liteaux et angles
 	_box(root, Vector3(0.36, 1.04, 0.05), Vector3(0, 0, 0.025), "iron")
@@ -161,6 +172,25 @@ static func make() -> Node3D:
 	_cyl(root, 0.075, 0.075, 0.05, Vector3(0, 0, 0.1), "brass", rx)
 	_ring(root, 0.052, 0.082, Vector3(0, 0, 0.126), "brass", rx)
 	_cyl(root, 0.04, 0.04, 0.03, Vector3(0, 0, 0.135), "iron_l", rx)
+	if style == "valve":
+		root.set_meta("valve", true)
+		var wheel := Node3D.new()
+		wheel.name = "Arm"
+		wheel.position = Vector3(0, 0, 0.17)
+		root.add_child(wheel)
+		_cyl(root, 0.03, 0.03, 0.12, Vector3(0, 0, 0.14), "iron_l", rx)          # axe
+		_ring(wheel, 0.30, 0.345, Vector3.ZERO, "iron", rx)                        # jante de fer
+		_ring(wheel, 0.325, 0.34, Vector3(0, 0, 0.012), ck, rx)                    # filet de couleur
+		for k in 6:
+			var a2 := TAU * float(k) / 6.0
+			var sp := _box(wheel, Vector3(0.026, 0.30, 0.026), Vector3(sin(a2) * 0.15, cos(a2) * 0.15, 0), "iron_l")
+			sp.rotation.z = -a2
+		_cyl(wheel, 0.07, 0.07, 0.07, Vector3(0, 0, 0.0), "brass", rx)
+		_ball(wheel, 0.05, Vector3(0, 0, 0.045), ck)
+		for k in 6:
+			var a3 := TAU * float(k) / 6.0 + TAU / 12.0
+			_ball(wheel, 0.03, Vector3(sin(a3) * 0.345, cos(a3) * 0.345, 0), "brass", 0.8)
+		return root
 	var arm := Node3D.new()
 	arm.name = "Arm"
 	arm.position = Vector3(0, 0, 0.115)
@@ -172,19 +202,42 @@ static func make() -> Node3D:
 	_cyl(arm, 0.045, 0.045, 0.02, Vector3(0, 0.30, 0), "iron_l")                  # embase du manche
 	_cyl(arm, 0.05, 0.036, 0.18, Vector3(0, 0.39, 0), "wood")                     # manche de bois tourné (fil du bois)
 	for yy in [0.335, 0.39, 0.445]:
-		_ring(arm, 0.044, 0.056, Vector3(0, yy, 0), "wood_d", Vector3(PI / 2.0, 0, 0))      # cerclages gravés
-	_ball(arm, 0.058, Vector3(0, 0.49, 0), "wood")                                # pommeau
+		_ring(arm, 0.044, 0.056, Vector3(0, yy, 0), "wood_d" if yy != 0.39 else ck, Vector3(PI / 2.0, 0, 0))      # cerclages gravés (un anneau coloré)
+	_ball(arm, 0.058, Vector3(0, 0.49, 0), ck)                                # pommeau (couleur)
 	_ring(arm, 0.02, 0.05, Vector3(0, 0.455, 0), "brass", Vector3(PI / 2.0, 0, 0))
 	return root
 
-## Actionne le levier : le manche bascule vers le bas (immédiat au chargement du niveau).
+## Actionne le levier : le manche bascule vers le bas (immédiat au chargement du niveau). Une vanne fait trois quarts de tour.
 static func pull(root: Node, animate: bool = true) -> void:
 	var arm := root.get_node_or_null("Arm") as Node3D
 	if arm == null or root.has_meta("pulled"):
 		return
 	root.set_meta("pulled", true)
+	var valve := root.has_meta("valve")
+	var prop := "rotation:z" if valve else "rotation:x"
+	var target: float = -TAU * 0.75 if valve else DOWN
 	if not animate or not root.is_inside_tree():
-		arm.rotation.x = DOWN
+		if valve:
+			arm.rotation.z = target
+		else:
+			arm.rotation.x = target
 		return
 	var tw := arm.create_tween()
-	tw.tween_property(arm, "rotation:x", DOWN, 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(arm, prop, target, 0.55 if valve else 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+## Remet le levier (ou la vanne) en position de départ : une mauvaise combinaison fait tout retomber.
+static func reset(root: Node) -> void:
+	var arm := root.get_node_or_null("Arm") as Node3D
+	if arm == null or not root.has_meta("pulled"):
+		return
+	root.remove_meta("pulled")
+	var valve := root.has_meta("valve")
+	if not root.is_inside_tree():
+		if valve:
+			arm.rotation.z = 0.0
+		else:
+			arm.rotation.x = UP
+		return
+	var tw := arm.create_tween()
+	tw.tween_interval(0.6)
+	tw.tween_property(arm, "rotation:z" if valve else "rotation:x", 0.0 if valve else UP, 0.5).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)

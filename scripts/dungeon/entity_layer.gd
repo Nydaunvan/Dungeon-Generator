@@ -102,12 +102,18 @@ func populate(level: Dictionary, grid: DungeonGrid = null, sliced: bool = false)
 			add_child(pn)
 			_register(items, Vector2i(int(it.x), int(it.y)), pn, it)
 			continue
+		if Mechanisms.is_mech(type) and type != "switch":      # mécanismes : braseros, dalles, cloches, statues, autels, cages… (voir MechNodes)
+			var mn := MechNodes.make(it, grid, level)
+			if mn != null:
+				add_child(mn)
+				_register(items, Vector2i(int(it.x), int(it.y)), mn, it)
+				continue
 		if type == "switch":      # interrupteur mural à levier (manche de bois) ; sans mur voisin (plein air), l'icône plate
 			var swd := Vector2i.ZERO
 			if grid != null and not bool(level.get("outdoor", false)):
 				swd = LevelBuilder.dart_wall_dir(grid, level, int(it.x), int(it.y), str(it.id))
 			if swd != Vector2i.ZERO:
-				var lv3 := WallLever.make()
+				var lv3 := WallLever.make(str(it.get("style", "lever")), int(it.get("color", 0)))
 				lv3.name = "Switch_" + str(it.id)
 				lv3.position = Vector3((int(it.x) + swd.x * 0.5) * LevelBuilder.CELL, WallLever.HEIGHT, (int(it.y) + swd.y * 0.5) * LevelBuilder.CELL)
 				lv3.rotation.y = TrapDart.yaw_for(swd)
@@ -736,6 +742,13 @@ func pull_switch(id: String, animate: bool = true) -> void:
 		for e in items[p]:
 			if str(e.def.id) == id and is_instance_valid(e.node) and e.node.has_meta("wall_lever"):
 				WallLever.pull(e.node, animate)
+
+## Change l'état visuel d'un mécanisme (voir MechNodes.apply) ; les leviers et vannes reviennent au repos avec la clé « reset ».
+func mech_set(id: String, key: String, value: Variant, animate: bool = true) -> void:
+	for p in items.keys():
+		for e in items[p]:
+			if str(e.def.id) == id and is_instance_valid(e.node):
+				MechNodes.apply(e.node, key, value, animate)
 
 func disarm_item(id: String, animate: bool = true) -> void:
 	var done := false

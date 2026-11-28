@@ -371,12 +371,27 @@ static func get_mesh(name: String) -> ArrayMesh:
 		"wall_chains": PropCraft.wall_chains(b)
 		"throne": PropRustic.throne(b)
 		"stall": PropCraft.stall(b)
+		"mech_bell_frame": PropMech.bell_frame(b)
+		"mech_bell_body": PropMech.bell_body(b, v)
+		"mech_statue": PropMech.statue(b)
+		"mech_plate_frame": PropMech.plate_frame(b)
+		"mech_plate_slab": PropMech.plate_slab(b, v)
+		"mech_cage": PropMech.cage(b)
+		"mech_cage_door": PropMech.cage_door(b)
+		"mech_prisoner": PropMech.prisoner(b)
+		"mech_scale_base": PropMech.scale_base(b)
+		"mech_scale_beam": PropMech.scale_beam(b)
+		"mech_scale_pan": PropMech.scale_pan(b)
+		"mech_plaque": PropMech.plaque(b, v)
+		"mech_crack": PropMech.crack(b)
+		"mech_crack_open": PropMech.crack_open(b)
+		"mech_planks": PropMech.planks(b)
 		_: pass
 	var mesh := b.commit()
 	_cache[name] = mesh
 	return mesh
 
-const MODELS := ["barrel", "crate", "sack", "candle", "brazier_iron", "brazier_gold", "bookshelf", "weapon_rack", "shield_wall", "dummy", "altar", "altar_g", "table_long_g", "bench_g", "candelabra", "candelabra_g", "sconce", "rock", "rubble", "column_stump", "column_fallen", "table_long", "table_small", "bench", "stool", "tableware", "fireplace", "stalagmite", "stalactite", "mushrooms", "gold_pile", "gold_hoard", "coins", "gold_bars", "vase", "chandelier", "bones", "skull", "wall_chains", "throne", "stall"]
+const MODELS := ["barrel", "crate", "sack", "candle", "brazier_iron", "brazier_gold", "bookshelf", "weapon_rack", "shield_wall", "dummy", "altar", "altar_g", "table_long_g", "bench_g", "candelabra", "candelabra_g", "sconce", "rock", "rubble", "column_stump", "column_fallen", "table_long", "table_small", "bench", "stool", "tableware", "fireplace", "stalagmite", "stalactite", "mushrooms", "gold_pile", "gold_hoard", "coins", "gold_bars", "vase", "chandelier", "bones", "skull", "wall_chains", "throne", "stall", "mech_bell_frame", "mech_bell_body1", "mech_statue", "mech_plate_frame", "mech_plate_slab0", "mech_cage", "mech_cage_door", "mech_prisoner", "mech_scale_base", "mech_scale_beam", "mech_scale_pan", "mech_plaque0", "mech_crack", "mech_crack_open", "mech_planks"]
 
 # ------------------------------------------------------------------ modèles
 

@@ -224,6 +224,7 @@ func _tick() -> void:
 	RunLog.trace.append("w t=%d p=%d,%d st=%s lvl=%s" % [GameClock.ms, rig.gx, rig.gy, GameRng.export_state().states.get("wander", "?"), str(level.id)])
 	if inter != null:
 		inter.pendulum_idle_tick()
+		inter.mech.tick()
 	if gs.game_over:
 		return
 	var ls := gs.level_state(level)

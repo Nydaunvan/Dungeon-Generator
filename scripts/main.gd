@@ -421,6 +421,7 @@ func load_level(index: int, at_saved: bool = false, arrival: Dictionary = {}, sl
 			level_node.entities.remove_item(str(it.id))
 		elif bool(it.get("startHidden", false)) and not ist.get("hidden", true):
 			level_node.entities.set_item_visible(str(it.id), true)
+	inter.mech.restore_visuals()
 	var lvl_id := str(level.id)
 	level_node.entities.combat_info = func() -> Dictionary:
 		if ctrl == null or ctrl.combat == null or gs.game_over or not ctrl.model_in_combat():

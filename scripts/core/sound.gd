@@ -272,6 +272,32 @@ func _build_sfx(name: String, arg) -> AudioStreamWAV:
 				b.tone(f[i], 0.05, "square", 0.07, 0.012, 0.04, i * 0.09)
 			b.tone(400.0, 0.1, "sine", 0.10, 0.012, 0.2, 4 * 0.09 + 0.05, 900.0)
 		"blocked": b.tone(150.0, 0.06, "square", 0.08, 0.012, 0.06)
+		"bell":      # cloche : fondamentale et partiels inharmoniques ; `arg` 0 grave, 1 médiane, 2 aiguë
+			var bf: float = [220.0, 330.0, 494.0][clampi(int(arg), 0, 2)]
+			b.tone(bf, 1.1, "sine", 0.2, 0.003, 1.1)
+			b.tone(bf * 2.0, 0.8, "sine", 0.08, 0.003, 0.8)
+			b.tone(bf * 2.76, 0.6, "sine", 0.06, 0.003, 0.6)
+			b.tone(bf * 5.4, 0.25, "sine", 0.03, 0.002, 0.25)
+		"ignite":
+			b.noise(0.18, "highpass", 1800.0, 0.5, 0.13, 0.004, 0.16)
+			b.tone(180.0, 0.18, "sawtooth", 0.07, 0.012, 0.18, 0.0, 420.0)
+		"mech_ok":      # mécanisme résolu : grondement de pierre puis accord ouvert
+			b.noise(0.55, "lowpass", 260.0, 0.7, 0.22, 0.03, 0.4)
+			b.tone(65.0, 0.55, "sine", 0.18, 0.02, 0.4)
+			for i in 3:
+				b.tone([392.0, 494.0, 659.0][i], 0.5, "triangle", 0.09, 0.01, 0.5, 0.35 + i * 0.07, 0.0, true)
+		"mech_fail":
+			b.tone(220.0, 0.16, "sawtooth", 0.12, 0.01, 0.16)
+			b.tone(233.0, 0.16, "sawtooth", 0.1, 0.01, 0.16, 0.0)
+			b.tone(110.0, 0.3, "sawtooth", 0.1, 0.01, 0.3, 0.14, 60.0)
+		"page":
+			b.noise(0.12, "bandpass", 3200.0, 0.8, 0.1, 0.01, 0.1)
+		"clank":
+			b.noise(0.05, "bandpass", 2600.0, 1.4, 0.12, 0.001, 0.05)
+			b.tone(520.0, 0.08, "square", 0.07, 0.002, 0.08, 0.0, 300.0)
+		"crumble":
+			b.noise(0.4, "lowpass", 600.0, 0.6, 0.2, 0.01, 0.35)
+			b.noise(0.25, "bandpass", 1500.0, 1.0, 0.09, 0.05, 0.2)
 		"heartbeat":
 			b.tone(70.0, 0.12, "sine", 0.30, 0.012, 0.16)
 			b.tone(58.0, 0.14, "sine", 0.24, 0.012, 0.18, 0.2)

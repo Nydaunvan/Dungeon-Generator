@@ -15,6 +15,7 @@ var level: Dictionary = {}
 var grid: DungeonGrid
 var view: LevelView
 var wand: Wanderers          # marchand itinérant (état et déplacements)
+var mech: MechPlay           # mécanismes : braseros, dalles, cloches, statues, autels… (voir Mechanisms)
 
 const PICKUP_TYPES := ["potion", "weapon", "armor", "jewelry", "scroll", "key"]
 
@@ -24,6 +25,7 @@ func setup(state: GameState, controller: CombatController, r: PlayerRig, lay: Ga
 	rig = r
 	layout = lay
 	host = modal_host
+	mech = MechPlay.new(self)
 
 func bind_level(lvl: Dictionary, g: DungeonGrid, v: LevelView) -> void:
 	level = lvl
@@ -92,6 +94,11 @@ func step_items() -> void:
 		match str(it.get("type", "")):
 			"trap": _prompt_trap(it)
 			"pendulum": _cross_pendulum(it)
+			"plate", "chasm":
+				if mech.step(it):
+					break
+			"brazier", "bell", "statue", "tome", "inscription", "offering", "crack", "prisoner":
+				continue      # mécanismes : touche d'action ou clic, jamais en marchant dessus
 			"fountain":
 				# fontaine logée dans un décroché : on l'utilise en avançant vers elle (comme une porte), pas en passant dessus
 				if LevelBuilder.fountain_niche_dir(grid, int(it.x), int(it.y), str(it.id)) == Vector2i.ZERO or bool(level.get("outdoor", false)):
@@ -316,7 +323,12 @@ func interact_target() -> Dictionary:
 			var st := gs.item_state(_lid(), str(it.id))
 			if st.get("taken", false) or st.get("disarmed", false) or st.get("hidden", bool(it.get("startHidden", false))):
 				continue
-			match str(it.get("type", "")):
+			var tp := str(it.get("type", ""))
+			if tp != "switch" and Mechanisms.is_mech(tp):
+				if mech.can_interact(it):
+					return {"it": it, "kind": "mech", "cell": c}
+				continue
+			match tp:
 				"chest":
 					if not st.get("emptied", false):
 						return {"it": it, "kind": "chest", "cell": c}
@@ -336,7 +348,8 @@ func interact_hint() -> String:
 	var key := Keybinds.text("interact").get_slice(" ", 0)
 	match str(t.kind):
 		"chest": return "[%s] %s" % [key, L.t("game.interactions.hint_chest")]
-		"switch": return "[%s] %s" % [key, L.t("game.interactions.hint_switch")]
+		"switch": return "[%s] %s" % [key, L.t("game.mech.hint_valve") if str(t.it.get("style", "lever")) == "valve" else L.t("game.interactions.hint_switch")]
+		"mech": return "[%s] %s" % [key, L.t(mech.hint_key(t.it))]
 	return "[%s] %s" % [key, L.fa(L.t("game.interactions.hint_pickup"), str(t.it.get("name", "")))]
 
 ## Un clic de souris (coordonnées de la fenêtre) sur le coffre, le levier ou l'objet au sol désigné par `interact_target` les déclenche.
@@ -351,7 +364,7 @@ func click_interact(mouse: Vector2) -> bool:
 	if node == null or not node.visible:
 		return false
 	var cam := rig.camera
-	var centre: Vector3 = node.global_position + Vector3(0.0, 0.35 if str(t.kind) == "chest" else 0.0, 0.0)
+	var centre: Vector3 = node.global_position + Vector3(0.0, float(node.get_meta("click_h")) if node.has_meta("click_h") else (0.35 if str(t.kind) == "chest" else 0.0), 0.0)
 	if cam.is_position_behind(centre):
 		return false
 	var local := mouse - layout.sub_container.global_position
@@ -370,6 +383,7 @@ func interact_here() -> bool:
 	match str(t.kind):
 		"chest": _open_chest(t.it)
 		"switch": _trigger_switch(t.it)
+		"mech": mech.interact(t.it)
 		"pickup": _pickup(t.it)
 	return true
 
@@ -518,10 +532,18 @@ func _trigger_switch(it: Dictionary) -> void:
 	var st := gs.item_state(_lid(), str(it.id))
 	if st.get("triggered", false):
 		return
+	if Mechanisms.mode(level, Mechanisms.group_of(it)) != "single":
+		mech.pull_in_group(it)      # combinaison : plusieurs leviers à actionner (dans l'ordre ou tous)
+		return
 	st["triggered"] = true
 	view.entities.pull_switch(str(it.id))
 	ctrl.fx.emit("switch")
-	_log(L.fa(L.t("game.interactions.actionne"), it.get("name", "Levier")))
+	Sound.sfx("clank")
+	_log(L.fa(L.t("game.mech.valve_tourne") if str(it.get("style", "lever")) == "valve" else L.t("game.interactions.actionne"), it.get("name", "Levier")))
+	apply_effects(it)
+
+## Effets d'un levier ou d'un mécanisme résolu : porte ou herse déverrouillée, monstre ou objet révélé, piège bloqué, message.
+func apply_effects(it: Dictionary) -> void:
 	var did := str(it.get("switchOpensDoorId", ""))
 	if did != "":
 		_lstate().get_or_add("door_unlocked", {})[did] = true
@@ -552,8 +574,20 @@ func _trigger_switch(it: Dictionary) -> void:
 			pst["disarmed"] = true
 			view.entities.disarm_item(pid)
 			_log(L.t("game.interactions.pendule_bloque"))
+			if not pst.get("known", false):      # le levier a été trouvé avant la hache : sa plaque dit ce qu'il commande
+				pst["known"] = true
+				var axe := _find_item(pid)
+				if not axe.is_empty():
+					_log(L.fa(L.t("game.interactions.levier_indice_hache"), _compass(Vector2i(int(it.x), int(it.y)), Vector2i(int(axe.x), int(axe.y)))))
 	if str(it.get("message", "")) != "":
 		_log(str(it.message))
+
+## Cap (nord, est, sud, ouest) pour aller de `from` vers `to`, en texte.
+func _compass(from: Vector2i, to: Vector2i) -> String:
+	var dx := to.x - from.x
+	var dy := to.y - from.y
+	var key := ("game.interactions.cap_est" if dx > 0 else "game.interactions.cap_ouest") if absi(dx) > absi(dy) else ("game.interactions.cap_sud" if dy > 0 else "game.interactions.cap_nord")
+	return L.t(key)
 
 # ------------------------------------------------------------------ hache pendulaire
 
@@ -577,10 +611,7 @@ func _cross_pendulum(it: Dictionary) -> void:
 		st["known"] = true
 		var lever := _find_item(str(it.get("leverId", "")))
 		if not lever.is_empty():
-			var dx := int(lever.x) - int(it.x)
-			var dy := int(lever.y) - int(it.y)
-			var key := ("game.interactions.cap_est" if dx > 0 else "game.interactions.cap_ouest") if absi(dx) > absi(dy) else ("game.interactions.cap_sud" if dy > 0 else "game.interactions.cap_nord")
-			_log(L.fa(L.t("game.interactions.pendule_indice"), L.t(key)))
+			_log(L.fa(L.t("game.interactions.pendule_indice"), _compass(Vector2i(int(it.x), int(it.y)), Vector2i(int(lever.x), int(lever.y)))))
 	if hits.is_empty():
 		_log(L.t("game.interactions.pendule_indemne"))
 		return
