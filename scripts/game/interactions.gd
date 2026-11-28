@@ -29,6 +29,7 @@ func setup(state: GameState, controller: CombatController, r: PlayerRig, lay: Ga
 
 func bind_level(lvl: Dictionary, g: DungeonGrid, v: LevelView) -> void:
 	level = lvl
+	Mechanisms.sanitize(lvl)      # références cassées d'un niveau édité à la main : effacées plutôt que bloquantes
 	grid = g
 	view = v
 
@@ -449,6 +450,11 @@ func try_door(x: int, y: int) -> bool:
 		return false
 	var ls := _lstate()
 	var unlocked: Dictionary = ls.get_or_add("door_unlocked", {})
+	if bool(d.get("gate", false)) and not unlocked.has(str(d.id)):      # herse : aucune clé, seul un mécanisme la relève
+		Sound.sfx("door_locked")
+		_log(L.t("game.interactions.herse_mecanisme"))
+		message.emit(L.t("game.interactions.herse_msg"))
+		return false
 	var locked: bool = bool(d.get("locked", true)) and not unlocked.has(str(d.id))
 	if locked:
 		var k := Inventory.find_key(gs, str(d.id))
@@ -543,11 +549,22 @@ func _trigger_switch(it: Dictionary) -> void:
 	apply_effects(it)
 
 ## Effets d'un levier ou d'un mécanisme résolu : porte ou herse déverrouillée, monstre ou objet révélé, piège bloqué, message.
+func _door_def(id: String) -> Dictionary:
+	for d in level.get("doors", []):
+		if str(d.id) == id:
+			return d
+	return {}
+
 func apply_effects(it: Dictionary) -> void:
 	var did := str(it.get("switchOpensDoorId", ""))
 	if did != "":
 		_lstate().get_or_add("door_unlocked", {})[did] = true
-		_log(L.t("game.interactions.une_porte_se_deverrouille_au"))
+		if bool(_door_def(did).get("gate", false)):
+			_log(L.t("game.interactions.herse_se_leve"))
+			Sound.sfx("clank")
+			open_door(did)
+		else:
+			_log(L.t("game.interactions.une_porte_se_deverrouille_au"))
 	var mid := str(it.get("switchRevealMonsterId", ""))
 	if mid != "":
 		var mst: Dictionary = _lstate().monsters.get(mid, {})

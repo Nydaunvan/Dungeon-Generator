@@ -435,7 +435,7 @@ static func _add_door(view: LevelView, edge: Vector3, rot: float, theme: String,
 		if not view.doors.has(id):
 			view.doors[id] = []
 		view.doors[id].append(leaf)
-		if bool(door_def.get("locked", true)) and not view.locks.has(id):
+		if bool(door_def.get("locked", true)) and not bool(door_def.get("gate", false)) and not view.locks.has(id):
 			view.locks[id] = _lock_sprite(view, edge + Vector3(0, CELL * 0.55, 0) + _inward(rot) * (0.3 if pstyle != "" else CELL * 0.04))
 
 ## Vecteur unitaire vers l'intérieur de la case pour un plan de rotation `rot` (inverse de _rot).

@@ -9,7 +9,7 @@ const THEMES := [["stone", "admin.levels.pierre_classique"], ["dirt", "admin.lev
 const DIRS := [[0, "admin.levels.nord"], [1, "admin.levels.est"], [2, "admin.levels.sud"], [3, "admin.levels.ouest"]]
 const MAX_LEVELS := 8
 ## [type, clé de langue, icône]
-const ITEM_TYPES := [["potion", "common.potion", "potion"], ["weapon", "common.arme", "weapon"], ["armor", "common.armure", "shield"], ["jewelry", "common.bijou", "jewel"], ["key", "common.cle", "key"], ["scroll", "common.parchemin", "scroll"], ["trap", "common.piege", "warn"], ["switch", "ui.atelier.lv_t_switch", "lever"], ["fountain", "common.fontaine", "fountain"], ["chest", "common.coffre", "chest"]]
+const ITEM_TYPES := [["potion", "common.potion", "potion"], ["weapon", "common.arme", "weapon"], ["armor", "common.armure", "shield"], ["jewelry", "common.bijou", "jewel"], ["key", "common.cle", "key"], ["scroll", "common.parchemin", "scroll"], ["trap", "common.piege", "warn"], ["switch", "ui.atelier.lv_t_switch", "lever"], ["fountain", "common.fontaine", "fountain"], ["chest", "common.coffre", "chest"], ["brazier", "ui.mech.t_brazier", "flame"], ["plate", "ui.mech.t_plate", "plate"], ["bell", "ui.mech.t_bell", "bell"], ["statue", "ui.mech.t_statue", "statue"], ["tome", "ui.mech.t_tome", "book"], ["inscription", "ui.mech.t_inscription", "scroll"], ["offering", "ui.mech.t_offering", "altar"], ["crack", "ui.mech.t_crack", "crack"], ["prisoner", "ui.mech.t_prisoner", "cage"], ["chasm", "ui.mech.t_chasm", "chasm"], ["pendulum", "ui.mech.t_pendulum", "pendulum"]]
 ## [pinceau, icône, clé de langue] — touches 1 à 8.
 const BRUSHES := [[".", "floor", "admin.levels.sol"], ["#", "wall", "admin.levels.mur"], ["D", "door", "admin.levels.porte"], ["S", "stairs", "common.escalier"], ["start", "flag", "ui.atelier.lv_b_start"], ["mon", "skull", "ui.atelier.lv_b_monster"], ["item", "chest", "ui.atelier.lv_b_item"], ["group", "friends", "ui.atelier.lv_b_group"]]
 const CHEST_SLOTS := 4
@@ -916,11 +916,7 @@ static func _on_badge(lvl: Dictionary, kind: String, id: String) -> void:
 	_touch(true)
 
 static func _remove_item(lvl: Dictionary, id: String) -> void:
-	var items: Array = lvl.items
-	for i in items.size():
-		if str(items[i].id) == id:
-			items.remove_at(i)
-			break
+	Mechanisms.remove_item(lvl, id)      # retire l'objet et nettoie ce qui le visait (leviers, plaques, clés, haches)
 	for m in lvl.monsters:
 		if m.get("lootItemId") == id:
 			m["lootItemId"] = ""
@@ -1041,10 +1037,28 @@ static func _new_monster(lvl: Dictionary, x: int, y: int) -> Dictionary:
 
 static func _new_item(lvl: Dictionary, x: int, y: int, type: String) -> Dictionary:
 	var it := {"id": "item_%d" % Time.get_ticks_msec(), "name": L.t("common.nouvel_objet"), "icon": "💎", "x": x, "y": y, "type": type, "startHidden": false}
-	if type == "chest":
-		it["wall"] = _chest_auto_wall(lvl, x, y)
+	_apply_type(lvl, it, type)
 	lvl.items.append(it)
 	return it
+
+## Valeurs propres au type (mur d'un coffre, champs d'un mécanisme) sans écraser ce qui existe déjà ; nom par défaut d'un mécanisme neuf.
+static func _apply_type(lvl: Dictionary, it: Dictionary, type: String) -> void:
+	var x := int(it.x)
+	var y := int(it.y)
+	if type == "chest" and not it.has("wall"):
+		it["wall"] = _chest_auto_wall(lvl, x, y)
+	if Mechanisms.is_mech(type) or type == Mechanisms.PENDULUM:
+		var dflt := Mechanisms.defaults(type)
+		for k in dflt:
+			if not it.has(k):
+				it[k] = dflt[k]
+		if type == "crack" or type == "prisoner":
+			it["wall"] = _chest_auto_wall(lvl, x, y)
+		if str(it.get("name", "")) == L.t("common.nouvel_objet") or str(it.get("name", "")) == "":
+			it["name"] = Mechanisms.default_name(type)
+		var meta: Dictionary = Mechanisms.META.get(type, {})
+		if str(it.get("icon", "")) == "💎":
+			it["icon"] = {"switch": "🔧", "brazier": "🔥", "plate": "⬇️", "bell": "🔔", "statue": "🗿", "tome": "📖", "inscription": "📜", "offering": "🛐", "crack": "🧱", "prisoner": "⛓️", "chasm": "🕳️", "pendulum": "🪓"}.get(type, "💎")
 
 ## Nom du terrain de la case (« Sol — dans la salle 1 »).
 static func _terrain_text(lvl: Dictionary, x: int, y: int) -> String:
@@ -1136,6 +1150,10 @@ static func _cell_panel(host: VBoxContainer, lvl: Dictionary) -> void:
 		for st in lvl.stairs:
 			if int(st.x) == x and int(st.y) == y:
 				host.add_child(_stairs_card(lvl, st))
+	if str(lvl.mapRows[y])[x] == "D":
+		for dd in lvl.doors:
+			if int(dd.x) == x and int(dd.y) == y:
+				AdminMech.door_card(_section(host, Ax.LINE2, Color(0.118, 0.086, 0.051, 0.8)), lvl, dd)
 	_item_summary(host, lvl, x, y)
 	_legend(host)
 
@@ -1261,8 +1279,7 @@ static func _item_summary(host: Control, lvl: Dictionary, x: int, y: int) -> voi
 				_open_item = str(it.id)
 			else:
 				cur["type"] = tid
-				if tid == "chest" and not cur.has("wall"):
-					cur["wall"] = _chest_auto_wall(lvl, x, y)
+				_apply_type(lvl, cur, tid)
 			_touch(true))
 		gp.add_child(b)
 	if not cur.is_empty():
@@ -1523,7 +1540,7 @@ static func _hidden_block(v: Control, lvl: Dictionary, e: Dictionary, reveal_key
 	tv.add_child(Ax.para(L.t("ui.atelier.lv_hidden_until"), 13, Ax.CREAM, 500))
 	var lever_txt := L.t("ui.atelier.lv_no_lever")
 	for it in lvl.get("items", []):
-		if str(it.get("type", "")) == "switch" and str(it.get(reveal_key, "")) == str(e.id):
+		if Mechanisms.has_effects(str(it.get("type", ""))) and str(it.get(reveal_key, "")) == str(e.id):
 			lever_txt = L.fa(L.t("ui.atelier.lv_lever"), [int(it.x), int(it.y)])
 			break
 	tv.add_child(Ax.para(lever_txt, 12, Ax.MUTED))
@@ -1563,6 +1580,7 @@ static func _items_panel(host: VBoxContainer, lvl: Dictionary) -> void:
 			list.append(it)
 	var title_text := L.fa(L.t("ui.atelier.lv_items_n") if list.size() != 1 else L.t("ui.atelier.lv_items_1"), list.size())
 	host.add_child(_header_row(title_text, Ax.btn(L.t("ui.atelier.lv_add"), func(): _add_item(lvl), "gold", 34.0, 12, 12)))
+	AdminMech.level_warnings(host, lvl)
 	for it in list:
 		_item_card(host, lvl, it)
 
@@ -1623,8 +1641,7 @@ static func _item_editor(v: VBoxContainer, lvl: Dictionary, it: Dictionary) -> v
 		opts.append([x[0], _plain(L.t(str(x[1])))])
 	v.add_child(Ax.select(opts, t, func(val):
 		it["type"] = val
-		if val == "chest" and not it.has("wall"):
-			it["wall"] = _chest_auto_wall(lvl, int(it.x), int(it.y))
+		_apply_type(lvl, it, str(val))
 		_touch(true), 36.0, 13))
 	_item_details(v, it, lvl)
 	_hidden_block(v, lvl, it, "switchRevealItemId")
@@ -1650,7 +1667,11 @@ static func _boosts(v: Control, it: Dictionary) -> void:
 ## Champs propres au type de l'objet (`itemDetailsHtml`).
 static func _item_details(v: VBoxContainer, it: Dictionary, lvl: Dictionary) -> void:
 	var refresh := func(): _render_sub.call_deferred()
-	match str(it.get("type", "")):
+	var tp := str(it.get("type", ""))
+	if Mechanisms.is_mech(tp) or tp == Mechanisms.PENDULUM:
+		AdminMech.details(v, it, lvl)
+		return
+	match tp:
 		"potion":
 			var g := Ax.grid2(v)
 			_istat(g, it, "heal", L.t("common.soin"), 5.0)
@@ -1691,7 +1712,11 @@ static func _item_details(v: VBoxContainer, it: Dictionary, lvl: Dictionary) -> 
 			_boosts(v, it)
 			AdminItems._rarity(v, it, refresh)
 		"key":
-			v.add_child(Ax.labeled(_plain(L.t("admin.levels.ouvre_porte")), Ax.select(_door_options(lvl), str(it.get("opensDoorId", "")), func(val):
+			var kopts := _door_options(lvl)
+			for o in lvl.get("items", []):
+				if str(o.get("type", "")) == "prisoner" or str(o.get("type", "")) == "chasm":
+					kopts.append([o.id, "%s (%d, %d)" % [str(o.get("name", "")), int(o.x), int(o.y)]])
+			v.add_child(Ax.labeled(_plain(L.t("admin.levels.ouvre_porte")), Ax.select(kopts, str(it.get("opensDoorId", "")), func(val):
 				it["opensDoorId"] = val
 				_touch(), 36.0, 13)))
 		"trap":
@@ -1701,27 +1726,6 @@ static func _item_details(v: VBoxContainer, it: Dictionary, lvl: Dictionary) -> 
 			_toggle(v, "Permanent", bool(it.get("permanent", false)), func(on: bool):
 				it["permanent"] = on
 				_touch())
-		"switch":
-			var doors: Array = [["", _plain(L.t("admin.levels.porte_aucune"))]]
-			for d in lvl.get("doors", []):
-				doors.append([d.id, L.fa(L.t("admin.levels.porte_2"), [int(d.x), int(d.y)])])
-			var mons: Array = [["", _plain(L.t("admin.levels.monstre_aucun"))]]
-			for m in lvl.monsters:
-				mons.append([m.id, str(m.get("name", ""))])
-			var its: Array = [["", _plain(L.t("admin.levels.objet_aucun"))]]
-			for o in lvl.items:
-				if o.id != it.id:
-					its.append([o.id, str(o.get("name", ""))])
-			v.add_child(Ax.labeled(L.t("ui.atelier.lv_sw_door"), Ax.select(doors, str(it.get("switchOpensDoorId", "")), func(val):
-				it["switchOpensDoorId"] = val
-				_touch(true), 36.0, 13)))
-			v.add_child(Ax.labeled(L.t("ui.atelier.lv_sw_mon"), Ax.select(mons, str(it.get("switchRevealMonsterId", "")), func(val):
-				it["switchRevealMonsterId"] = val
-				_touch(true), 36.0, 13)))
-			v.add_child(Ax.labeled(L.t("ui.atelier.lv_sw_item"), Ax.select(its, str(it.get("switchRevealItemId", "")), func(val):
-				it["switchRevealItemId"] = val
-				_touch(true), 36.0, 13)))
-			v.add_child(Ax.labeled(_plain(L.t("common.message_affiche")), Ax.text_field(it, "message", 36, 13)))
 		"chest":
 			_chest_details(v, it, lvl)
 		"fountain":
