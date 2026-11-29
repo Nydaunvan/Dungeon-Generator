@@ -119,27 +119,40 @@ static func gem(b: PropMeshes.B, p: Vector3, col: Color, r: float, seedv: int) -
 	b.ellipsoid(p, Vector3(r, r * 0.9, r), col, 6, 3, 0.0, seedv, true)
 	b.m = m0
 
-## Tas de pièces : fond sombre (sac et terre) recouvert de pièces d'or et d'argent posées à plat ou de travers, gemmes, et, pour le grand trésor, gobelet, couronne et lingots.
+## Pièce du tas : disque à liseré relief et médaillon, 8 pans (assez léger pour en poser plus d'un millier).
+static func coin_lite(b: PropMeshes.B, p: Vector3, tilt: Vector3, r: float, col: Color) -> void:
+	var o := b.push(Transform3D(Basis.from_euler(tilt), p))
+	var th := 0.009
+	b.lathe([Vector2(r, 0.0), Vector2(r, th), Vector2(r * 0.82, th * 1.5), Vector2(r * 0.74, th * 0.8), Vector2(r * 0.3, th * 0.9), Vector2(0.0, th * 1.3)], 8, col)
+	b.xf = o
+
+## Tas de pièces : cœur d'or sombre et chaud (aucun creux brun entre les pièces), croûte dense de petites pièces d'or et d'argent posées à plat ou de travers,
+## pièces éparses au pied du tas, gemmes et bijoux ; pour le grand trésor, gobelet, couronne et lingots.
 static func mound(b: PropMeshes.B, rad: float, ht: float, v: int, ncoin: int, hoard: bool) -> void:
-	b.m = MATTE
-	var prof: Array = []
-	for p in [[1.0, 0.0], [0.94, 0.1], [0.8, 0.3], [0.6, 0.52], [0.38, 0.75], [0.16, 0.92], [0.0, 0.97]]:
-		prof.append(Vector2(rad * 0.95 * float(p[0]), ht * 0.93 * float(p[1])))
-	b.lathe(prof, 20, Color("4a3720"), Vector3.ZERO, 0.0, 0.18, true)
 	b.m = GOLDS
-	for i in ncoin:
+	var prof: Array = []
+	for p in [[1.0, 0.0], [0.95, 0.07], [0.85, 0.2], [0.72, 0.36], [0.56, 0.54], [0.4, 0.7], [0.24, 0.84], [0.1, 0.94], [0.0, 0.97]]:
+		prof.append(Vector2(rad * 0.96 * float(p[0]), ht * 0.93 * float(p[1])))
+	b.lathe(prof, 32, Color("8a5f1c"), Vector3.ZERO, 0.0, 0.12, true)
+	var n := int(float(ncoin) * 2.6)
+	for i in n:
 		var a := PropMeshes.B.h(i, v, 71) * TAU
-		var t := sqrt(PropMeshes.B.h(i, v, 72)) * 0.94
-		var y := _mound_y(ht, t) * 0.97 + 0.008
-		var spread := 0.5 + 1.0 * t      # plus couchées au sommet, plus dressées sur les flancs
-		var tilt := Vector3((PropMeshes.B.h(i, v, 73) - 0.5) * spread * 1.6, PropMeshes.B.h(i, v, 74) * TAU, (PropMeshes.B.h(i, v, 75) - 0.5) * spread * 1.6)
-		var cr := (0.03 + 0.02 * PropMeshes.B.h(i, v, 76)) * (1.0 + rad * 0.3)
-		coin(b, Vector3(sin(a) * rad * t, y - cr * 0.25 * t, cos(a) * rad * t), tilt, cr, _coin_col(i, v))
+		var t := sqrt(PropMeshes.B.h(i, v, 72)) * 0.97
+		var y := _mound_y(ht, t) * 0.97 + 0.006
+		var spread := 0.35 + 1.0 * t      # plus couchées au sommet, plus dressées sur les flancs
+		var tilt := Vector3((PropMeshes.B.h(i, v, 73) - 0.5) * spread * 1.7, PropMeshes.B.h(i, v, 74) * TAU, (PropMeshes.B.h(i, v, 75) - 0.5) * spread * 1.7)
+		var cr := (0.021 + 0.011 * PropMeshes.B.h(i, v, 76)) * (1.0 + rad * 0.25)
+		coin_lite(b, Vector3(sin(a) * rad * t, y - cr * 0.2 * t, cos(a) * rad * t), tilt, cr, _coin_col(i, v))
+	# pièces éparses au pied : le tas se fond dans le sol
+	for i in int(float(ncoin) * 0.12):
+		var a := PropMeshes.B.h(i, v, 91) * TAU
+		var r := rad * (0.98 + 0.32 * PropMeshes.B.h(i, v, 92))
+		coin_lite(b, Vector3(sin(a) * r, 0.004, cos(a) * r), Vector3((PropMeshes.B.h(i, v, 93) - 0.5) * 0.3, PropMeshes.B.h(i, v, 94) * TAU, (PropMeshes.B.h(i, v, 95) - 0.5) * 0.3), 0.026 + 0.01 * PropMeshes.B.h(i, v, 96), _coin_col(i, v + 5))
 	var gems := [Color("c02a3a"), Color("2a6ac0"), Color("2ac07a"), Color("8a3ac0"), Color("d8b028")]
-	for i in (7 if hoard else 4):
+	for i in (12 if hoard else 5):
 		var a := PropMeshes.B.h(i, v, 81) * TAU
-		var t := 0.15 + PropMeshes.B.h(i, v, 82) * 0.55
-		gem(b, Vector3(sin(a) * rad * t, _mound_y(ht, t) + 0.02, cos(a) * rad * t), gems[i % gems.size()], 0.035 + 0.01 * PropMeshes.B.h(i, v, 83), i)
+		var t := 0.1 + PropMeshes.B.h(i, v, 82) * 0.7
+		gem(b, Vector3(sin(a) * rad * t, _mound_y(ht, t) + 0.015, cos(a) * rad * t), gems[i % gems.size()], 0.03 + 0.012 * PropMeshes.B.h(i, v, 83), i)
 	if hoard:
 		b.m = GOLDS
 		var t := 0.5
