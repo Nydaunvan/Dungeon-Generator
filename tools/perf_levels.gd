@@ -13,6 +13,14 @@ func _ready() -> void:
 				"levels": nlev = int(kv[1])
 				"seed": seed_v = int(kv[1])
 	await get_tree().create_timer(1.0).timeout
+	LevelBuilder.profile = true
+	# équivalent du chargeur : matériaux des thèmes préparés au démarrage
+	var tw := Time.get_ticks_msec()
+	for th in ["stone", "dirt", "damp", "ruins", "ice", "lava", "temple"]:
+		ThemeMaterials.for_theme(th)
+		ProceduralTextures.grille_material(th)
+		ProceduralTextures.door(th)
+	print("LOADER thèmes : %d ms" % (Time.get_ticks_msec() - tw))
 	if pre:
 		var t0 := Time.get_ticks_msec()
 		LevelAssets.build_all()

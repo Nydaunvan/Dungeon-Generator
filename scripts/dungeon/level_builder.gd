@@ -20,9 +20,21 @@ const MERCHANT_SMALL_HALF_W := 1.6
 const MERCHANT_SMALL_NICHE_H := 2.9    # plus haut que l'œil du joueur (2 u) : le linteau ne masque pas le haut de l'image
 
 ## `sliced` : pendant l'écran de chargement, le travail est réparti sur plusieurs images (l'épée reste fluide) ; l'appelant doit alors `await`.
+## Profil de construction (outils de mesure) : `profile = true` écrit la durée de chaque étape de `build` sur la sortie standard.
+static var profile := false
+static var _pt := 0
+static func _lap(label: String) -> void:
+	if not profile:
+		return
+	var now := Time.get_ticks_msec()
+	print("  [build] %-14s %5d ms" % [label, now - _pt])
+	_pt = now
+
 static func build(level: Dictionary, grid: DungeonGrid, sliced: bool = false) -> LevelView:
+	_pt = Time.get_ticks_msec()
 	var theme_name := str(level.get("theme", "stone"))
 	var theme: Dictionary = ThemeMaterials.for_theme(theme_name)
+	_lap("matériaux")
 	var view := LevelView.new()
 	view.name = "Level"
 	view.grid = grid
@@ -144,6 +156,7 @@ static func build(level: Dictionary, grid: DungeonGrid, sliced: bool = false) ->
 		mi.name = "LevelMesh_%d_%d" % [ck.x, ck.y]
 		mi.mesh = mesh
 		view.add_child(mi)
+	_lap("géométrie")
 	if sliced:
 		await Loader.slice()
 	var ents := EntityLayer.new()
@@ -151,6 +164,7 @@ static func build(level: Dictionary, grid: DungeonGrid, sliced: bool = false) ->
 	view.add_child(ents)
 	await ents.populate(level, grid, sliced)
 	view.entities = ents
+	_lap("entités")
 	var stage := CombatStage.new()
 	stage.name = "CombatStage"
 	stage.view = view
@@ -163,10 +177,15 @@ static func build(level: Dictionary, grid: DungeonGrid, sliced: bool = false) ->
 	else:
 		if portal:
 			PortalKit.add_frames(view, grid, pstyle, kit_doors, kit_stairs)
+		_lap("portes")
 		_add_columns(view, grid, theme.get("wall"))
+		_lap("colonnes")
 		RoomDecor.add(view, level, theme_name, theme.get("wall"))
+		_lap("décor salles")
 		await KitDecor.add(view, level, grid, theme_name, niches, holes, sliced)      # modules d'architecture (thèmes gothic et lava v2, désactivable)
+		_lap("kit")
 		LavaFx.add(view, level, grid, theme_name, niches, holes)      # magma décorative, lumières et braises (lava v2 seulement)
+	_lap("fin")
 	_vary = false
 	return view
 
