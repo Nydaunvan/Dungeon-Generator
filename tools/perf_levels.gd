@@ -17,7 +17,6 @@ func _ready() -> void:
 		var t0 := Time.get_ticks_msec()
 		LevelAssets.build_all()
 		print("PRELOAD LevelAssets : %d ms" % (Time.get_ticks_msec() - t0))
-	GameRng.seed_all(seed_v) if GameRng.has_method("seed_all") else null
 	var cfg := DungeonGenerator.build_config(Data.config, nlev, 25, 25, "normal", [])
 	var tot := 0
 	for lv in cfg.levels:
