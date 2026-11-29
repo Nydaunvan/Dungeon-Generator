@@ -148,6 +148,12 @@ func boot() -> void:
 	screen.set_progress(base, phases[3].label)
 	await _build_decor()
 	lap.call("décor")
+	# accessoires 3D, portes, sols et matériaux PBR de tous les thèmes : construits dans un fil de travail pendant les textures d'effets et les icônes (voir LevelAssets)
+	var assets_task := -1
+	if OS.has_feature("web"):
+		LevelAssets.build_all()
+	else:
+		assets_task = WorkerThreadPool.add_task(LevelAssets.build_all, false, "LevelAssets")
 	await WarmUp.pregen_effect_resources(get_tree())       # textures d'effets de sorts : une par image, pas toutes d'un coup pendant la préparation des effets
 	lap.call("textures d'effets")
 	base += float(phases[3].w)
@@ -155,6 +161,11 @@ func boot() -> void:
 	screen.set_progress(base, phases[4].label)
 	await WarmUp.icons(self)
 	lap.call("icônes")
+	if assets_task >= 0:
+		while not WorkerThreadPool.is_task_completed(assets_task):      # le préchauffage des shaders utilise ces maillages : on attend la fin du fil
+			await get_tree().process_frame
+		WorkerThreadPool.wait_for_task_completion(assets_task)
+	lap.call("accessoires et sols (fil de travail)")
 	await WarmUp.run(self, func(f: float): screen.set_progress(base + float(phases[4].w) * f))
 	lap.call("shaders")
 	base += float(phases[4].w)

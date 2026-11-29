@@ -694,6 +694,22 @@ const GOTHIC_FLOOR := {
 	"paille": [Color(0.92, 0.94, 1.0), 0.0],
 }
 
+## Construit d'avance tout ce que les sols de salle fabriquaient à la première salle d'un thème (matériaux PBR, dalle gothic, calques dessinés) : voir LevelAssets.
+static func prebuild() -> void:
+	ThemeMaterials.for_theme("gothic")
+	for name in FLOOR_PBR:
+		_floor_base(str(name), "")
+		_floor_base(str(name), "gothic")
+		var ov := str((FLOOR_PBR[name] as Array)[4])
+		if ov != "":
+			_floor_overlay(ov)
+			if ov == "damier" or ov == "filets":
+				for i in 4:
+					_floor_overlay("%s_g#%d" % [ov, i])
+		if ov == "" or ov == "filets":
+			for i in 4:
+				_floor_overlay("joints#%d" % i)
+
 static func _floor_base(name: String, theme: String = "") -> Material:
 	var key := "floorpbr|" + name + ("|gothic" if theme == "gothic" else "")
 	if _tex.has(key):

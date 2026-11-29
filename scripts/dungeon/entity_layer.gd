@@ -438,6 +438,17 @@ static func _pose_mat(id: String, suffix: String) -> Material:
 		_mats[key] = _lit_material(load(path)) if ResourceLoader.exists(path) else null
 	return _mats[key]
 
+## Prépare d'avance le matériau, les poses et le médaillon d'un monstre (ou boss) : appelé au chargement du donjon pour tous ses niveaux, afin que
+## l'arrivée dans un niveau ne charge plus rien. `icon` : « @icon:xxx » ou id.
+static func warm_icon(icon: String, is_boss: bool) -> void:
+	var e := EntityLayer.new()
+	e._material_for(icon, is_boss, false)
+	var id := e._icon_id(icon)
+	if is_atlas_id(id):
+		warm_poses(id)
+		bust_texture(icon)
+	e.free()
+
 ## Construit d'avance les matériaux de toutes les poses d'un monstre Atlas Noir : la mise à la taille de l'écran (voir _fit_texture) prend quelques
 ## dizaines de ms par image, ce qui se verrait comme un à-coup à la première attaque.
 static func warm_poses(id: String) -> void:

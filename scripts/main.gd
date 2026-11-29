@@ -277,6 +277,7 @@ func _ready() -> void:
 	if _has_merchant_level():
 		await Merchant3D.prewarm(self)     # étal du marchand : chargé ici, pas à l'arrivée à son niveau
 	await Loader.step(0.55, L.t("loading.etape_donjon"))
+	await _prewarm_dungeon()
 	await load_level(level_index, resume, {}, true)
 	await Loader.step(0.92, L.t("loading.etape_reprise") if resume else "")
 	if resume:
@@ -380,6 +381,21 @@ func _has_merchant_level() -> bool:
 
 ## `sliced` : chargement derrière l'écran de chargement, réparti sur plusieurs images (l'appelant `await`). Sans cela, tout est immédiat.
 var _loading: bool = false
+
+## Charge d'avance ce dont TOUS les niveaux du donjon ont besoin (matériaux, poses et médaillons de chaque monstre et boss) : l'arrivée dans un niveau
+## n'a plus rien à fabriquer. Les accessoires 3D, portes, sols et textures de thème sont déjà prêts depuis le chargement du jeu (LevelAssets).
+func _prewarm_dungeon() -> void:
+	var t0 := Time.get_ticks_msec()
+	var seen := {}
+	for lv in gs.cfg.levels:
+		for m in lv.get("monsters", []):
+			var key := "%s|%s" % [str(m.get("icon", "")), bool(m.get("isBoss", false))]
+			if seen.has(key):
+				continue
+			seen[key] = true
+			EntityLayer.warm_icon(str(m.get("icon", "")), bool(m.get("isBoss", false)))
+			await Loader.slice()
+	Crumbs.mark("chargement : monstres de tous les niveaux (%d) %d ms" % [seen.size(), Time.get_ticks_msec() - t0])
 
 func load_level(index: int, at_saved: bool = false, arrival: Dictionary = {}, sliced: bool = false) -> void:
 	_loading = true

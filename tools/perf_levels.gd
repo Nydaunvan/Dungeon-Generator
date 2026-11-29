@@ -44,6 +44,16 @@ func _ready() -> void:
 			todo.append(c)
 	else:
 		todo = cfg.levels
+	if pre:
+		var tm := Time.get_ticks_msec()
+		var seen := {}
+		for lv0 in cfg.levels:
+			for m in lv0.get("monsters", []):
+				var k := "%s|%s" % [str(m.get("icon", "")), bool(m.get("isBoss", false))]
+				if not seen.has(k):
+					seen[k] = true
+					EntityLayer.warm_icon(str(m.get("icon", "")), bool(m.get("isBoss", false)))
+		print("PRELOAD monstres du donjon : %d ms (%d)" % [Time.get_ticks_msec() - tm, seen.size()])
 	for lv in todo:
 		var t1 := Time.get_ticks_msec()
 		var grid := DungeonGrid.new(lv)

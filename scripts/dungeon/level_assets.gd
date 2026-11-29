@@ -22,6 +22,8 @@ static func build_all() -> void:
 	for m in ["gold_pile0", "gold_pile1", "vase0", "vase1", "gold_hoard0"]:
 		if PropMeshes.has(m):
 			PropMeshes.get_mesh(m)
+	# sols de salle : matériaux PBR, dalle gothic, calques (joints, damier, filets d'or…)
+	RoomDecor.prebuild()
 	# portes, escaliers et herses 3D de chaque thème
 	for th in THEMES:
 		PortalKit.all_meshes(th)
