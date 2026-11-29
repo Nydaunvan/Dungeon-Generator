@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/img/epee.png" alt="L'épée du jeu" width="460"></p>
 
-<h1 align="center">Éditeur de Donjon</h1>
+<h1 align="center">Atlas Noir</h1>
 <p align="center"><em>Créez, explorez, survivez.</em></p>
 
 <p align="center">
