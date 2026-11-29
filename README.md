@@ -20,7 +20,7 @@ C'est un jeu à part entière, écrit en GDScript avec [Godot 4.7](https://godot
 
 ## Le Donjon d'Origine : « Les Sept Sceaux d'Atlas Noir »
 
-La démonstration officielle du jeu : sept niveaux **écrits à la main et toujours identiques**, à l'inverse des donjons aléatoires. Chaque niveau a son thème, sa salle de boss et son lot de mécanismes ; chaque boss porte la clé de l'arche qui mène au niveau suivant, et le septième ouvre sur la victoire. Le groupe de départ réunit Thane (guerrier), Sylve (druide), Mira (prêtre) et Zael (mage).
+La démonstration officielle du jeu : sept niveaux **écrits à la main et toujours identiques**, à l'inverse des donjons aléatoires, dessinés comme eux en couloirs étroits et petites salles. Chaque niveau a son thème, sa salle de boss et son lot de mécanismes ; chaque boss porte la clé de l'arche qui mène au niveau suivant, et le septième ouvre sur la victoire. Le groupe de départ réunit Thane (guerrier), Sylve (druide), Mira (prêtre) et Zael (mage).
 
 | Niveau | Nom | Thème | Gardien |
 |---|---|---|---|
@@ -35,7 +35,7 @@ La démonstration officielle du jeu : sept niveaux **écrits à la main et toujo
 Il présente tout le jeu : tous les pièges, toutes les énigmes, les salles à style, le marchand ambulant, des équipements de chaque rareté (jusqu'au mythique) et des monstres de groupe, enragés ou porteurs de statuts.
 
 <p align="center"><img src="docs/img/niveau-3.jpg" alt="Niveau 3 : les ruines oubliées" width="48%"> <img src="docs/img/niveau-4.jpg" alt="Niveau 4 : le temple des murmures" width="48%"></p>
-<p align="center"><img src="docs/img/niveau-5.jpg" alt="Niveau 5 : les galeries de givre" width="48%"> <img src="docs/img/niveau-7.jpg" alt="Niveau 7 : la hache pendulaire du sanctuaire" width="48%"></p>
+<p align="center"><img src="docs/img/niveau-5.jpg" alt="Niveau 5 : les galeries de givre" width="48%"> <img src="docs/img/niveau-7.jpg" alt="Niveau 7 : la bibliothèque du sanctuaire" width="48%"></p>
 
 ## Ce que contient le jeu
 

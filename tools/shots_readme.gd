@@ -56,10 +56,10 @@ func _init() -> void:
 	main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	await create_timer(2.5).timeout
-	# nom -> [niveau (0..6), objet visé, distance]
+	# nom -> [niveau (0..6), objet visé, distance] ou [niveau, x, y, direction (0 N, 1 E, 2 S, 3 O)] pour un point de vue précis
 	var plan := {
-		"niveau1": [0, "fountain_0", 2], "niveau2": [1, "mech_1_1", 2], "niveau3": [2, "mech_2_1", 2],
-		"niveau4": [3, "mech_3_0_0", 2], "niveau5": [4, "mech_4_1_1", 3], "niveau6": [5, "mech_5_1", 2], "niveau7": [6, "mech_6_1", 3],
+		"niveau1": [0, "fountain_0", 2], "niveau2": [1, "mech_1_1", 2], "niveau3": [2, 12, 1, 2],
+		"niveau4": [3, 5, 5, 0], "niveau5": [4, 12, 7, 0], "niveau6": [5, "mech_5_1", 2], "niveau7": [6, 3, 4, 1],
 	}
 	for name in plan.keys():
 		if not only.is_empty() and not only.has(name):
@@ -67,9 +67,12 @@ func _init() -> void:
 		var p: Array = plan[name]
 		main.load_level(int(p[0]))
 		await create_timer(2.5).timeout
-		var it := _item(str(p[1]))
-		if not it.is_empty():
-			_facing(Vector2i(int(it.x), int(it.y)), int(p[2]))
+		if p.size() == 4:
+			main.rig.place(main.grid, int(p[1]), int(p[2]), int(p[3]))
+		else:
+			var it := _item(str(p[1]))
+			if not it.is_empty():
+				_facing(Vector2i(int(it.x), int(it.y)), int(p[2]))
 		await _shot(name)
 	for b in []:
 		if not only.is_empty() and not only.has(b[0]):
