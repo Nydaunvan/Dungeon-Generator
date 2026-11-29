@@ -68,7 +68,8 @@
   "boss_roi_pierres": 1,
   "boss_paladin_renverse": 3,
   "boss_matriarche_sutures": 2,
-  "boss_dieu_cerf": 3
+  "boss_dieu_cerf": 3,
+  "boss_abbe_mille_plaies": 2
  },
  "tierSettings": {
   "mult1": 0.9,
