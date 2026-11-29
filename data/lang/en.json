@@ -2153,7 +2153,7 @@
   "ui.settings.event_calib": "calibration → {level}",
   "loading.moteur": "Preparing the engine…",
   "loading.shaders": "Preparing visual effects…",
-  "ui.credits.titre": "Dungeon Generator",
+  "ui.credits.titre": "Atlas Noir",
   "ui.credits.par": "By Claude & Nydaunvan",
   "ui.credits.fait_avec": "Game made with Godot and Claude.",
   "ui.credits.annee": "2026",

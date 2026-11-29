@@ -89,7 +89,19 @@ func _build_text() -> void:
 	add_child(_col)
 	var gold := Color("e6c98a")
 	var parch := Color("efe1c2")
-	_col.add_child(_label(L.t("ui.credits.titre"), 64, gold, UiTheme.F_DISPLAY_BOLD))
+	# le logo « Atlas Noir » (boussole + titre) remplace l'ancien titre en texte ; fond noir fondu en addition pour ne laisser aucun rectangle sur le voile
+	var logo := TextureRect.new()
+	logo.texture = load("res://assets/home/logo_atlas_noir.png")
+	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	logo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	logo.custom_minimum_size = Vector2(0, minf(UiMetrics.css(360.0), vp.y * 0.42))
+	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var add_mat := CanvasItemMaterial.new()
+	add_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	logo.material = add_mat
+	logo.tooltip_text = L.t("ui.credits.titre")
+	_col.add_child(logo)
 	_space(36)
 	_col.add_child(_label(L.t("ui.credits.par"), 30, parch, UiTheme.F_DISPLAY))
 	_space(70)
