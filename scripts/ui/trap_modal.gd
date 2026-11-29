@@ -285,7 +285,8 @@ func can_input(a: Array) -> bool:
 		"method":
 			return _stage == "choose" and not _busy and a.size() > 1 and _methods.has(str(a[1])) \
 				and not (str(a[1]) == "sacrifice" and TrapRules.sacrifice_candidates(_gs).is_empty()) \
-				and not (str(a[1]) == "exert" and TrapRules.exert_total(_gs, _s) <= 0)
+				and not (str(a[1]) == "exert" and TrapRules.exert_total(_gs, _s) <= 0) \
+				and TrapRules.blocked_by(_gs, str(a[1])).is_empty()
 		"puzzle":
 			return _stage == "choose" and not _busy and _puzzle != ""
 		"sac":
@@ -433,6 +434,9 @@ func _method_card(id: String, idx: int) -> Button:
 	var info := TrapRules.method_chance(_gs, _s, id, int(_ctx.bd.chance), _probe)
 	var ch: int = info.chance
 	var who: Dictionary = info.who
+	var down := TrapRules.blocked_by(_gs, id)
+	if not down.is_empty():
+		who = down      # le héros dont dépend la méthode est à terre : son nom reste affiché, la carte est grisée
 	var sub := L.t("ui.trap_method.stat_%s" % str(id))
 	if not who.is_empty():
 		sub += " · " + str(who.name)
@@ -453,6 +457,10 @@ func _method_card(id: String, idx: int) -> Button:
 		b.disabled = true
 		b.modulate = Color(1, 1, 1, 0.5)
 		b.tooltip_text = L.t("ui.trap_modal.sacrifice_aucun")
+	if not down.is_empty():
+		b.disabled = true
+		b.modulate = Color(1, 1, 1, 0.5)
+		b.tooltip_text = L.fa(L.t("ui.trap_modal.methode_a_terre"), str(down.get("name", "?")))
 	if id == "exert" and TrapRules.exert_total(_gs, _s) <= 0:
 		b.disabled = true
 		b.modulate = Color(1, 1, 1, 0.5)

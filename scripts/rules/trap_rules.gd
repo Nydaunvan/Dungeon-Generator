@@ -200,6 +200,25 @@ static func _best(gs: GameState, stat: String) -> Dictionary:
 			best = c
 	return best
 
+## Le meilleur de TOUT le groupe pour une caractéristique, vivant ou non (le héros « désigné » pour une méthode liée à un seul personnage).
+static func _best_any(gs: GameState, stat: String) -> Dictionary:
+	var best: Dictionary = {}
+	var bv := -1.0
+	for c in gs.party:
+		var v := float(c.get("eff" + stat.capitalize(), c.get(stat, 10)))
+		if v > bv:
+			bv = v
+			best = c
+	return best
+
+## Héros à terre dont dépend la méthode (force, magie, sondage, bravoure : le meilleur du groupe pour la caractéristique) ; {} si la méthode est utilisable.
+## Une méthode liée à un personnage est grisée quand ce personnage est à terre (au lieu de passer silencieusement à un autre, plus faible).
+static func blocked_by(gs: GameState, id: String) -> Dictionary:
+	if not (id in ["force", "dispel", "probe", "volunteer"]):
+		return {}
+	var top := _best_any(gs, str(METHODS[id].stat))
+	return top if (not top.is_empty() and int(top.get("hp", 0)) <= 0) else {}
+
 ## Chance (0-100) d'une méthode, le personnage qui s'en charge, et le détail pour l'infobulle.
 ## `disarm_chance` : chance classique de crochetage (calculée par `Interactions.trap_breakdown`).
 static func method_chance(gs: GameState, s: Dictionary, id: String, disarm_chance: int, probe_bonus: float) -> Dictionary:
