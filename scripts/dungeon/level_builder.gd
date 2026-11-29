@@ -23,6 +23,17 @@ const MERCHANT_SMALL_NICHE_H := 2.9    # plus haut que l'œil du joueur (2 u) : 
 ## Profil de construction (outils de mesure) : `profile = true` écrit la durée de chaque étape de `build` sur la sortie standard.
 static var profile := false
 static var _pt := 0
+static var _acc_t: Dictionary = {}
+## Cumule la durée d'une sous-étape (profil) ; `acc_flush` écrit les totaux.
+static func acc(label: String, t0_us: int) -> void:
+	if profile:
+		_acc_t[label] = int(_acc_t.get(label, 0)) + Time.get_ticks_usec() - t0_us
+static func acc_flush(prefix: String) -> void:
+	if profile:
+		for k in _acc_t:
+			if int(_acc_t[k]) >= 20000:
+				print("      %s %-16s %5d ms" % [prefix, k, int(_acc_t[k]) / 1000])
+		_acc_t.clear()
 static func _lap(label: String) -> void:
 	if not profile:
 		return
@@ -182,6 +193,7 @@ static func build(level: Dictionary, grid: DungeonGrid, sliced: bool = false) ->
 		_lap("colonnes")
 		RoomDecor.add(view, level, theme_name, theme.get("wall"))
 		_lap("décor salles")
+		acc_flush("room")
 		await KitDecor.add(view, level, grid, theme_name, niches, holes, sliced)      # modules d'architecture (thèmes gothic et lava v2, désactivable)
 		_lap("kit")
 		LavaFx.add(view, level, grid, theme_name, niches, holes)      # magma décorative, lumières et braises (lava v2 seulement)

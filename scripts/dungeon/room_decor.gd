@@ -81,7 +81,9 @@ static func add(view: LevelView, level: Dictionary, theme: String, wall_mat: Mat
 		var hs := _h(rect.position.x, rect.position.y, seed)
 		var plan := RoomProps.plan({"rows": rows, "inside": inside, "cells": r.cells, "rect": rect, "blocked": blocked,
 			"seed": hs, "vedette": int(r.id) == vedette, "style": style, "theme": theme})
+		var _t_floor := Time.get_ticks_usec()
 		_floor(root, r.cells, str(def.floor), theme)
+		LevelBuilder.acc("floor", _t_floor)
 		if pool != null:
 			_room_emitters(pool, plan, rect, r.cells.size())
 		var skip = plan.vertex
@@ -89,9 +91,13 @@ static func add(view: LevelView, level: Dictionary, theme: String, wall_mat: Mat
 		if pil:
 			_pillars(rect, inside, theme, hs, shafts, bases, caps, skip, pil is String or style == "ruine")
 		if def.rug:
+			var _t_rug := Time.get_ticks_usec()
 			_rug(root, rect, inside, pk)
+			LevelBuilder.acc("rug", _t_rug)
 		if str(def.chand) != "":
+			var _t_ch := Time.get_ticks_usec()
 			_chandelier(root, rect, inside, pk)
+			LevelBuilder.acc("chandelier", _t_ch)
 			if pool != null and rect.size.x >= 3 and rect.size.y >= 3:
 				pool.add_emitter(Vector3((rect.position.x + rect.size.x * 0.5 - 0.5) * CELL, CELL - 1.3, (rect.position.y + rect.size.y * 0.5 - 0.5) * CELL), Color("ffb468"), 1.5, 9.0, 1.3)
 		if def.banners:
@@ -107,7 +113,9 @@ static func add(view: LevelView, level: Dictionary, theme: String, wall_mat: Mat
 				continue
 			var key := str(pr.m) if not str(pr.m).begins_with("cloth") else "%s@%s" % [pr.m, pk]     # les tissus suivent la palette de la salle
 			if not mats.has(key):
+				var _t_mat := Time.get_ticks_usec()
 				mats[key] = _material(key, wall_mat)
+				LevelBuilder.acc("material", _t_mat)
 			var b := Basis(Vector3.UP, float(pr.y)) * Basis(Vector3.RIGHT, float(pr.pit)) * Basis(Vector3.BACK, float(pr.rol))
 			var t := Transform3D(b * Basis.from_scale(pr.z), pr.p)
 			if not prims.has(key):
@@ -120,8 +128,12 @@ static func add(view: LevelView, level: Dictionary, theme: String, wall_mat: Mat
 			_flame(Vector3(f.p), float(f.size), str(f.kind), theme)
 		for w in plan.webs:
 			_web(root, w.p, float(w.yaw))
+		var _t_ambiance := Time.get_ticks_usec()
 		_ambiance(root, r.cells, rect, str(def.fx))
+		LevelBuilder.acc("ambiance", _t_ambiance)
+	var _t_flames := Time.get_ticks_usec()
 	_flush_flames(root)
+	LevelBuilder.acc("flames", _t_flames)
 	if not shafts.is_empty():
 		var shaft := CylinderMesh.new()
 		shaft.top_radius = 0.3
@@ -145,10 +157,14 @@ static func add(view: LevelView, level: Dictionary, theme: String, wall_mat: Mat
 				continue
 			var q := QuadMesh.new()
 			q.size = Vector2(1.1, 2.3)
+			var _t_ban := Time.get_ticks_usec()
 			q.material = _banner_material(pk, k)
+			LevelBuilder.acc("banner", _t_ban)
 			_multi(root, q, banners[pk][k])
+	var _t_mod := Time.get_ticks_usec()
 	for mn in models:
 		_multi_model(root, PropMeshes.get_mesh(str(mn)), models[mn])
+	LevelBuilder.acc("models", _t_mod)
 	for key in prims:
 		for shape in prims[key]:
 			_multi(root, _shape_mesh(str(shape), mats[key]), prims[key][shape])
