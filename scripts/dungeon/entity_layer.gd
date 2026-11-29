@@ -914,12 +914,18 @@ static func _lit_material(tex: Texture2D) -> Material:
 ## Interrupteur de comparaison (outils de capture) : false = ancien matériau StandardMaterial3D, sans biais de mipmap.
 static var atlas_shader := true
 
+## Monstres dont l'image a été agrandie après coup (tools/upscale_monster.py) : côté d'origine, qui fixe l'épaisseur du liseré en texels pour le shader.
+const NATIVE_SIZE := {"mon_devoreur_visages": 864}
+
 ## Matériau à shader (AtlasSpriteMaterial) : même rendu, avec un biais de mipmap négatif qui garde le sprite net quand il est affiché bien plus petit que l'image.
 static func _lit_atlas(tex: Texture2D) -> AtlasSpriteMaterial:
 	var m := AtlasSpriteMaterial.new()
 	var fitted := _fit_texture(tex)
 	m.albedo_texture = fitted
 	m.emission_texture = fitted
+	var native := int(NATIVE_SIZE.get(tex.resource_path.get_file().get_basename().trim_suffix("_attack2").trim_suffix("_attack").trim_suffix("_hit").trim_suffix("_dead"), 0)) if tex != null else 0
+	if native > 0:
+		m.set_shader_parameter("outline_src", 3.9 * float(fitted.get_width()) / float(native))     # image agrandie (tools/upscale_monster.py) : le liseré l'est aussi
 	var npath := tex.resource_path.replace(".webp", "_n.webp") if tex != null else ""
 	if npath != "" and npath != tex.resource_path and ResourceLoader.exists(npath):
 		m.normal_texture = load(npath)

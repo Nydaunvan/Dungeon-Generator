@@ -825,3 +825,5 @@ Génère de vrais donjons Normal (graines 1000+n), fait jouer un groupe type (Gu
 Leviers exposés pour l'outil, valeurs par défaut = comportement du jeu : `Stats.LEVEL_SPELL_COEF` (bonus de sort par niveau) et `DungeonGenerator.DEPTH_LATE` (part du taux de profondeur conservée après le niveau 5).
 
 Équilibrage de la progression (2026-11-29) : `LEVEL_SPELL_COEF` 0,75 → 0,6, `DEPTH_LATE` 0,5 → 0,75, nouveau `MONSTER_DMG_DEPTH` = 0,15 (dégâts des monstres normaux ×(1 + 0,15 × niveau de donjon), via `dmgMult`). Mesuré par `sim_balance` (12 niveaux) : PV perdus par combat 2-3 % → 3-15 %, boss final 46 % → 73 % des PV du groupe. Aucune sauvegarde touchée (formules seulement, graines et placements inchangés).
+
+M16 Dévoreur de Visages trop pixelisé (2026-11-29) : l'illustration source (580 px de large) était affichée ×1,4 par le GPU. Les 5 poses sont agrandies ×2 par `tools/upscale_monster.py` (Lanczos sur alpha prémultiplié + léger masque flou), puis réduites à la taille d'écran par `_fit_texture` ; `EntityLayer.NATIVE_SIZE` (864) règle l'épaisseur du liseré dans le shader. Les cartes de normales restent à 864 px. Rendu GL Compatibility vérifié à 1440p.
