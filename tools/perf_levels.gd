@@ -5,6 +5,7 @@ func _ready() -> void:
 	var pre := false
 	var nlev := 8
 	var seed_v := 7
+	var force := false
 	for a in OS.get_cmdline_user_args():
 		var kv := a.split("=")
 		if kv.size() == 2:
@@ -12,6 +13,7 @@ func _ready() -> void:
 				"preload": pre = kv[1] == "1"
 				"levels": nlev = int(kv[1])
 				"seed": seed_v = int(kv[1])
+				"force": force = kv[1] == "1"      # un même plan reconstruit dans chaque thème (deux fois : à froid puis à chaud)
 	await get_tree().create_timer(1.0).timeout
 	LevelBuilder.profile = true
 	# équivalent du chargeur : matériaux des thèmes préparés au démarrage
@@ -24,10 +26,25 @@ func _ready() -> void:
 	if pre:
 		var t0 := Time.get_ticks_msec()
 		LevelAssets.build_all()
+		var tp := Time.get_ticks_msec()
+		for d in ["monsters", "misc"]:
+			for f in DirAccess.get_files_at("res://assets/" + d):
+				var fn := f.trim_suffix(".import")
+				if fn.get_extension() in ["webp", "png"] and not fn.ends_with("_n.webp"):
+					load("res://assets/%s/%s" % [d, fn])
+		print("PREFETCH images lourdes : %d ms" % (Time.get_ticks_msec() - tp))
 		print("PRELOAD LevelAssets : %d ms" % (Time.get_ticks_msec() - t0))
 	var cfg := DungeonGenerator.build_config(Data.config, nlev, 25, 25, "normal", [])
 	var tot := 0
-	for lv in cfg.levels:
+	var todo: Array = []
+	if force:
+		for th in ["stone", "dirt", "damp", "ruins", "ice", "lava", "temple", "gothic", "gothic"]:
+			var c: Dictionary = (cfg.levels[1] as Dictionary).duplicate(true)
+			c["theme"] = th
+			todo.append(c)
+	else:
+		todo = cfg.levels
+	for lv in todo:
 		var t1 := Time.get_ticks_msec()
 		var grid := DungeonGrid.new(lv)
 		var view := await LevelBuilder.build(lv, grid)
