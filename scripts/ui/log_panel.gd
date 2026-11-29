@@ -64,6 +64,14 @@ var _stick_frames := 0             # quelques images de suivi après un ajout : 
 var _bar_style: StyleBoxFlat
 var _gutter := Rect2()             # couloir du curseur, dans la marge droite
 const SPACER_PX := 3               # écart vertical entre deux événements (px de police)
+const TABS := [["all", "ui.log.tab_all", ""], ["puzzle", "ui.log.tab_puzzle", "puzzle"], ["combat", "ui.log.tab_combat", "combat"]]      # [id, clé de texte, catégorie affichée]
+const MAX_ENTRIES := 200
+
+var _entries: Array = []           # {line, hit, cat} : tout le journal court ; l'onglet n'en montre qu'une partie
+var _tab := "all"
+var _unread := {}                  # catégorie -> lignes arrivées pendant qu'un autre onglet était ouvert
+var _tab_btns := {}
+var _tabs_h := 0.0
 
 func setup(gs: GameState) -> void:
 	size_flags_horizontal = Control.SIZE_FILL
@@ -119,13 +127,91 @@ func setup(gs: GameState) -> void:
 		_ruby_hot = false
 		queue_redraw())
 	add_child(_ruby_btn)
-	for l in gs.log_lines:
-		_add_line(l, false, true)
-	_shown = _target
-	_apply_visible()
-	gs.log_added.connect(func(line: String, hit: bool): _add_line(line, hit, false))
+	_build_tabs()
+	var cats := gs.log_cats()
+	for i in gs.log_lines.size():
+		_entries.append({"line": gs.log_lines[i], "hit": false, "cat": str(cats[i])})
+	_refill()
+	gs.log_added.connect(func(line: String, hit: bool, cat: String): _on_entry(line, hit, cat))
 	set_process(false)
 	_rebuild()
+
+# ------------------------------------------------------------------ onglets (Tout / Énigmes / Combat)
+
+func _build_tabs() -> void:
+	for t in TABS:
+		var b := Button.new()
+		b.flat = true
+		b.focus_mode = Control.FOCUS_NONE
+		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		b.add_theme_font_override("font", Atlas.font(Atlas.F_BODY_BOLD))
+		for n in ["normal", "hover", "pressed", "focus", "disabled"]:
+			b.add_theme_stylebox_override(n, StyleBoxEmpty.new())
+		var id: String = t[0]
+		b.pressed.connect(func(): _set_tab(id))
+		add_child(b)
+		_tab_btns[id] = b
+	_style_tabs()
+
+func _tab_text(t: Array) -> String:
+	var txt := L.t(str(t[1]))
+	var n := int(_unread.get(str(t[2]), 0)) if str(t[2]) != "" else 0
+	return "%s (%d)" % [txt, n] if n > 0 and str(t[0]) != _tab else txt
+
+func _style_tabs() -> void:
+	var fs := int(UiMetrics.rem(0.72 if UiMetrics.portrait else 0.8))
+	for t in TABS:
+		var b: Button = _tab_btns[t[0]]
+		var on: bool = t[0] == _tab
+		b.text = _tab_text(t)
+		b.add_theme_font_size_override("font_size", fs)
+		var hot: bool = not on and int(_unread.get(str(t[2]), 0)) > 0
+		var col := TITLE_COL if on else (Color(INK_GOLD) if hot else Color(INK).darkened(0.25))
+		for n in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+			b.add_theme_color_override(n, col)
+	_rebuild()
+
+func _set_tab(id: String) -> void:
+	if id == _tab:
+		return
+	_tab = id
+	for t in TABS:
+		if t[0] == id and str(t[2]) != "":
+			_unread[str(t[2])] = 0
+	_style_tabs()
+	_refill()
+
+func _shown_in_tab(cat: String) -> bool:
+	for t in TABS:
+		if t[0] == _tab:
+			return str(t[2]) == "" or str(t[2]) == cat
+	return true
+
+## Réécrit le texte avec les lignes de l'onglet courant.
+func _refill() -> void:
+	text.clear()
+	_shown = 0
+	_target = 0
+	_acc = 0.0
+	for e in _entries:
+		if _shown_in_tab(str(e.cat)):
+			_add_line(str(e.line), bool(e.hit), true)
+	_shown = _target
+	_apply_visible()
+	_follow = true
+	_stick_frames = 4
+	if is_inside_tree():
+		set_process(true)
+
+func _on_entry(line: String, hit: bool, cat: String) -> void:
+	_entries.append({"line": line, "hit": hit, "cat": cat})
+	if _entries.size() > MAX_ENTRIES:
+		_entries.pop_front()
+	if _shown_in_tab(cat):
+		_add_line(line, hit, false)
+	elif cat != "":
+		_unread[cat] = int(_unread.get(cat, 0)) + 1      # nouveauté dans l'autre onglet : le compteur s'affiche
+		_style_tabs()
 
 # ------------------------------------------------------------------ événements et écriture progressive
 
@@ -332,8 +418,19 @@ func _rebuild() -> void:
 	_rule_y = my.call(183.0)
 	var tl: float = mx.call(TXT_L)
 	var tt: float = my.call(TXT_T)
-	text.position = Vector2(tl, tt)
-	text.size = Vector2(maxf(10.0, mx.call(TXT_R) - tl), maxf(10.0, my.call(TXT_B) - tt))
+	_tabs_h = floorf(UiMetrics.rem(1.55))
+	var tw_all := maxf(10.0, mx.call(TXT_R) - tl)
+	var tx := tl
+	for t in TABS:      # rangée d'onglets en haut de la zone de texte : chacun prend la largeur de son libellé
+		if not _tab_btns.has(t[0]):
+			continue
+		var b: Button = _tab_btns[t[0]]
+		var bw := b.get_minimum_size().x + UiMetrics.rem(0.9)
+		b.position = Vector2(tx, tt)
+		b.size = Vector2(bw, _tabs_h)
+		tx += bw
+	text.position = Vector2(tl, tt + _tabs_h)
+	text.size = Vector2(tw_all, maxf(10.0, my.call(TXT_B) - tt - _tabs_h))
 	var bx: float = mx.call(BAR_X)
 	var bt: float = my.call(BAR_T)
 	_gutter = Rect2(bx - maxf(2.0, 20.0 * k), bt, maxf(4.0, 40.0 * k), maxf(10.0, my.call(BAR_B) - bt))
@@ -356,7 +453,19 @@ func _draw() -> void:
 		for i in 5:
 			draw_circle(c, _ruby.size.y * (0.55 - 0.08 * i), Color(1.0, 0.35, 0.2, 0.07))
 	_title_draw()
+	_tabs_draw()
 	_bar_draw()
+
+## Filet doré sous l'onglet actif et fin trait sous toute la rangée.
+func _tabs_draw() -> void:
+	if _tab_btns.is_empty() or text == null:
+		return
+	var y := text.position.y - 1.0
+	var x0 := text.position.x
+	var x1 := text.position.x + text.size.x
+	draw_line(Vector2(x0, y), Vector2(x1, y), Color(0.85, 0.66, 0.3, 0.22), 1.0)
+	var b: Button = _tab_btns[_tab]
+	draw_line(Vector2(b.position.x + 4.0, y), Vector2(b.position.x + b.size.x - 4.0, y), Color(TITLE_COL, 0.9), 2.0)
 
 func _title_draw() -> void:
 	var f := Atlas.title_font(true, 1)

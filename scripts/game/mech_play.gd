@@ -38,7 +38,7 @@ func _has_class(ids: Array) -> bool:
 	return false
 
 func _log(msg: String, hit: bool = false) -> void:
-	inter._log(msg, hit)
+	inter._logp(msg, hit)
 
 func _ents() -> EntityLayer:
 	return inter.view.entities

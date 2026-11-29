@@ -7,7 +7,9 @@ extends RefCounted
 ## Réglages : TrapRules.DEFAULTS (mechChancePct, mechMinLevel, mechMaxPerLevel et les poids mechW_*), carte « Événements de donjon » de l'atelier.
 
 const KINDS := ["levers", "valves", "braziers", "plates", "bells", "statues", "tomes", "offering", "crack", "prisoner", "chasm"]
-const NEAR := 14            # pas maximum entre les éléments d'un même événement et leur plaque d'indice
+const PLAQUE_NEAR := 4      # la plaque est à au plus 4 pas du plus proche levier/vanne/statue…
+const PLAQUE_FAR := 8       # … et à au plus 8 pas du plus éloigné (paliers élargis ensuite jusqu'à NEAR)
+const NEAR := 12            # pas maximum entre les éléments d'un même événement et leur plaque d'indice
 
 ## Ajoute des événements aux niveaux `lvls` (modifie leurs `items`). `run_bonus` : échelle des dégâts/butins comme les autres pièges.
 static func place(lvls: Array, cfg: Dictionary, run_bonus: int, trap_mult: float, legacy: bool = false) -> void:
@@ -177,26 +179,41 @@ static func _cluster(ctx: Dictionary, pool: Array, k: int, radius: int, rng: Ran
 			return pick
 	return []
 
-## Case de la plaque d'indice : sur un mur, plus près de l'arrivée que le groupe (on la lit avant de s'y attaquer), à moins de NEAR pas.
+## Case de la plaque d'indice. Deux règles : (1) elle se lit TOUJOURS avant le mécanisme : strictement plus près de l'arrivée que n'importe quel élément du groupe ;
+## (2) elle reste tout près : on cherche d'abord à moins de PLAQUE_NEAR pas du plus proche élément et PLAQUE_FAR du plus éloigné, puis on élargit par paliers.
+## Vide (-1, -1) si aucune case ne respecte (1) : l'événement est alors abandonné plutôt que de poser un indice après l'énigme.
 static func _plaque_cell(ctx: Dictionary, cells: Array, rng: RandomNumberGenerator) -> Vector2i:
 	var best_d := 1 << 20
 	for c in cells:
 		best_d = mini(best_d, int(ctx.dist[c.y][c.x]))
-	var pool: Array = _free(ctx, true, false, -1)
-	var before: Array = []
-	var near: Array = []
-	var from: Array = _steps(ctx, cells[0])
-	for c in pool:
-		var d := int(from[c.y][c.x])
-		if d < 2 or d > NEAR:
+	var from: Array = []
+	for c in cells:
+		from.append(_steps(ctx, c))
+	var tiers: Array = [[], [], []]
+	for c in _free(ctx, true, false, -1):
+		if int(ctx.dist[c.y][c.x]) >= best_d:
 			continue
-		near.append(c)
-		if int(ctx.dist[c.y][c.x]) < best_d:
-			before.append(c)
-	var use: Array = before if not before.is_empty() else near
-	if use.is_empty():
-		return Vector2i(-1, -1)
-	return use[rng.randi_range(0, use.size() - 1)]
+		var dmin := 1 << 20
+		var dmax := 0
+		for f in from:
+			var d := int(f[c.y][c.x])
+			if d < 0:
+				dmin = 1 << 20
+				break
+			dmin = mini(dmin, d)
+			dmax = maxi(dmax, d)
+		if dmin < 2:
+			continue
+		if dmin <= PLAQUE_NEAR and dmax <= PLAQUE_FAR:
+			tiers[0].append(c)
+		elif dmin <= PLAQUE_NEAR + 3 and dmax <= PLAQUE_FAR + 4:
+			tiers[1].append(c)
+		elif dmin <= NEAR:
+			tiers[2].append(c)
+	for t in tiers:
+		if not (t as Array).is_empty():
+			return t[rng.randi_range(0, (t as Array).size() - 1)]
+	return Vector2i(-1, -1)
 
 ## Coffre caché qui récompense l'événement : sur un mur, à quelques pas de `anchor` sans y être collé.
 static func _reward_chest(lv: Dictionary, ctx: Dictionary, anchor: Vector2i, rng: RandomNumberGenerator, i: int, idx: int, run_bonus: int) -> Dictionary:
@@ -290,15 +307,17 @@ static func _build(kind: String, lv: Dictionary, ctx: Dictionary, rng: RandomNum
 			if chest.is_empty():
 				return false
 			var plaque := _plaque_cell(ctx, cells, rng)
+			if plaque.x < 0:
+				lv.items.erase(chest)
+				return false
 			for k in 3:
 				_take(ctx, cells[k])
 				var ex := {"group": gid, "burnTicks": 44}
 				if k == 2:
 					ex["switchRevealItemId"] = str(chest.id)
 				_item(lv, "brazier", "%s_%d" % [pre, k], cells[k], ex, "%s %s" % [Mechanisms.default_name("brazier"), _roman(k)])
-			if plaque.x >= 0:
-				_take(ctx, plaque)
-				_item(lv, "inscription", pre + "_plaque", plaque, {"hintGroup": gid})
+			_take(ctx, plaque)
+			_item(lv, "inscription", pre + "_plaque", plaque, {"hintGroup": gid})
 		"plates":
 			var cells := _cluster(ctx, _free(ctx, false, true, 1), 3, 7, rng)
 			if cells.is_empty():

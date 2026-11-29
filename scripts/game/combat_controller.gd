@@ -186,7 +186,7 @@ func cast(spell_id: String, ally_id: String = "") -> void:
 		return
 	if combat.spell_needs_ally(spell) and ally_id == "":
 		pending_spell = spell_id
-		gs.add_log(L.fa(L.t("game.combat_controller.choisissez_l_allie_a_cibler"), spell.name))
+		gs.log_combat(L.fa(L.t("game.combat_controller.choisissez_l_allie_a_cibler"), spell.name))
 		changed.emit()
 		return
 	pending_spell = ""
@@ -210,19 +210,19 @@ func read_scroll(char_id: String, inv_idx: int) -> void:
 	if c.is_empty() or int(c.hp) <= 0 or str(it.get("type", "")) != "scroll":
 		return
 	if Statuses.has(c, "freeze"):
-		gs.add_log(L.fa(L.t("game.combat_controller.est_gele_impossible_de_lui"), c.name))
+		gs.log_combat(L.fa(L.t("game.combat_controller.est_gele_impossible_de_lui"), c.name))
 		changed.emit()
 		return
 	sync_position()
 	var spell := combat.spell_def(str(it.get("spellId", "")))
 	if spell.is_empty():
-		gs.add_log(L.fa(L.t("game.combat_controller.est_illisible_son_contenu_est"), it.get("name", L.t("game.combat_controller.le_parchemin"))))
+		gs.log_combat(L.fa(L.t("game.combat_controller.est_illisible_son_contenu_est"), it.get("name", L.t("game.combat_controller.le_parchemin"))))
 		changed.emit()
 		return
 	# un parchemin ne demande ni ne dépense aucune endurance (sort gratuit, usage unique)
 	RunLog.rec("scroll", char_id, inv_idx)
 	gs.active_char_id = char_id
-	gs.add_log(L.fa(L.t("game.combat_controller.lit_le_parchemin_et_invoque"), [c.name, spell.get("icon", ""), spell.name]), true)
+	gs.log_combat(L.fa(L.t("game.combat_controller.lit_le_parchemin_et_invoque"), [c.name, spell.get("icon", ""), spell.name]), true)
 	if combat.cast_spell(c, str(spell.id), char_id, true):
 		gs.inventory.remove_at(inv_idx)
 		_after_action("char_" + str(c.id))
@@ -280,7 +280,7 @@ func skip_active_turn(reason: String) -> void:
 	if RunLog.ranked() and not RunLog.replaying and not is_settled():
 		return
 	RunLog.rec("skip")
-	gs.add_log(reason % c.name, true)
+	gs.log_combat(reason % c.name, true)
 	combat.skip_turn(c)
 	_after_action("char_" + str(c.id))
 

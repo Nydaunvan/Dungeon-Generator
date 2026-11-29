@@ -370,7 +370,7 @@ func advance() -> Dictionary:
 					if bool(Statuses.def(str(e.type)).get("disables", false)):
 						sd = Statuses.def(str(e.type))
 						break
-				gs.add_log(L.fa(L.t("rules.combat.est_incapable_agir_ce_tour"), [sd.get("icon", "😵"), c.name]), true)
+				gs.log_combat(L.fa(L.t("rules.combat.est_incapable_agir_ce_tour"), [sd.get("icon", "😵"), c.name]), true)
 				tick_char(c)
 				gauges[key] = 0.0
 				turn_seq += 1
@@ -406,10 +406,10 @@ func player_attack(attacker: Dictionary) -> bool:
 		return false
 	var target := front_monster()
 	if target.is_empty():
-		gs.add_log(L.t("rules.combat.il_n_y_a_rien"))
+		gs.log_combat(L.t("rules.combat.il_n_y_a_rien"))
 		return false
 	if not can_act(attacker):
-		gs.add_log(L.fa(L.t("rules.combat.doit_laisser_un_allie_agir"), attacker.name), true)
+		gs.log_combat(L.fa(L.t("rules.combat.doit_laisser_un_allie_agir"), attacker.name), true)
 		return false
 	if _blocked_by_status(attacker):
 		return false
@@ -443,7 +443,7 @@ func _blocked_by_status(c: Dictionary) -> bool:
 			icon = str(d.icon)
 			label = str(d.label)
 			break
-	gs.add_log(L.fa(L.t("rules.combat.est_affecte_par_et_ne"), [icon, c.name, label]), true)
+	gs.log_combat(L.fa(L.t("rules.combat.est_affecte_par_et_ne"), [icon, c.name, label]), true)
 	return true
 
 func spell_def(spell_id: String) -> Dictionary:
@@ -465,34 +465,34 @@ func cast_spell(caster: Dictionary, spell_id: String, ally_id: String = "", free
 	if gs.game_over or gs.won:
 		return false
 	if not free and bool(DungeonGenerator.combine_mods(gs.cfg.get("runModifierIds", [])).noSpells):
-		gs.add_log(L.t("rules.combat.sorts_interdits_defi"), true)       # règle « Armes seules » du Défi de la semaine
+		gs.log_combat(L.t("rules.combat.sorts_interdits_defi"), true)       # règle « Armes seules » du Défi de la semaine
 		return false
 	var spell := spell_def(spell_id)
 	var is_ult := bool(spell.get("ultimate", false))         # 7e sort : technique ultime d'une classe évoluée, chargée par la jauge
 	var knows := (caster.get("spellsKnown", []) as Array).has(spell_id) if not is_ult else Characters.ultimate_id(gs.cfg, caster) == spell_id
 	if spell.is_empty() or (not free and not knows):
-		gs.add_log(L.fa(L.t("rules.combat.ne_connait_pas_ce_sort"), caster.name))
+		gs.log_combat(L.fa(L.t("rules.combat.ne_connait_pas_ce_sort"), caster.name))
 		return false
 	var mode := str(spell.get("mode", "damage"))
 	if not SUPPORTED_MODES.has(mode):
-		gs.add_log(L.fa(L.t("rules.combat.effet_pas_encore_disponible_dans"), spell.name))
+		gs.log_combat(L.fa(L.t("rules.combat.effet_pas_encore_disponible_dans"), spell.name))
 		return false
 	if int(caster.hp) <= 0:
 		return false
 	if not may_act(caster):
-		gs.add_log(L.fa(L.t("rules.combat.doit_laisser_un_allie_agir"), caster.name), true)
+		gs.log_combat(L.fa(L.t("rules.combat.doit_laisser_un_allie_agir"), caster.name), true)
 		return false
 	if _blocked_by_status(caster):
 		return false
 	var left := 0.0 if free else cooldown_left(caster, spell_id)
 	if left > 0.0:
-		gs.add_log(L.fa(L.t("rules.combat.n_est_pas_encore_pret"), [spell.name, int(ceil(left))]))
+		gs.log_combat(L.fa(L.t("rules.combat.n_est_pas_encore_pret"), [spell.name, int(ceil(left))]))
 		return false
 	var target := {}
 	if mode == "damage" or mode == "damageGroup" or mode == "sleepGroup":
 		target = front_monster()
 		if target.is_empty():
-			gs.add_log(L.t("rules.combat.il_n_y_a_rien"))
+			gs.log_combat(L.t("rules.combat.il_n_y_a_rien"))
 			return false
 	elif is_ult and not (spell.get("extraStatuses", []) as Array).is_empty():
 		target = front_monster()         # ultime de soutien qui affaiblit aussi les monstres en face (ceux-ci peuvent être absents)
@@ -500,26 +500,26 @@ func cast_spell(caster: Dictionary, spell_id: String, ally_id: String = "", free
 	if spell_needs_ally(spell):
 		ally = gs.char_by_id(ally_id)
 		if ally.is_empty():
-			gs.add_log(L.fa(L.t("rules.combat.choisissez_un_allie_pour"), spell.name))
+			gs.log_combat(L.fa(L.t("rules.combat.choisissez_un_allie_pour"), spell.name))
 			return false
 		if int(ally.hp) <= 0:
-			gs.add_log(L.fa(L.t("rules.combat.est_mort_et_ne_peut"), ally.name))
+			gs.log_combat(L.fa(L.t("rules.combat.est_mort_et_ne_peut"), ally.name))
 			return false
 		if Statuses.has(ally, "freeze"):
-			gs.add_log(L.fa(L.t("rules.combat.est_gele_impossible_de_lui"), ally.name))
+			gs.log_combat(L.fa(L.t("rules.combat.est_gele_impossible_de_lui"), ally.name))
 			return false
 	if is_ult and not free and not Characters.ult_ready(gs.cfg, caster):
-		gs.add_log(L.fa(L.t("rules.combat.ultime_pas_charge"), [spell.name, int(Characters.ult_charge(caster)), int(Characters.ult_cfg(gs.cfg).max)]))
+		gs.log_combat(L.fa(L.t("rules.combat.ultime_pas_charge"), [spell.name, int(Characters.ult_charge(caster)), int(Characters.ult_cfg(gs.cfg).max)]))
 		return false
 	var cost := 0 if (free or is_ult) else int(spell.get("staminaCost", 15))
 	cost = LivingSkills.adjust_cost(gs, caster, spell, cost)      # compétences vivantes : inchangé si l'option est coupée ou en partie classée
 	if int(caster.get("stamina", 0)) < cost:
-		gs.add_log(L.fa(L.t("rules.combat.n_a_plus_assez_endurance"), [caster.name, spell.name]))
+		gs.log_combat(L.fa(L.t("rules.combat.n_a_plus_assez_endurance"), [caster.name, spell.name]))
 		return false
 	caster["stamina"] = int(caster.stamina) - cost
 	if is_ult and not free:
 		caster["ultCharge"] = 0.0
-		gs.add_log(L.fa(L.t("rules.combat.ultime_declenche"), [caster.name, spell.get("icon", ""), spell.name]), true)
+		gs.log_combat(L.fa(L.t("rules.combat.ultime_declenche"), [caster.name, spell.get("icon", ""), spell.name]), true)
 		events.append({"type": "popup", "text": L.t("rules.combat.ultime_popup"), "on": "char:" + str(caster.id), "color": Color("ffcf5a")})
 	if not free and not is_ult:
 		var cds: Dictionary = caster.get("spellCooldowns", {})
@@ -577,7 +577,7 @@ func cast_spell(caster: Dictionary, spell_id: String, ally_id: String = "", free
 			var before := int(ally.hp)
 			ally["hp"] = mini(int(ally.maxHp), before + maxi(0, amt))
 			var healed := int(ally.hp) - before
-			gs.add_log(L.fa(L.t("rules.combat.lance_sur_2"), [caster.name, spell.get("icon", ""), spell.name, ally.name,
+			gs.log_combat(L.fa(L.t("rules.combat.lance_sur_2"), [caster.name, spell.get("icon", ""), spell.name, ally.name,
 				L.fa(L.t("rules.combat.et_soigne_pv"), healed) if healed > 0 else ""]), true)
 			_credit_heal(caster, healed)
 			LivingSkills.note_heal(gs, caster, ally, amt, healed)
@@ -596,7 +596,7 @@ func cast_spell(caster: Dictionary, spell_id: String, ally_id: String = "", free
 				total += healed
 				if healed > 0:
 					details.append("%s +%d" % [c.name, healed])
-			gs.add_log(L.fa(L.t("rules.combat.lance_et_soigne_tout_le"), [caster.name, spell.get("icon", ""), spell.name,
+			gs.log_combat(L.fa(L.t("rules.combat.lance_et_soigne_tout_le"), [caster.name, spell.get("icon", ""), spell.name,
 				", ".join(details) if not details.is_empty() else L.t("rules.combat.personne_n_avait_besoin_de")]), true)
 			_credit_heal(caster, total)
 			LivingSkills.note_heal(gs, caster, caster, total, total)
@@ -606,7 +606,7 @@ func cast_spell(caster: Dictionary, spell_id: String, ally_id: String = "", free
 			var before := int(ally.get("stamina", 0))
 			ally["stamina"] = mini(int(ally.get("maxStamina", 100)), before + maxi(0, amt))
 			var got := int(ally.stamina) - before
-			gs.add_log(L.fa(L.t("rules.combat.lance_sur_2"), [caster.name, spell.get("icon", ""), spell.name, ally.name,
+			gs.log_combat(L.fa(L.t("rules.combat.lance_sur_2"), [caster.name, spell.get("icon", ""), spell.name, ally.name,
 				L.fa(L.t("rules.combat.et_restaure_endurance"), got) if got > 0 else ""]), true)
 			events.append({"type": "popup", "text": "+%d ⚡" % got, "on": "char:" + str(ally.id), "color": Color("7fd1c9")})
 			Statuses.apply_from_spell(gs, spell, ally, str(ally.name), str(caster.id), true)
@@ -614,16 +614,16 @@ func cast_spell(caster: Dictionary, spell_id: String, ally_id: String = "", free
 			var amt := GameRng.range_i("combat", int(spell.get("shieldMin", 0)) + power, int(spell.get("shieldMax", 0)) + power)
 			amt = LivingSkills.mod_shield(gs, caster, spell, ally, amt)
 			ally["shieldAmount"] = int(ally.get("shieldAmount", 0)) + maxi(0, amt)
-			gs.add_log(L.fa(L.t("rules.combat.lance_sur_et_l_entoure"), [caster.name, spell.get("icon", ""), spell.name, ally.name, amt]), true)
+			gs.log_combat(L.fa(L.t("rules.combat.lance_sur_et_l_entoure"), [caster.name, spell.get("icon", ""), spell.name, ally.name, amt]), true)
 			events.append({"type": "popup", "text": "🛡️ %d" % amt, "on": "char:" + str(ally.id), "color": Color("8fc8e8")})
 		"dispelSingle":
 			var removed := Statuses.dispel(ally)
 			Characters.recompute(ally, gs.cfg)
 			if removed.is_empty():
-				gs.add_log(L.fa(L.t("rules.combat.lance_sur_qui_n_etait"), [caster.name, spell.get("icon", ""), spell.name, ally.name]), true)
+				gs.log_combat(L.fa(L.t("rules.combat.lance_sur_qui_n_etait"), [caster.name, spell.get("icon", ""), spell.name, ally.name]), true)
 			else:
 				LivingSkills.note_status_applied()
-				gs.add_log(L.fa(L.t("rules.combat.lance_sur_et_dissipe"), [caster.name, spell.get("icon", ""), spell.name, ally.name, ", ".join(removed)]), true)
+				gs.log_combat(L.fa(L.t("rules.combat.lance_sur_et_dissipe"), [caster.name, spell.get("icon", ""), spell.name, ally.name, ", ".join(removed)]), true)
 			events.append({"type": "popup", "text": L.t("rules.combat.purifie"), "on": "char:" + str(ally.id), "color": Color("8fc8e8")})
 		"sleepGroup":
 			var tst: Dictionary = lstate().monsters[str(target.id)]
@@ -633,18 +633,18 @@ func cast_spell(caster: Dictionary, spell_id: String, ally_id: String = "", free
 			eff_spell["statusLook"] = "" if boss else "sleep"      # l'étourdissement de la berceuse se voit comme un sommeil (Z) pendant toute sa durée
 			eff_spell["statusDuration"] = int(spell.get("statusDuration", 3)) if boss else maxi(1, int(round(int(spell.get("statusDuration", 3)) / 2.0)))
 			eff_spell["statusDuration"] = int(eff_spell.statusDuration) + LivingSkills.status_bonus(gs, caster, spell)
-			gs.add_log(L.fa(L.t("rules.combat.lance_sur_3"), [caster.name, spell.get("icon", ""), spell.name, _mname(target)]), true)
+			gs.log_combat(L.fa(L.t("rules.combat.lance_sur_3"), [caster.name, spell.get("icon", ""), spell.name, _mname(target)]), true)
 			var any_hit := false
 			for h in _hit_holders(target, tst, true):      # la berceuse vise tout le groupe : un jet par membre
 				if Statuses.apply_from_spell(gs, eff_spell, h, _mname(target), str(caster.id), false):
 					any_hit = true
 					LivingSkills.note_status_applied()
 			if not any_hit:
-				gs.add_log(L.fa(L.t("rules.combat.resiste_a_la_berceuse"), _mname(target)))
+				gs.log_combat(L.fa(L.t("rules.combat.resiste_a_la_berceuse"), _mname(target)))
 			events.append({"type": "popup", "text": "💤", "color": Color("b9a0ff")})
 			events.append({"type": "mon_stun", "id": str(target.id)})
 		"selfBuff":
-			gs.add_log(L.fa(L.t("rules.combat.lance"), [caster.name, spell.get("icon", ""), spell.name]), true)
+			gs.log_combat(L.fa(L.t("rules.combat.lance"), [caster.name, spell.get("icon", ""), spell.name]), true)
 			Statuses.apply_from_spell(gs, spell, caster, str(caster.name), str(caster.id), true)
 			Characters.recompute(caster, gs.cfg)
 		"partyUtility":
@@ -657,7 +657,7 @@ func cast_spell(caster: Dictionary, spell_id: String, ally_id: String = "", free
 				if not is_ult:
 					Statuses.give(c, "vigor", int(spell.get("statusDuration", 4)), str(caster.id))
 				Characters.recompute(c, gs.cfg)
-			gs.add_log(L.fa(L.t("rules.combat.lance_sur_tout_le_groupe"), [caster.name, spell.get("icon", ""), spell.name]), true)
+			gs.log_combat(L.fa(L.t("rules.combat.lance_sur_tout_le_groupe"), [caster.name, spell.get("icon", ""), spell.name]), true)
 			events.append({"type": "popup", "text": "🎶 Vigueur" if not is_ult else str(spell.name), "on": "party", "color": Color("ffd88a")})
 	if is_ult:
 		_ultimate_extras(caster, spell, target)
@@ -709,19 +709,19 @@ func _ultimate_extras(caster: Dictionary, spell: Dictionary, target: Dictionary)
 	if sd > 0 and int(caster.hp) > 0:
 		var loss := mini(maxi(1, int(round(int(caster.maxHp) * sd / 100.0))), int(caster.hp) - 1)
 		caster["hp"] = int(caster.hp) - loss
-		gs.add_log(L.fa(L.t("rules.combat.ultime_sacrifice"), [caster.name, loss]), true)
+		gs.log_combat(L.fa(L.t("rules.combat.ultime_sacrifice"), [caster.name, loss]), true)
 		events.append({"type": "popup", "text": "-%d" % loss, "on": "char:" + cid, "color": Color("c0392b")})
 	var drain := int(spell.get("drainPct", 0))
 	if drain > 0 and _dmg_acc > 0:
 		var got := _heal_hero(caster, maxi(1, int(round(_dmg_acc * drain / 100.0))))
 		if got > 0:
-			gs.add_log(L.fa(L.t("rules.combat.draine_pv"), [caster.name, got]), true)
+			gs.log_combat(L.fa(L.t("rules.combat.draine_pv"), [caster.name, got]), true)
 			events.append({"type": "popup", "text": "+%d" % got, "on": "char:" + cid, "color": Color("7fd17f")})
 	var sh := int(spell.get("selfHealPct", 0))
 	if sh > 0:
 		var got2 := _heal_hero(caster, int(round(int(caster.maxHp) * sh / 100.0)))
 		if got2 > 0:
-			gs.add_log(L.fa(L.t("rules.combat.ultime_se_soigne"), [caster.name, got2]), true)
+			gs.log_combat(L.fa(L.t("rules.combat.ultime_se_soigne"), [caster.name, got2]), true)
 			events.append({"type": "popup", "text": "+%d" % got2, "on": "char:" + cid, "color": Color("7fd17f")})
 	var party_heal := int(spell.get("healPartyPct", 0))
 	var shield := int(spell.get("shieldParty", 0))
@@ -734,7 +734,7 @@ func _ultimate_extras(caster: Dictionary, spell: Dictionary, target: Dictionary)
 		if party_heal > 0:
 			events.append({"type": "popup", "text": L.t("rules.combat.groupe_soigne"), "on": "party", "color": Color("7fd17f")})
 		if shield > 0:
-			gs.add_log(L.fa(L.t("rules.combat.ultime_bouclier_groupe"), [caster.name, shield]), true)
+			gs.log_combat(L.fa(L.t("rules.combat.ultime_bouclier_groupe"), [caster.name, shield]), true)
 			events.append({"type": "popup", "text": "🛡️ %d" % shield, "on": "party", "color": Color("8fc8e8")})
 	var rv := int(spell.get("revivePct", 0))
 	if rv > 0:
@@ -743,7 +743,7 @@ func _ultimate_extras(caster: Dictionary, spell: Dictionary, target: Dictionary)
 				c["hp"] = maxi(1, int(round(int(c.maxHp) * rv / 100.0)))
 				c["statusEffects"] = []
 				Characters.recompute(c, gs.cfg)
-				gs.add_log(L.fa(L.t("rules.combat.ultime_releve"), [caster.name, c.name, int(c.hp)]), true)
+				gs.log_combat(L.fa(L.t("rules.combat.ultime_releve"), [caster.name, c.name, int(c.hp)]), true)
 				events.append({"type": "popup", "text": L.t("rules.combat.ultime_releve_popup"), "on": "char:" + str(c.id), "color": Color("ffe9a0")})
 				break          # un seul héros tombé est relevé
 	for k in [["partyStatuses", true], ["selfStatuses", false]]:
@@ -763,7 +763,7 @@ func _ultimate_extras(caster: Dictionary, spell: Dictionary, target: Dictionary)
 	if gold > 0 and not target.is_empty():
 		var got3 := GameRng.range_i("combat", gold, gold * 2) * maxi(1, int(caster.level))
 		gs.gold += got3
-		gs.add_log(L.fa(L.t("rules.combat.ultime_rafle"), [caster.name, got3]), true)
+		gs.log_combat(L.fa(L.t("rules.combat.ultime_rafle"), [caster.name, got3]), true)
 		events.append({"type": "popup", "text": "+%d 💰" % got3, "on": "party", "color": Color("ffd24a")})
 
 ## Les soins comptent dans la contribution au combat (XP), pondérés par xpSettings.healRatio.
@@ -862,15 +862,15 @@ func _hit_monster(attacker: Dictionary, target: Dictionary, raw_dmg: int, magic:
 	if not aoe and not st.enraged and int(target.get("enrageThreshold", 0)) > 0 \
 			and st.hp > 0 and st.hp <= st.maxHp * (int(target.enrageThreshold) / 100.0):
 		st["enraged"] = true
-		gs.add_log(L.fa(L.t("rules.combat.entre_en_rage_ses_attaques"), _mname(target)))
+		gs.log_combat(L.fa(L.t("rules.combat.entre_en_rage_ses_attaques"), _mname(target)))
 	var note := (L.fa(L.t("rules.combat.de_resistance"), [resist, L.t("rules.combat.magique") if magic else L.t("rules.combat.physique"), raw_dmg, dmg])) if resist > 0 else ""
 	var who := L.t("rules.combat.tout_le_groupe") if (all_members and is_group) else _mname(target)
 	if aoe and is_group and all_members:
-		gs.add_log(L.fa(L.t("rules.combat.et_frappe_tout_le_groupe"), [attacker.name, verb.trim_suffix(" sur"), dmg, holders.size(), "cibles" if holders.size() > 1 else "cible", note, " 💥 Coup critique !" if crit else ""]), true)
+		gs.log_combat(L.fa(L.t("rules.combat.et_frappe_tout_le_groupe"), [attacker.name, verb.trim_suffix(" sur"), dmg, holders.size(), "cibles" if holders.size() > 1 else "cible", note, " 💥 Coup critique !" if crit else ""]), true)
 	elif verb == "frappe":
-		gs.add_log(L.fa(L.t("rules.combat.frappe_pour_degats"), [attacker.name, who, dmg, note, " 💥 Coup critique !" if crit else ""]), true)
+		gs.log_combat(L.fa(L.t("rules.combat.frappe_pour_degats"), [attacker.name, who, dmg, note, " 💥 Coup critique !" if crit else ""]), true)
 	else:
-		gs.add_log(L.fa(L.t("rules.combat.pour_degats"), [attacker.name, verb, who, dmg, note, " 💥 Coup critique !" if crit else ""]), true)
+		gs.log_combat(L.fa(L.t("rules.combat.pour_degats"), [attacker.name, verb, who, dmg, note, " 💥 Coup critique !" if crit else ""]), true)
 	# chaque membre touché d'un groupe affiche SES dégâts au-dessus de lui (cible « mon:<index> ») ; monstre seul : au centre de la vue
 	var pop_ons: Array = []
 	for h in holders:
@@ -892,7 +892,7 @@ func _hit_monster(attacker: Dictionary, target: Dictionary, raw_dmg: int, magic:
 		attacker["hp"] = mini(int(attacker.maxHp), before + heal)
 		if int(attacker.hp) > before:
 			LivingSkills.on_lifesteal(gs, attacker, int(attacker.hp) - before)
-			gs.add_log(L.fa(L.t("rules.combat.draine_pv"), [attacker.name, int(attacker.hp) - before]), true)
+			gs.log_combat(L.fa(L.t("rules.combat.draine_pv"), [attacker.name, int(attacker.hp) - before]), true)
 
 	for h in holders:
 		if float(h.hp) <= 0.0:
@@ -911,7 +911,7 @@ func _hit_monster(attacker: Dictionary, target: Dictionary, raw_dmg: int, magic:
 	elif is_group:
 		for h in holders:
 			if not h.alive:
-				gs.add_log(L.fa(L.t("rules.combat.voit_ses_rangs_decimes"), _mname(target)))
+				gs.log_combat(L.fa(L.t("rules.combat.voit_ses_rangs_decimes"), _mname(target)))
 	if (aoe or not all_dead) and not spell.is_empty():
 		for h in holders:      # le statut va sur le monstre touché, ou sur chaque membre touché (sort de zone) ; jamais sur le reste du groupe
 			if bool(h.get("alive", true)):
@@ -921,7 +921,7 @@ func _hit_monster(attacker: Dictionary, target: Dictionary, raw_dmg: int, magic:
 	var bleed := _perk_value(attacker, "bleed")
 	if bleed > 0 and not aoe and not all_dead and dmg > 0 and not holders.is_empty() and bool(holders[0].get("alive", true)) and GameRng.f("combat") * 100.0 < float(bleed):
 		Statuses.give(holders[0], "poison", 3, str(attacker.id))
-		gs.add_log(L.fa(L.t("rules.combat.saigne_sous_l_arme_de"), [_mname(target), attacker.name]))
+		gs.log_combat(L.fa(L.t("rules.combat.saigne_sous_l_arme_de"), [_mname(target), attacker.name]))
 
 func _mark_acted(c: Dictionary, turn_gain: bool = true) -> void:
 	tick_char(c)
@@ -996,7 +996,7 @@ func _monster_attack_party(def: Dictionary, st: Dictionary, holder: Dictionary =
 	var victim: Dictionary = pool[GameRng.i("combat") % pool.size()]
 	var dodge := int(victim.get("dodgePct", 0))
 	if dodge > 0 and GameRng.f("combat") * 100.0 < float(dodge):
-		gs.add_log(L.fa(L.t("rules.combat.esquive_attaque"), [victim.name, _mname(def), dodge]), true)
+		gs.log_combat(L.fa(L.t("rules.combat.esquive_attaque"), [victim.name, _mname(def), dodge]), true)
 		Sound.sfx("swing", "dagger")
 		events.append({"type": "popup", "text": L.t("rules.combat.esquive"), "on": "char:" + str(victim.id), "color": Color("8fc8e8")})
 		return
@@ -1011,7 +1011,7 @@ func _monster_attack_party(def: Dictionary, st: Dictionary, holder: Dictionary =
 		var absorbed := mini(int(victim.shieldAmount), dmg)
 		victim["shieldAmount"] = int(victim.shieldAmount) - absorbed
 		dmg -= absorbed
-		gs.add_log(L.fa(L.t("rules.combat.le_bouclier_de_absorbe_degats"), [victim.name, absorbed, L.t("rules.combat.epuise") if int(victim.shieldAmount) <= 0 else ""]), true)
+		gs.log_combat(L.fa(L.t("rules.combat.le_bouclier_de_absorbe_degats"), [victim.name, absorbed, L.t("rules.combat.epuise") if int(victim.shieldAmount) <= 0 else ""]), true)
 	if _offer_instinct(def, st, victim, dmg, func(o: String, d: int): _basic_hit_tail(def, st, victim, d, o)):
 		return
 	_basic_hit_tail(def, st, victim, dmg, "")
@@ -1029,18 +1029,18 @@ func _basic_hit_tail(def: Dictionary, st: Dictionary, victim: Dictionary, dmg: i
 	if int(victim.hp) <= 0 and dmg > 0 and _perk_value(victim, "last_stand") > 0 and not bool(victim.get("lastStandUsed", false)):
 		victim["hp"] = 1
 		victim["lastStandUsed"] = true
-		gs.add_log(L.fa(L.t("rules.combat.dernier_souffle_survit_coup_mortel"), victim.name))
+		gs.log_combat(L.fa(L.t("rules.combat.dernier_souffle_survit_coup_mortel"), victim.name))
 	var thorns := _perk_value(victim, "thorns")
 	if thorns > 0 and dmg > 0:
 		var reflect := maxi(1, int(round(dmg * thorns / 100.0)))
 		st["hp"] = float(st.hp) - reflect
-		gs.add_log(L.fa(L.t("rules.combat.l_equipement_de_renvoie_degats"), [victim.name, reflect, _mname(def)]))
+		gs.log_combat(L.fa(L.t("rules.combat.l_equipement_de_renvoie_degats"), [victim.name, reflect, _mname(def)]))
 		if float(st.hp) <= 0.0 and st.alive:
 			st["alive"] = false
 			_handle_death(def, st)
 	var sta: Dictionary = gs.cfg.get("staminaSettings", {})
 	victim["stamina"] = mini(int(victim.get("maxStamina", 100)), int(victim.get("stamina", 0)) + int(sta.get("hitGain", 0)))
-	gs.add_log(L.fa(L.t("rules.combat.attaque_et_blesse_degats"), [_mname(def), victim.name, dmg, " 😡" if st.enraged else ""]), true)
+	gs.log_combat(L.fa(L.t("rules.combat.attaque_et_blesse_degats"), [_mname(def), victim.name, dmg, " 😡" if st.enraged else ""]), true)
 	Sound.sfx("monster_attack")
 	events.append({"type": "fx", "fx": "hit", "char": str(victim.id)})
 	events.append({"type": "mon_attack", "id": str(def.id)})      # animation du sprite du monstre (purement visuelle)
@@ -1054,11 +1054,11 @@ func _basic_hit_tail(def: Dictionary, st: Dictionary, victim: Dictionary, dmg: i
 		_monster_inflict(def, victim)
 	if int(victim.hp) <= 0:
 		Sound.sfx_later(0.15, "down")
-		gs.add_log(L.fa(L.t("common.effondre_a_terre"), victim.name))
+		gs.log_combat(L.fa(L.t("common.effondre_a_terre"), victim.name))
 		_switch_active_if_down()
 		if gs.alive_party().is_empty():
 			gs.game_over = true
-			gs.add_log(L.t("common.le_groupe_est_aneanti_les"))
+			gs.log_combat(L.t("common.le_groupe_est_aneanti_les"))
 			_game_over_sound(def)
 			events.append({"type": "game_over"})
 
@@ -1126,15 +1126,15 @@ func resolve_instinct(quality: String) -> void:
 	var on := "char:" + str(victim.id)
 	match outcome:
 		"perfect":
-			gs.add_log(L.fa(L.t("rules.combat.instinct_parfait"), victim.name))
+			gs.log_combat(L.fa(L.t("rules.combat.instinct_parfait"), victim.name))
 			events.append({"type": "popup", "text": L.t("rules.combat.instinct_popup_parfait"), "on": on, "color": Color("ffd88a")})
 			Sound.sfx("level_up")
 		"ok":
-			gs.add_log(L.fa(L.t("rules.combat.instinct_ok"), victim.name))
+			gs.log_combat(L.fa(L.t("rules.combat.instinct_ok"), victim.name))
 			events.append({"type": "popup", "text": L.t("rules.combat.instinct_popup_ok"), "on": on, "color": Color("ffb347")})
 			Sound.sfx("heal")
 		_:
-			gs.add_log(L.fa(L.t("rules.combat.instinct_rate") if quality != "none" else L.t("rules.combat.instinct_pas_le_temps"), victim.name))
+			gs.log_combat(L.fa(L.t("rules.combat.instinct_rate") if quality != "none" else L.t("rules.combat.instinct_pas_le_temps"), victim.name))
 			events.append({"type": "popup", "text": L.t("rules.combat.instinct_popup_rate" if quality != "none" else "rules.combat.instinct_popup_none"), "on": on, "color": Color("8fc8e8")})
 	events.append({"type": "instinct_result", "char": str(victim.id), "outcome": outcome})
 	LivingSkills.note_instinct(gs, victim, outcome)
@@ -1167,24 +1167,24 @@ func _instinct_class_effect(def: Dictionary, st: Dictionary, victim: Dictionary,
 			var back := maxi(1, int(round(raw * 0.5)))
 			if not st.has("members"):
 				st["hp"] = float(st.hp) - back
-				gs.add_log(L.fa(L.t("rules.combat.instinct_renvoi"), [victim.name, back, _mname(def)]))
+				gs.log_combat(L.fa(L.t("rules.combat.instinct_renvoi"), [victim.name, back, _mname(def)]))
 				if float(st.hp) <= 0.0 and st.alive:
 					st["alive"] = false
 					_handle_death(def, st)
 		"Archer", "Roublard":
-			gs.add_log(L.fa(L.t("rules.combat.instinct_esquive"), victim.name))
+			gs.log_combat(L.fa(L.t("rules.combat.instinct_esquive"), victim.name))
 		"Mage":
 			var sh := maxi(1, int(round(float(victim.maxHp) * 0.2)))
 			victim["shieldAmount"] = int(victim.get("shieldAmount", 0)) + sh
-			gs.add_log(L.fa(L.t("rules.combat.instinct_barriere"), [victim.name, sh]))
+			gs.log_combat(L.fa(L.t("rules.combat.instinct_barriere"), [victim.name, sh]))
 		"Prêtre", "Druide":
 			var heal := maxi(1, int(round(float(victim.maxHp) * 0.1)))
 			victim["hp"] = mini(int(victim.maxHp), int(victim.hp) + heal)
-			gs.add_log(L.fa(L.t("rules.combat.instinct_soin"), [victim.name, heal]))
+			gs.log_combat(L.fa(L.t("rules.combat.instinct_soin"), [victim.name, heal]))
 		"Barde":
 			for c in gs.alive_party():
 				c["stamina"] = mini(int(c.get("maxStamina", 100)), int(c.get("stamina", 0)) + 10)
-			gs.add_log(L.fa(L.t("rules.combat.instinct_cri"), victim.name))
+			gs.log_combat(L.fa(L.t("rules.combat.instinct_cri"), victim.name))
 
 ## Anéantissement du groupe : un boss a ses propres sons de victoire (en alternance selon le boss), les autres monstres le jingle habituel.
 func _game_over_sound(def: Dictionary) -> void:
@@ -1223,7 +1223,7 @@ func _ability_hit_tail(def: Dictionary, st: Dictionary, spell: Dictionary, victi
 		_instinct_class_effect(def, st, victim, raw)
 	var sta: Dictionary = gs.cfg.get("staminaSettings", {})
 	victim["stamina"] = mini(int(victim.get("maxStamina", 100)), int(victim.get("stamina", 0)) + int(sta.get("hitGain", 0)))
-	gs.add_log(L.fa(L.t("rules.combat.utilise_sur_degats"), [_mname(def), spell.get("icon", ""), spell.name, victim.name, dmg, " 😡" if st.enraged else ""]), true)
+	gs.log_combat(L.fa(L.t("rules.combat.utilise_sur_degats"), [_mname(def), spell.get("icon", ""), spell.name, victim.name, dmg, " 😡" if st.enraged else ""]), true)
 	Sound.sfx("monster_attack")
 	# effet visuel de la capacité : part du monstre vers la place du héros visé (SpellFxLibrary, famille « monstre »)
 	var victim_idx := 0
@@ -1249,18 +1249,18 @@ func _ability_hit_tail(def: Dictionary, st: Dictionary, spell: Dictionary, victi
 		var before := float(st.hp)
 		st["hp"] = minf(float(st.get("maxHp", st.hp)), before + heal)
 		if float(st.hp) > before:
-			gs.add_log(L.fa(L.t("rules.combat.draine_pv"), [_mname(def), int(float(st.hp) - before)]), true)
+			gs.log_combat(L.fa(L.t("rules.combat.draine_pv"), [_mname(def), int(float(st.hp) - before)]), true)
 			events.append({"type": "popup", "text": "+%d" % int(float(st.hp) - before), "color": Color("7ddc7d")})
 	if int(victim.hp) > 0:
 		if not Statuses.apply_from_spell(gs, spell, victim, str(victim.name), "", true):
 			_monster_inflict(def, victim)
 	else:
 		gs.bump(victim.id, "knockdowns")
-		gs.add_log(L.fa(L.t("common.effondre_a_terre"), victim.name))
+		gs.log_combat(L.fa(L.t("common.effondre_a_terre"), victim.name))
 		_switch_active_if_down()
 		if gs.alive_party().is_empty():
 			gs.game_over = true
-			gs.add_log(L.t("common.le_groupe_est_aneanti_les"))
+			gs.log_combat(L.t("common.le_groupe_est_aneanti_les"))
 			_game_over_sound(def)
 			events.append({"type": "game_over"})
 
@@ -1286,7 +1286,7 @@ func tick_char(c: Dictionary) -> void:
 		if bool(sdef.get("dot", false)) and int(c.hp) > 0:
 			var dmg := maxi(1, int(eff.get("power", 3)))
 			c["hp"] = maxi(0, int(c.hp) - dmg)
-			gs.add_log(L.fa(L.t("rules.combat.subit_degats_de"), [sdef.icon, c.name, dmg, sdef.label]), true)
+			gs.log_combat(L.fa(L.t("rules.combat.subit_degats_de"), [sdef.icon, c.name, dmg, sdef.label]), true)
 			events.append({"type": "popup", "text": "-%d" % dmg, "on": "char:" + str(c.id), "color": Color("c98bff")})
 			events.append({"type": "hit", "char": c.id})
 			# « Vol de vie » infligé par un monstre : le monstre se soigne du montant drainé
@@ -1297,23 +1297,23 @@ func tick_char(c: Dictionary) -> void:
 					mst["hp"] = minf(float(mst.get("maxHp", mst.hp)), mb + dmg)
 					if float(mst.hp) > mb:
 						var mdef := monster_def(str(eff.casterId))
-						gs.add_log(L.fa(L.t("rules.combat.draine_pv"), [_mname(mdef), int(float(mst.hp) - mb)]), true)
+						gs.log_combat(L.fa(L.t("rules.combat.draine_pv"), [_mname(mdef), int(float(mst.hp) - mb)]), true)
 						events.append({"type": "popup", "text": "+%d" % int(float(mst.hp) - mb), "color": Color("7ddc7d")})
 			if int(c.hp) <= 0:
 				gs.bump(c.id, "knockdowns")
-				gs.add_log(L.fa(L.t("common.effondre_a_terre"), c.name))
+				gs.log_combat(L.fa(L.t("common.effondre_a_terre"), c.name))
 				Sound.sfx("down")
 				_switch_active_if_down()
 				if gs.alive_party().is_empty() and not gs.game_over:
 					gs.game_over = true
-					gs.add_log(L.t("common.le_groupe_est_aneanti_les"))
+					gs.log_combat(L.t("common.le_groupe_est_aneanti_les"))
 					Sound.sfx("game_over")
 					events.append({"type": "game_over"})
 		eff["remaining"] = int(eff.remaining) - 1
 		if int(eff.remaining) > 0:
 			remaining.append(eff)
 		else:
-			gs.add_log(L.fa(L.t("rules.combat.n_est_plus_affecte_par"), [sdef.icon, c.name, sdef.label]), true)
+			gs.log_combat(L.fa(L.t("rules.combat.n_est_plus_affecte_par"), [sdef.icon, c.name, sdef.label]), true)
 	c["statusEffects"] = remaining
 	Characters.recompute(c, gs.cfg)
 
@@ -1333,7 +1333,7 @@ func tick_monster(def: Dictionary, st: Dictionary, holder: Dictionary = {}) -> b
 		if bool(sdef.get("dot", false)) and float(holder.hp) > 0.0:
 			var dmg := maxi(1, int(eff.get("power", 3)))
 			holder["hp"] = maxf(0.0, float(holder.hp) - dmg)
-			gs.add_log(L.fa(L.t("rules.combat.subit_degats_de"), [sdef.icon, _mname(def), dmg, sdef.label]))
+			gs.log_combat(L.fa(L.t("rules.combat.subit_degats_de"), [sdef.icon, _mname(def), dmg, sdef.label]))
 			var dot_mi := _member_idx(st, holder) if is_member else -1
 			events.append({"type": "popup", "text": "-%d" % dmg, "on": ("mon:%d" % dot_mi) if dot_mi >= 0 else "", "color": Color("c98bff")})
 			if bool(sdef.get("heals", false)) and str(eff.get("casterId", "")) != "":
@@ -1342,7 +1342,7 @@ func tick_monster(def: Dictionary, st: Dictionary, holder: Dictionary = {}) -> b
 					var before := int(caster.hp)
 					caster["hp"] = mini(int(caster.maxHp), before + dmg)
 					if int(caster.hp) > before:
-						gs.add_log(L.fa(L.t("rules.combat.draine_pv"), [caster.name, int(caster.hp) - before]), true)
+						gs.log_combat(L.fa(L.t("rules.combat.draine_pv"), [caster.name, int(caster.hp) - before]), true)
 			if float(holder.hp) <= 0.0 and bool(holder.get("alive", true)):
 				holder["alive"] = false
 				if is_member:
@@ -1351,7 +1351,7 @@ func tick_monster(def: Dictionary, st: Dictionary, holder: Dictionary = {}) -> b
 						if mem.alive:
 							left = true
 					if left:
-						gs.add_log(L.fa(L.t("rules.combat.voit_ses_rangs_decimes"), _mname(def)))
+						gs.log_combat(L.fa(L.t("rules.combat.voit_ses_rangs_decimes"), _mname(def)))
 					else:
 						st["alive"] = false
 						_handle_death(def, st)
@@ -1359,19 +1359,19 @@ func tick_monster(def: Dictionary, st: Dictionary, holder: Dictionary = {}) -> b
 					_handle_death(def, st)
 		elif bool(sdef.get("disables", false)):
 			stunned = true
-			gs.add_log(L.fa(L.t("rules.combat.est_et_ne_peut_agir"), [sdef.icon, _mname(def), L.t("rules.combat.gele") if str(eff.type) == "freeze" else L.t("rules.combat.etourdi")]))
+			gs.log_combat(L.fa(L.t("rules.combat.est_et_ne_peut_agir"), [sdef.icon, _mname(def), L.t("rules.combat.gele") if str(eff.type) == "freeze" else L.t("rules.combat.etourdi")]))
 		eff["remaining"] = int(eff.remaining) - 1
 		if int(eff.remaining) > 0:
 			remaining.append(eff)
 		else:
-			gs.add_log(L.fa(L.t("rules.combat.n_est_plus_affecte_par"), [sdef.icon, _mname(def), sdef.label]))
+			gs.log_combat(L.fa(L.t("rules.combat.n_est_plus_affecte_par"), [sdef.icon, _mname(def), sdef.label]))
 	holder["statusEffects"] = remaining
 	return stunned
 
 # ------------------------------------------------------------------ mort d'un monstre
 
 func _handle_death(def: Dictionary, st: Dictionary) -> void:
-	gs.add_log("%s s'effondre, vaincu !" % _mname(def))
+	gs.log_combat("%s s'effondre, vaincu !" % _mname(def))
 	var group_mult := 1.0
 	if def.get("isGroup", false):
 		group_mult = 2.0 if int(def.get("groupSize", 2)) == 3 else 1.5
@@ -1393,9 +1393,9 @@ func _handle_death(def: Dictionary, st: Dictionary) -> void:
 	if gold > 0:
 		gs.gold += gold
 		gs.stats["goldEarnedTotal"] += gold
-		gs.add_log(L.fa(L.t("rules.combat.le_groupe_recupere_pieces_or"), [gold, L.t("rules.combat.butin_de_groupe") if group_mult > 1.0 else ""]))
+		gs.log_combat(L.fa(L.t("rules.combat.le_groupe_recupere_pieces_or"), [gold, L.t("rules.combat.butin_de_groupe") if group_mult > 1.0 else ""]))
 	if str(def.get("opensDoorId", "")) != "":
-		gs.add_log(L.fa(L.t("rules.combat.la_mort_de_deverrouille_une"), _mname(def)))
+		gs.log_combat(L.fa(L.t("rules.combat.la_mort_de_deverrouille_une"), _mname(def)))
 		events.append({"type": "door_open", "id": str(def.opensDoorId)})
 	for k in [["lootItemId", "lootChance"], ["lootItemId2", "lootChance2"]]:
 		var item_id := str(def.get(k[0], ""))
@@ -1407,7 +1407,7 @@ func _handle_death(def: Dictionary, st: Dictionary) -> void:
 					var inst := Inventory.make_instance(it)
 					if Inventory.add(gs, inst):
 						gs.stats["itemsFound"] += 1
-						gs.add_log("🎁 %s laisse tomber %s !" % [_mname(def), it.name])
+						gs.log_combat("🎁 %s laisse tomber %s !" % [_mname(def), it.name])
 						events.append({"type": "loot", "name": str(it.name)})
 						if not summary.is_empty():
 							summary.loot.append(str(it.name))
@@ -1415,7 +1415,7 @@ func _handle_death(def: Dictionary, st: Dictionary) -> void:
 						# besace pleine : le butin n'est jamais perdu, il tombe au sol à l'emplacement du monstre
 						var drop := Inventory.drop_to_floor(gs, level, it, int(st.get("x", gs.px)), int(st.get("y", gs.py)))
 						events.append({"type": "loot_drop", "id": str(drop.id)})
-						gs.add_log(L.fa(L.t("rules.combat.laissait_tomber_mais_la_besace"), [_mname(def), it.name]))
+						gs.log_combat(L.fa(L.t("rules.combat.laissait_tomber_mais_la_besace"), [_mname(def), it.name]))
 	# endurance récupérée après la victoire (difficulté « normal »)
 	var pct_map: Dictionary = (gs.cfg.get("staminaSettings", {}) as Dictionary).get("victoryGainPct", {"easy": 4, "normal": 6, "hard": 9, "hardcore": 13})
 	var diff := str(gs.cfg.get("genDifficulty", "normal")) if Data.play_origin == "random" else "normal"
@@ -1471,9 +1471,9 @@ func _split_xp(st: Dictionary, total: int) -> void:
 		Characters.award_xp(gs, c, share)
 		shares.append("%s +%d" % [c.name, share])
 	if shares.size() > 1:
-		gs.add_log(L.fa(L.t("rules.combat.xp_repartie_selon_la_contribution"), ", ".join(shares)))
+		gs.log_combat(L.fa(L.t("rules.combat.xp_repartie_selon_la_contribution"), ", ".join(shares)))
 	if not skipped.is_empty():
-		gs.add_log(L.fa(L.t("rules.combat.tombe_au_combat_et_n"), [", ".join(skipped), L.t("rules.combat.etaient") if skipped.size() > 1 else L.t("rules.combat.etait")]))
+		gs.log_combat(L.fa(L.t("rules.combat.tombe_au_combat_et_n"), [", ".join(skipped), L.t("rules.combat.etaient") if skipped.size() > 1 else L.t("rules.combat.etait")]))
 
 # ------------------------------------------------------------------ fuite
 
@@ -1483,7 +1483,7 @@ func flee() -> Vector2i:
 	var dest := _safe_destination()
 	for c in gs.alive_party():
 		c["stamina"] = int(floor(int(c.get("stamina", 0)) * 0.5))
-	gs.add_log(L.t("rules.combat.le_groupe_prend_la_fuite"))
+	gs.log_combat(L.t("rules.combat.le_groupe_prend_la_fuite"))
 	LivingSkills.settle(gs, "flee")
 	gauges.clear()
 	acted.clear()

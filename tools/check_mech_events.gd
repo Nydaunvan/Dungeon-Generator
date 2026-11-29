@@ -15,6 +15,8 @@ func _init() -> void:
 	var invariant := true
 	var warnings := 0
 	var unreachable := 0
+	var plaques := 0
+	var far_sum := 0
 	for sd in 30:
 		var cfg: Dictionary = DG.build_config(data.original_config, 4, 15, 15, "normal", [], 1, 900 + sd)
 		var base0: Dictionary = (data.original_config as Dictionary).duplicate(true)
@@ -61,10 +63,31 @@ func _init() -> void:
 					if key.size() != 1 or int(dist[int(key[0].y)][int(key[0].x)]) >= int(dist[int(it.y)][int(it.x)]):
 						ok = false
 						print("  ECHEC : corde absente ou après la fosse")
+			# plaque d'indice : lue AVANT le groupe, et tout près de lui
+			for pl in mine.filter(func(i): return str(i.type) == "inscription"):
+				var members: Array = mine.filter(func(i): return str(i.get("group", "")) == str(pl.hintGroup) and str(i.type) != "inscription")
+				if members.is_empty():
+					continue
+				var dpl := int(dist[int(pl.y)][int(pl.x)])
+				var dmin := 1 << 20
+				var near := 1 << 20
+				var pf: Array = DG.bfs(grid, int(pl.x), int(pl.y))
+				for m in members:
+					dmin = mini(dmin, int(dist[int(m.y)][int(m.x)]))
+					near = mini(near, int(pf[int(m.y)][int(m.x)]))
+				plaques += 1
+				if dpl >= dmin:
+					ok = false
+					print("  ECHEC : plaque après le mécanisme (", pl.id, ")")
+				if near > int(load("res://scripts/rules/mech_events.gd").NEAR):
+					ok = false
+					print("  ECHEC : plaque trop loin (", near, " pas) ", pl.id)
+				far_sum += near
 			var hidden: Array = lv.items.filter(func(i): return str(i.id).begins_with("mech_") and str(i.type) == "chest")
 			for c in hidden:
 				if not bool(c.get("startHidden", false)):
 					ok = false
+	print("plaques : %d, distance moyenne au mécanisme : %.1f pas" % [plaques, float(far_sum) / maxf(1.0, float(plaques))])
 	print("niveaux avec événement : %d / %d ; familles : %s ; avertissements : %d ; inaccessibles : %d" % [with_ev, levels_total, str(kinds), warnings, unreachable])
 	if with_ev == 0 or not invariant or warnings > 0 or unreachable > 0 or kinds.size() < 6:
 		ok = false

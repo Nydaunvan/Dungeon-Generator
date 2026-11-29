@@ -143,7 +143,7 @@ static func apply_from_spell(gs: GameState, spell: Dictionary, holder: Dictionar
 		list.append({"type": type, "remaining": duration, "power": power, "casterId": caster_id, "look": look})
 	holder["statusEffects"] = list
 	var shown := {"look": look, "type": type}
-	gs.add_log(L.fa(L.t("rules.statuses.est_affecte_par"), [icon_of(shown), display_name, label_of(shown)]), is_party)
+	gs.log_combat(L.fa(L.t("rules.statuses.est_affecte_par"), [icon_of(shown), display_name, label_of(shown)]), is_party)
 	if is_party:
 		Characters.recompute(holder, gs.cfg)
 	return true

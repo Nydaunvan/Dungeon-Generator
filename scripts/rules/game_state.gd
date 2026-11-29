@@ -2,7 +2,7 @@ class_name GameState
 extends RefCounted
 ## État d'une partie : équipe, or, inventaire, état des niveaux (monstres, objets), journal.
 
-signal log_added(text: String, player_hit: bool)
+signal log_added(text: String, player_hit: bool, cat: String)
 
 var cfg: Dictionary = {}
 var party: Array = []
@@ -118,14 +118,43 @@ static func create(config: Dictionary) -> GameState:
 	s.add_log(L.t("core.saves.opening_log"))
 	return s
 
-func add_log(msg: String, player_hit: bool = false) -> void:
+## Catégories du journal : "" (général, visible seulement dans « Tout »), "puzzle" (énigmes, mécanismes, pièges) et "combat".
+const LOG_PUZZLE := "puzzle"
+const LOG_COMBAT := "combat"
+
+func add_log(msg: String, player_hit: bool = false, cat: String = "") -> void:
 	log_lines.append(msg)
 	if log_lines.size() > 200:
 		log_lines.pop_front()
-	full_log.append({"type": "entry", "text": msg, "playerHit": player_hit})
+	var ent := {"type": "entry", "text": msg, "playerHit": player_hit}
+	if cat != "":
+		ent["cat"] = cat
+	full_log.append(ent)
 	if full_log.size() > 4000:
 		full_log.pop_front()
-	log_added.emit(msg, player_hit)
+	log_added.emit(msg, player_hit, cat)
+
+func log_combat(msg: String, player_hit: bool = false) -> void:
+	add_log(msg, player_hit, LOG_COMBAT)
+
+func log_puzzle(msg: String, player_hit: bool = false) -> void:
+	add_log(msg, player_hit, LOG_PUZZLE)
+
+## Catégorie de chacune des lignes de `log_lines` (lues dans le journal complet, qui est sauvegardé avec) ; "" quand elle est inconnue (ancienne sauvegarde).
+func log_cats() -> Array:
+	var entries: Array = []
+	for e in full_log:
+		if str(e.get("type", "entry")) == "entry":
+			entries.append(e)
+	var out: Array = []
+	var off := entries.size() - log_lines.size()
+	for i in log_lines.size():
+		var j := off + i
+		if j >= 0 and j < entries.size() and str(entries[j].get("text", "")) == log_lines[i]:
+			out.append(str(entries[j].get("cat", "")))
+		else:
+			out.append("")
+	return out
 
 ## Manifestation des compétences vivantes dans le carnet (ligne simple, jamais bloquante).
 static func living_log(gs: GameState, msg: String) -> void:

@@ -4332,7 +4332,10 @@
   "ui.mech.symbol_of_5": "tree",
   "ui.mech.ed_solve_gold": "Gold granted on solving",
   "ui.mech.ed_solve_xp": "XP granted on solving",
-  "ui.mech.ed_solve_help": "If nothing is configured (no effect, no message, no reward), a default gold and XP reward is granted: solving always pays off."
+  "ui.mech.ed_solve_help": "If nothing is configured (no effect, no message, no reward), a default gold and XP reward is granted: solving always pays off.",
+  "ui.log.tab_all": "All",
+  "ui.log.tab_puzzle": "Puzzles",
+  "ui.log.tab_combat": "Combat"
  },
  "content": {
   "content.ce_donjon_sert_de_b": "Start a game with the Original Dungeon?",
