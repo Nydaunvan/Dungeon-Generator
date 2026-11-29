@@ -5,6 +5,7 @@ extends Node3D
 var out := "/tmp"
 var theme := "ice"
 var locked := true
+var rise := -1.0   # rise=0..1 : herse relevée de cette fraction de la course du jeu (0,5 = mi-course, 1 = en haut)
 
 func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
@@ -14,6 +15,7 @@ func _ready() -> void:
 				"out": out = kv[1]
 				"theme": theme = kv[1]
 				"locked": locked = kv[1] == "1"
+				"rise": rise = float(kv[1])
 				"old": PortalKit.enabled = kv[1] != "1"
 	get_window().size = Vector2i(1280, 720)
 	var rows := ["###S#######", "#.....#...#", "#.....D...#", "#.....#...#", "###########"]
@@ -23,6 +25,11 @@ func _ready() -> void:
 	var grid := DungeonGrid.new(lv)
 	var view := await LevelBuilder.build(lv, grid)
 	add_child(view)
+	if rise >= 0.0:
+		for id in view.doors:
+			for leaf in view.doors[id]:
+				LevelView.tuck_leaf(leaf)
+				leaf.position.y = LevelBuilder.CELL * 0.5 + LevelBuilder.CELL * 1.15 * rise
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Color("030201")
@@ -50,5 +57,5 @@ func _ready() -> void:
 		cam.rotation = Vector3(0.0, deg_to_rad(float(s[2])), 0.0)
 		for i in 12:
 			await get_tree().process_frame
-		get_viewport().get_texture().get_image().save_png("%s/portes_%s_%s.png" % [out, theme, s[0]])
+		get_viewport().get_texture().get_image().save_png("%s/portes_%s_%s%s.png" % [out, theme, s[0], ("_r%d" % int(rise * 100.0)) if rise >= 0.0 else ""])
 	get_tree().quit()
