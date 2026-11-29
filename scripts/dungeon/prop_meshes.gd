@@ -309,6 +309,10 @@ static func has(name: String) -> bool:
 static func get_mesh(name: String) -> ArrayMesh:
 	if _cache.has(name):
 		return _cache[name]
+	if name == "mech_crack" or name == "mech_crack_open":      # mur fissuré : shader HD et brèche détaillée (PropCrack)
+		var cm: ArrayMesh = PropCrack.crack() if name == "mech_crack" else PropCrack.crack_open()
+		_cache[name] = cm
+		return cm
 	var b := B.new()
 	var base := name.rstrip("0123456789")
 	var v := int(name.substr(base.length())) if name.length() > base.length() else 0
