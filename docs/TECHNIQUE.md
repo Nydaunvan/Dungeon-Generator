@@ -803,3 +803,12 @@ Tout est un objet de niveau (`lvl.items`, champ `type`) : sauvegarde, rejeu et a
 - Combat (`combat.gd`, `statuses.gd`, `combat_controller.gd`) → `log_combat` ; mécanismes (`MechPlay._log`), pièges et leviers d'`interactions.gd` (`_logp`) → `log_puzzle`.
 - `LogPanel` : rangée d'onglets Tout / Énigmes / Combat (compteur de nouveautés sur l'onglet non ouvert) ; l'onglet réécrit le texte à partir de `_entries` (200 lignes max).
 - `MechEvents._plaque_cell` : la plaque est toujours strictement plus près de l'arrivée que le groupe qu'elle décrit ; cherchée d'abord à ≤ 4 pas du plus proche élément et ≤ 8 du plus éloigné, puis par paliers jusqu'à `NEAR` (12) ; sans case valide l'événement est abandonné (le brasero aussi : plaque obligatoire). Contrôle : `tools/check_mech_events.gd` (ordre et distance) et `tools/check_log_tabs.tscn`.
+
+## Décors HD (matériaux PBR, toiles, pièces)
+
+- `PropTex` : matériaux PBR procéduraux supplémentaires `ROCK`, `BONE`, `CLOTH`, `CERAMIC`, `MARBLE` (+ surfaces génériques `generic_matte` / `generic_metal` / `generic_gold` qui remplacent les anciennes surfaces MATTE / METAL / OR de `PropMeshes`). `PropMeshes` : surfaces `S_ROCK`, `S_BONE`, `S_CLOTH`, `S_CERAMIC` (NS = 14) affectées aux cailloux, éboulis, stalagmites, fûts, os, crânes, sacs, mannequin, jarres et vases.
+- `PropTex.prim_material` / `prim_generic` : variantes à projection triplanaire MONDE pour les décors en primitives de `RoomDecor._material` (bois, marbre, fer, or, os, papier, paille, mousse, cire, livres, tissus de la palette) — mêmes matières que les modèles.
+- `WebTex` : toile d'araignée 512 × 512 (rayons irréguliers, spirale qui s'affaisse, déchirures, rosée, poussière), deux variantes, matériau alpha à léger éclat propre. `tools/render_web.tscn` pour la voir.
+- Géométrie : blocs de roche à 18 × 9 facettes (grosse bosse + éclats fins), pièces frappées (liseré, champ en retrait, médaillon) ; tas d'or 280 pièces (~50 k triangles), grand trésor 620 (~110 k).
+- Coût de démarrage (une fois par matériau, à la demande) : ≈ 0,55 s en tout sur ordinateur, dont 0,25 s pour les deux toiles ; plus lent en export Web (monothread).
+- Torches murales : surface unique avec grain PBR fin (`generic_matte`).

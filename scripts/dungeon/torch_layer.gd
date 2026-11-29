@@ -629,11 +629,9 @@ static func _get_torch_mesh() -> ArrayMesh:
 	var e0 := _ember_center()
 	_frustum(em, e0, e0 + Vector3(0.0, EMBER_Y, 0.0), 0.046, 0.026, 10, Color.WHITE, true)
 	em.commit(body)
-	var mat := StandardMaterial3D.new()
-	mat.vertex_color_use_as_albedo = true
+	var mat := PropTex.generic_matte().duplicate() as StandardMaterial3D      # grain et relief fins (manche, fer, étoffe) : le torchon et le bois ne sont plus lisses
+	mat.uv1_scale = Vector3.ONE * 14.0
 	mat.roughness = 0.82
-	mat.metallic_specular = 0.3
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	body.surface_set_material(0, mat)
 	var glow := StandardMaterial3D.new()
 	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED

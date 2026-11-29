@@ -404,33 +404,28 @@ static func _solid(c: Color, rough := 0.9, metal := 0.0) -> StandardMaterial3D:
 	return m
 
 static func _material(key: String, wall_mat: Material) -> Material:
-	if key.begins_with("cloth"):
+	if key.begins_with("cloth"):      # tissus : toile tissée, teinte de la palette de la salle
 		var parts := key.split("@")
 		var p := _pal(parts[1])
-		var m := _solid(_col(p[0]) if parts[0] == "cloth_a" else _col(p[1]), 1.0)
+		var m := PropTex.prim_material(PropTex.CLOTH, _col(p[0]) if parts[0] == "cloth_a" else _col(p[1]), 2.0, 1.0)
 		m.cull_mode = BaseMaterial3D.CULL_DISABLED
 		return m
 	match key:
 		"stone": return wall_mat
-		"wood": return _solid(Color("6b4a2a"), 0.95)
-		"dark_wood": return _solid(Color("3c2814"), 0.95)
-		"marble": return _solid(Color("d8d4cc"), 0.4)
-		"iron": return _solid(Color("2a2a2e"), 0.5, 0.5)
-		"gold":
-			var g := _solid(Color("d8b040"), 0.35, 0.8)
-			g.emission_enabled = true
-			g.emission = Color("d8b040")
-			g.emission_energy_multiplier = 0.12
-			return g
-		"bone": return _solid(Color("e0d8c0"), 0.8)
-		"paper": return _solid(Color("e8dcb4"), 1.0)
-		"straw": return _solid(Color("9a8a5c"), 1.0)
-		"moss": return _solid(Color("3f6a2a"), 1.0)
-		"candle": return _solid(Color("f0e8cc"), 0.8)
+		"wood": return PropTex.prim_material(PropTex.WOOD, Color("8a6038"), 1.4)
+		"dark_wood": return PropTex.prim_material(PropTex.WOOD, Color("55391b"), 1.4)
+		"marble": return PropTex.prim_material(PropTex.MARBLE, Color("e6e2da"), 0.7)
+		"iron": return PropTex.prim_generic("metal", Color("3a3a40"), 2.0)
+		"gold": return PropTex.prim_generic("gold", Color("e0b848"), 3.0)
+		"bone": return PropTex.prim_material(PropTex.BONE, Color("ece4cc"), 3.0)
+		"paper": return PropTex.prim_material(PropTex.PAPER, Color("f0e4bc"), 3.0)
+		"straw": return PropTex.prim_material(PropTex.CLOTH, Color("b09a60"), 3.0, 1.0)
+		"moss": return PropTex.prim_generic("matte", Color("4a7a30"), 4.0)
+		"candle": return PropTex.prim_material(PropTex.WAX, Color("f4ecd0"), 5.0)
 		"soot": return _solid(Color("0d0b0a"), 1.0)
-		"book1": return _solid(Color("7a2a2a"), 0.9)
-		"book2": return _solid(Color("2a4a6a"), 0.9)
-		"book3": return _solid(Color("3a5a2a"), 0.9)
+		"book1": return PropTex.prim_material(PropTex.LEATHER, Color("8c3030"), 3.0)
+		"book2": return PropTex.prim_material(PropTex.LEATHER, Color("2f5478"), 3.0)
+		"book3": return PropTex.prim_material(PropTex.LEATHER, Color("43662f"), 3.0)
 		"water":
 			var w := _solid(Color(0.16, 0.3, 0.4, 0.6), 0.1, 0.3)
 			w.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -537,35 +532,10 @@ static func _flush_flames(root: Node3D) -> void:
 		root.add_child(TorchLayer._multimesh(TorchLayer._get_flame_mesh(), g.inner, TorchLayer._get_flame_mat(key, true, g.fc)))
 
 static func _web(root: Node3D, p: Vector3, yaw: float) -> void:
-	var key := "web"
-	if not _tex.has(key):
-		var W := 48
-		var img := Image.create(W, W, false, Image.FORMAT_RGBA8)
-		img.fill(Color(0, 0, 0, 0))
-		var col := Color(0.92, 0.92, 0.95, 0.75)
-		for i in 7:                                  # fils rayonnant depuis le haut
-			var a := PI * (0.12 + 0.76 * float(i) / 6.0)
-			for t in W:
-				var x := int(W * 0.5 + cos(a) * t * 0.98)
-				var y := int(sin(a) * t * 0.98)
-				if x >= 0 and x < W and y >= 0 and y < W:
-					img.set_pixel(x, y, col)
-		for rr in [10, 18, 27, 36]:                  # arcs de soie
-			for k in 90:
-				var a2 := PI * (0.1 + 0.8 * float(k) / 89.0)
-				var x2 := int(W * 0.5 + cos(a2) * rr)
-				var y2 := int(sin(a2) * rr)
-				if x2 >= 0 and x2 < W and y2 >= 0 and y2 < W:
-					img.set_pixel(x2, y2, col)
-		var m := StandardMaterial3D.new()
-		m.albedo_texture = ImageTexture.create_from_image(img)
-		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		m.cull_mode = BaseMaterial3D.CULL_DISABLED
-		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		_tex[key] = m
+	var variant := int(absf(p.x * 7.0 + p.z * 13.0 + yaw * 5.0)) % 2      # deux toiles : orbe tombante / éventail d'angle
 	var q := QuadMesh.new()
 	q.size = Vector2(1.5, 1.5)
-	q.material = _tex[key]
+	q.material = WebTex.material(variant)
 	var mi := MeshInstance3D.new()
 	mi.mesh = q
 	mi.position = p

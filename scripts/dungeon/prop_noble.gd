@@ -64,7 +64,7 @@ static func brazier(b: PropMeshes.B, gold: bool) -> void:
 
 ## Jarre : v0 amphore à deux anses (glaçure ardoise, bandes et anses de cuivre, clous de bronze) ; v1 urne à couvercle (céramique ivoire usée, bandes de bronze).
 static func vase(b: PropMeshes.B, v: int) -> void:
-	b.m = MATTE
+	b.m = PropMeshes.S_CERAMIC
 	if v == 0:
 		var glaze := Color("33363d")
 		b.lathe([Vector2(0.0, 0.0), Vector2(0.1, 0.0), Vector2(0.115, 0.03), Vector2(0.09, 0.07), Vector2(0.12, 0.12), Vector2(0.2, 0.26), Vector2(0.25, 0.42), Vector2(0.24, 0.58),
@@ -95,11 +95,12 @@ static func vase(b: PropMeshes.B, v: int) -> void:
 
 # ------------------------------------------------------------------ or
 
-## Pièce : petit disque à liseré en relief.
+## Pièce frappée : tranche, liseré en relief, champ en retrait et médaillon central bombé (profil de révolution à 12 pans).
 static func coin(b: PropMeshes.B, p: Vector3, tilt: Vector3, r: float, col: Color) -> void:
 	var o := b.push(Transform3D(Basis.from_euler(tilt), p))
-	var th := 0.01
-	b.lathe([Vector2(r, 0.0), Vector2(r, th), Vector2(r * 0.84, th * 1.25), Vector2(r * 0.76, th), Vector2(0.0, th * 0.7)], 10, col)
+	var th := 0.011
+	b.lathe([Vector2(r, 0.0), Vector2(r, th), Vector2(r * 0.93, th * 1.3), Vector2(r * 0.8, th * 1.3), Vector2(r * 0.76, th * 0.8), Vector2(r * 0.38, th * 0.8),
+		Vector2(r * 0.34, th * 1.15), Vector2(r * 0.16, th * 1.3), Vector2(0.0, th * 1.15)], 12, col)
 	b.xf = o
 
 static func _coin_col(i: int, v: int) -> Color:

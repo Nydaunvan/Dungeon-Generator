@@ -334,7 +334,7 @@ static func _rib_cage(b: PropMeshes.B, o: Vector3, yaw: float) -> void:
 	b.xf = t
 
 static func bones(b: PropMeshes.B, v: int) -> void:
-	b.m = MATTE
+	b.m = PropMeshes.S_BONE
 	var n := 5 + v
 	for i in n:
 		var a := B.h(i, v, 91) * TAU

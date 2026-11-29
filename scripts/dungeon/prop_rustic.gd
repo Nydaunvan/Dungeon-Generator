@@ -146,7 +146,7 @@ static func crate(b: PropMeshes.B, v: int) -> void:
 
 ## Sac de toile : corps affaissé aux plis irréguliers, goulot noué d'une cordelette, pan froissé, couture et pièce ; v1 : ouvert sur du grain, v2 : couché.
 static func sack(b: PropMeshes.B, v: int) -> void:
-	b.m = MATTE
+	b.m = PropMeshes.S_CLOTH
 	var cloth := PropMeshes.B.jit(Color("a69064"), 0.1, v)
 	var prof := [Vector2(0.0, 0.0), Vector2(0.18, 0.0), Vector2(0.29, 0.035), Vector2(0.345, 0.14), Vector2(0.335, 0.28), Vector2(0.285, 0.4), Vector2(0.2, 0.5), Vector2(0.12, 0.56), Vector2(0.1, 0.6)]
 	if v == 1:
@@ -175,7 +175,7 @@ static func sack(b: PropMeshes.B, v: int) -> void:
 
 ## Jarre en terre cuite (vase1) : panse ronde, col étroit à lèvre épaisse, deux anses, bandes peintes et frise de points ; l'intérieur du col est sombre.
 static func jar(b: PropMeshes.B) -> void:
-	b.m = MATTE
+	b.m = PropMeshes.S_CERAMIC
 	var clay := CLAY
 	b.lathe([Vector2(0.0, 0.0), Vector2(0.1, 0.0), Vector2(0.125, 0.03), Vector2(0.17, 0.1), Vector2(0.26, 0.24), Vector2(0.3, 0.38), Vector2(0.285, 0.5), Vector2(0.22, 0.6), Vector2(0.14, 0.68),
 		Vector2(0.105, 0.74), Vector2(0.105, 0.8), Vector2(0.13, 0.85), Vector2(0.15, 0.87), Vector2(0.15, 0.9), Vector2(0.12, 0.9), Vector2(0.1, 0.87)], 20, clay, Vector3.ZERO, 0.0, 0.0, true)
@@ -218,15 +218,15 @@ const GLOW := 2
 ## Bloc de roche facetté : dôme bruité aux facettes plates, strates de teinte alternée, lichen sur les faces tournées vers le haut, base écrasée à plat.
 ## `ctr` : centre (poser à y = 0,45 × rayon vertical pour que le bloc touche le sol).
 static func boulder(b: PropMeshes.B, ctr: Vector3, rad: Vector3, seedv: int, col: Color, lichen := 0.22) -> void:
-	var seg := 9
-	var rings := 5
+	var seg := 18        # maillage fin (HD) : grosse bosse (grille 6 × 3) + éclats fins par-dessus
+	var rings := 9
 	var pts: Array = []
 	for r in rings + 1:
 		var phi := lerpf(0.0, PI * 0.64, float(r) / float(rings))
 		var row: Array = []
 		for i in seg:
 			var a := TAU * float(i) / float(seg)
-			var k := 1.0 + (PropMeshes.B.h(i, r, seedv) - 0.5) * (0.0 if r == 0 else 0.5)
+			var k := 1.0 + ((PropMeshes.B.h(i / 3, r / 3, seedv) - 0.5) * 0.32 + (PropMeshes.B.h(i, r, seedv + 5) - 0.5) * 0.16) * (0.0 if r == 0 else 1.0)
 			var u := Vector3(sin(phi) * sin(a), cos(phi), sin(phi) * cos(a))
 			row.append(ctr + Vector3(u.x * rad.x, u.y * rad.y, u.z * rad.z) * k)
 		pts.append(row)
@@ -249,7 +249,7 @@ static func boulder(b: PropMeshes.B, ctr: Vector3, rad: Vector3, seedv: int, col
 			b.tri_flat(A, C, D, hint, c, c, c)
 
 static func rock(b: PropMeshes.B, v: int) -> void:
-	b.m = MATTE
+	b.m = PropMeshes.S_ROCK
 	var rx := 0.28 + 0.05 * float(v)
 	var ry := 0.2 + 0.04 * float(v)
 	boulder(b, Vector3(0, ry * 0.45, 0), Vector3(rx, ry, 0.24), 20 + v, PropMeshes.B.jit(STONE, 0.1, v))
@@ -258,7 +258,7 @@ static func rock(b: PropMeshes.B, v: int) -> void:
 
 ## Gravats : blocs et débris de brique à joints de mortier, éclats et poussière.
 static func rubble(b: PropMeshes.B, v: int) -> void:
-	b.m = MATTE
+	b.m = PropMeshes.S_ROCK
 	b.lathe([Vector2(0.0, 0.0), Vector2(0.62, 0.0), Vector2(0.62, 0.012), Vector2(0.0, 0.03)], 14, Color("3d3a36"), Vector3(0.05, 0.0, 0.0), 0.0, 0.25)
 	for i in 7:
 		var a := PropMeshes.B.h(i, v, 31) * TAU
@@ -289,7 +289,7 @@ static func stalagmite(b: PropMeshes.B, v: int, hang: bool) -> void:
 	var o := b.xf
 	if hang:
 		b.xf = b.xf * Transform3D(Basis.from_scale(Vector3(1, -1, 1)), Vector3(0, ht, 0))
-	b.m = MATTE
+	b.m = PropMeshes.S_ROCK
 	var prof: Array = [Vector2(0.0, 0.0), Vector2(0.3, 0.0), Vector2(0.28, 0.05)]
 	var n := 12
 	for i in n + 1:
@@ -443,7 +443,7 @@ static func throne(b: PropMeshes.B) -> void:
 ## Crâne : crâne bombé, pommettes, orbites profondes, ouverture nasale, rangée de dents et mâchoire.
 static func skull(b: PropMeshes.B, p: Vector3, yaw: float) -> void:
 	var m0 := b.m
-	b.m = MATTE
+	b.m = PropMeshes.S_BONE
 	var bone := Color("e2dac2")
 	var dark := Color("0e0a08")
 	var o := b.push(Transform3D(Basis(Vector3.UP, yaw), p))
@@ -508,7 +508,7 @@ static func _spear(b: PropMeshes.B, y0: float, y1: float, x: float, z: float, le
 
 ## Mannequin d'entraînement : poteau sur pied en croix à jambes de force, torse de paille sanglé et cordé, cible peinte, tête de toile cousue sous un casque rouillé, bouclier et épée.
 static func dummy(b: PropMeshes.B) -> void:
-	b.m = MATTE
+	b.m = PropMeshes.S_CLOTH
 	_sb(b, Vector3(0, 0.05, 0), Vector3(0.45, 0.05, 0.08), DARK, 1, 0.012)
 	_sb(b, Vector3(0, 0.05, 0), Vector3(0.08, 0.05, 0.45), DARK, 2, 0.012)
 	for k in 4:
@@ -538,7 +538,7 @@ static func dummy(b: PropMeshes.B) -> void:
 	b.m = METAL
 	b.lathe([Vector2(0.17, 1.52), Vector2(0.175, 1.62), Vector2(0.13, 1.74), Vector2(0.0, 1.82)], 12, Color("6a5a4a"), Vector3.ZERO, 0.0, 0.0, true)
 	b.hoop(0.172, 1.53, 0.03, 0.012, IRON_L, 12)
-	b.m = MATTE
+	b.m = PropMeshes.S_CLOTH
 	var o := b.push(Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(-0.5, 1.15, 0.1)))
 	b.lathe([Vector2(0.0, 0.0), Vector2(0.28, 0.0), Vector2(0.28, 0.03), Vector2(0.0, 0.06)], 16, WOOD, Vector3.ZERO, 0.0, 0.0, false, 1.0, 1.0, CLOTH_R)
 	b.xf = o
@@ -546,7 +546,7 @@ static func dummy(b: PropMeshes.B) -> void:
 
 ## Colonne brisée : base et plinthe chanfreinées, fût cannelé, sommet éclaté en dalles, éclats au sol.
 static func column_stump(b: PropMeshes.B) -> void:
-	b.m = MATTE
+	b.m = PropMeshes.S_ROCK
 	_sb(b, Vector3(0, 0.08, 0), Vector3(0.4, 0.08, 0.4), STONE_D, 1, 0.03)
 	b.lathe([Vector2(0.0, 0.16), Vector2(0.31, 0.16), Vector2(0.34, 0.2), Vector2(0.28, 0.25), Vector2(0.265, 0.3), Vector2(0.27, 1.2), Vector2(0.255, 1.3), Vector2(0.0, 1.3)], 20, STONE, Vector3.ZERO, 0.09, 0.0, true)
 	for k in 5:
@@ -561,7 +561,7 @@ static func column_stump(b: PropMeshes.B) -> void:
 
 ## Colonne couchée : fût cannelé en tambours disjoints, base chanfreinée, éclats.
 static func column_fallen(b: PropMeshes.B) -> void:
-	b.m = MATTE
+	b.m = PropMeshes.S_ROCK
 	var drums := [[0.0, 0.55], [0.58, 0.55], [1.2, 0.35]]
 	for i in drums.size():
 		var ln := float(drums[i][1])

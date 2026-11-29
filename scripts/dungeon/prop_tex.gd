@@ -11,7 +11,12 @@ const LEATHER := 6
 const PAPER := 7
 const WAX := 8
 const BRASS := 9
-const COUNT := 10          ## nombre total de surfaces d'un maillage de PropMeshes (0 à 4 d'origine + celles-ci)
+const ROCK := 10          ## roche brute (cailloux, éboulis, stalagmites, fûts) : fissures, grain, relief marqué
+const BONE := 11          ## os : ivoire fibreux, pores, reflet doux
+const CLOTH := 12         ## toile et sacs : tissage visible, mat
+const CERAMIC := 13       ## poterie et vaisselle : émail lisse, fines craquelures
+const MARBLE := 14        ## marbre veiné (décor de salle, pas une surface de PropMeshes)
+const COUNT := 14          ## nombre total de surfaces d'un maillage de PropMeshes (0 à 4 d'origine + celles-ci)
 
 static var _mats: Dictionary = {}
 
@@ -25,6 +30,11 @@ static func material(kind: int) -> Material:
 		LEATHER: m = _leather()
 		PAPER: m = _paper()
 		WAX: m = _wax()
+		ROCK: m = _rock()
+		BONE: m = _bone()
+		CLOTH: m = _cloth()
+		CERAMIC: m = _ceramic()
+		MARBLE: m = _marble()
 		_: m = _brass()
 	_mats[kind] = m
 	return m
@@ -158,3 +168,163 @@ static func forged_maps() -> Dictionary:
 				a.set_pixel(x, y, Color(v, v, v))
 		_forged = _maps(a, 1.9, 0.9, 1.6, 0.9)
 	return _forged
+
+
+## Pierre brute : cellules (blocs) + bruit fractal (grain) ; crevasses sombres le long des arêtes des cellules ; relief fort, très rugueuse.
+static func _rock() -> StandardMaterial3D:
+	var cell := _noise(61, 0.03, 1, FastNoiseLite.TYPE_CELLULAR)
+	cell.cellular_return_type = FastNoiseLite.RETURN_DISTANCE2_SUB
+	var a := cell.get_seamless_image(512, 512, false, false, 0.2)
+	var g := _noise(62, 0.06, 6).get_seamless_image(512, 512, false, false, 0.2)
+	for y in 512:
+		for x in 512:
+			var c := clampf(a.get_pixel(x, y).r, 0.0, 1.0)
+			var v := clampf(g.get_pixel(x, y).r * 0.7 + c * 0.45, 0.0, 1.0)
+			a.set_pixel(x, y, Color(v, v, v))
+	var t := _maps(a, 1.9, 1.15, 3.4, 0.8)
+	var m := StandardMaterial3D.new()
+	_base(m, t, 1.6, 0.96, 1.35)
+	m.metallic_specular = 0.2
+	return m
+
+## Os : fibres longues claires, petits pores, légèrement satiné.
+static func _bone() -> StandardMaterial3D:
+	var fib := _stretched(_noise(71, 0.12, 4), 256, 256, 24)
+	var pores := _noise(72, 0.3, 2, FastNoiseLite.TYPE_CELLULAR).get_seamless_image(256, 256, false, false, 0.2)
+	for y in 256:
+		for x in 256:
+			var v := clampf(fib.get_pixel(x, y).r * 0.8 + (1.0 - pores.get_pixel(x, y).r) * 0.12, 0.0, 1.0)
+			fib.set_pixel(x, y, Color(v, v, v))
+	var t := _maps(fib, 2.0, 0.5, 1.8, 0.5)
+	var m := StandardMaterial3D.new()
+	_base(m, t, 5.0, 0.6, 0.8)
+	m.metallic_specular = 0.45
+	return m
+
+## Toile : fils de chaîne et de trame (armure toile), irrégularités des fils ; très mate.
+static func _cloth() -> StandardMaterial3D:
+	var N := 256
+	var thread := 8                        # pixels par fil : 32 fils par motif
+	var n := _noise(81, 0.2, 2).get_seamless_image(N, N, false, false, 0.2)
+	var img := Image.create(N, N, false, Image.FORMAT_RGB8)
+	for y in N:
+		for x in N:
+			var tx := (x % thread) / float(thread)
+			var ty := (y % thread) / float(thread)
+			var over := ((x / thread) + (y / thread)) % 2 == 0
+			var prof := sin(tx * PI) if over else sin(ty * PI)       # le fil dessus bombe, celui du dessous est creusé
+			var v := clampf(0.45 + 0.35 * prof + (n.get_pixel(x, y).r - 0.5) * 0.35, 0.0, 1.0)
+			img.set_pixel(x, y, Color(v, v, v))
+	var t := _maps(img, 1.9, 0.7, 3.0, 0.35)
+	var m := StandardMaterial3D.new()
+	_base(m, t, 6.0, 1.0, 1.0)
+	m.metallic_specular = 0.05
+	return m
+
+## Poterie : émail doux et brillant, fines craquelures (cellules très fines) en relief léger.
+static func _ceramic() -> StandardMaterial3D:
+	var cr := _noise(91, 0.06, 1, FastNoiseLite.TYPE_CELLULAR)
+	cr.cellular_return_type = FastNoiseLite.RETURN_DISTANCE2_SUB
+	var a := cr.get_seamless_image(256, 256, false, false, 0.2)
+	var g := _noise(92, 0.02, 3).get_seamless_image(256, 256, false, false, 0.2)
+	for y in 256:
+		for x in 256:
+			var v := clampf(0.82 + (g.get_pixel(x, y).r - 0.5) * 0.3 - (1.0 - clampf(a.get_pixel(x, y).r * 6.0, 0.0, 1.0)) * 0.06, 0.0, 1.0)
+			a.set_pixel(x, y, Color(v, v, v))
+	var t := _maps(a, 1.4, 0.5, 0.8, 0.4)
+	var m := StandardMaterial3D.new()
+	_base(m, t, 4.0, 0.28, 0.35)
+	m.metallic_specular = 0.7
+	return m
+
+# ------------------------------------------------------------------ surfaces génériques (MATTE, METAL, OR) de PropMeshes
+
+static var _generic: Dictionary = {}
+
+## Matière mate générique (modèles sans matériau précis) : grain fin et petit relief de pierre-plâtre.
+static func generic_matte() -> StandardMaterial3D:
+	if not _generic.has("matte"):
+		var a := _stretched(_noise(101, 0.05, 5), 256, 256, 256)
+		var cl := _noise(102, 0.12, 2, FastNoiseLite.TYPE_CELLULAR).get_seamless_image(256, 256, false, false, 0.2)
+		for y in 256:
+			for x in 256:
+				var v := clampf(a.get_pixel(x, y).r * 0.8 + cl.get_pixel(x, y).r * 0.2, 0.0, 1.0)
+				a.set_pixel(x, y, Color(v, v, v))
+		var t := _maps(a, 1.9, 0.7, 2.2, 0.6)
+		var m := StandardMaterial3D.new()
+		_base(m, t, 2.5, 0.9, 0.85)
+		m.metallic_specular = 0.3
+		_generic["matte"] = m
+	return _generic["matte"]
+
+## Fer et métal sombre générique : le fer martelé des herses (forged_maps), métallique.
+static func generic_metal() -> StandardMaterial3D:
+	if not _generic.has("metal"):
+		var m := StandardMaterial3D.new()
+		_base(m, forged_maps(), 3.0, 0.5, 0.9)
+		m.metallic = 0.55
+		m.metallic_specular = 0.6
+		_generic["metal"] = m
+	return _generic["metal"]
+
+## Or martelé : fines facettes irrégulières (relief), émission chaude pour garder l'éclat dans la pénombre.
+static func generic_gold() -> StandardMaterial3D:
+	if not _generic.has("gold"):
+		var a := _noise(111, 0.18, 4, FastNoiseLite.TYPE_CELLULAR).get_seamless_image(256, 256, false, false, 0.2)
+		var f := _noise(112, 0.4, 3).get_seamless_image(256, 256, false, false, 0.2)
+		for y in 256:
+			for x in 256:
+				var v := clampf(a.get_pixel(x, y).r * 0.45 + f.get_pixel(x, y).r * 0.55, 0.0, 1.0)
+				a.set_pixel(x, y, Color(v, v, v))
+		var t := _maps(a, 1.95, 0.5, 1.8, 0.5)
+		var m := StandardMaterial3D.new()
+		_base(m, t, 6.0, 0.32, 0.7)
+		m.metallic = 0.65
+		m.metallic_specular = 0.75
+		m.emission_enabled = true
+		m.emission = Color("d8b040")
+		m.emission_energy_multiplier = 0.2
+		_generic["gold"] = m
+	return _generic["gold"]
+
+
+## Marbre : veines sinueuses (bruit « ridged » plié) sur un fond nuageux clair, poli.
+static func _marble() -> StandardMaterial3D:
+	var base := _noise(121, 0.012, 4).get_seamless_image(512, 512, false, false, 0.2)
+	var vein := _noise(122, 0.02, 5)
+	vein.fractal_type = FastNoiseLite.FRACTAL_RIDGED
+	var vi := vein.get_seamless_image(512, 512, false, false, 0.2)
+	for y in 512:
+		for x in 512:
+			var r := clampf(vi.get_pixel(x, y).r, 0.0, 1.0)
+			var line := pow(clampf(1.0 - r, 0.0, 1.0), 6.0)
+			var v := clampf(0.78 + (base.get_pixel(x, y).r - 0.5) * 0.25 - line * 0.35, 0.0, 1.0)
+			base.set_pixel(x, y, Color(v, v, v))
+	var t := _maps(base, 1.25, 0.9, 0.7, 0.3)
+	var m := StandardMaterial3D.new()
+	_base(m, t, 0.6, 0.22, 0.4)
+	m.metallic_specular = 0.8
+	return m
+
+## Variante d'un matériau PropTex pour les décors en primitives (boîtes, cylindres, sphères d'échelles variées) : teinte `col` multipliée au matériau, texture en
+## projection triplanaire MONDE (le motif garde sa taille quel que soit l'étirement de la primitive), `rep` = répétitions par mètre.
+static func prim_material(kind: int, col: Color, rep: float = 1.0, rough: float = -1.0) -> StandardMaterial3D:
+	var m := (material(kind) as StandardMaterial3D).duplicate() as StandardMaterial3D
+	m.albedo_color = col
+	m.uv1_world_triplanar = true
+	m.uv1_scale = Vector3.ONE * rep
+	if rough >= 0.0:
+		m.roughness = rough
+	return m
+
+static func prim_generic(which: String, col: Color, rep: float = 1.0) -> StandardMaterial3D:
+	var src: StandardMaterial3D
+	match which:
+		"metal": src = generic_metal()
+		"gold": src = generic_gold()
+		_: src = generic_matte()
+	var m := src.duplicate() as StandardMaterial3D
+	m.albedo_color = col
+	m.uv1_world_triplanar = true
+	m.uv1_scale = Vector3.ONE * rep
+	return m

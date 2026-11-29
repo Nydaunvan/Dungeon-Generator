@@ -17,7 +17,11 @@ const S_LEATHER := 6
 const S_PAPER := 7
 const S_WAX := 8
 const S_BRASS := 9
-const NS := 10             # nombre de surfaces d'un maillage
+const S_ROCK := 10         # roche brute, os, toile, poterie : PropTex.ROCK / BONE / CLOTH / CERAMIC
+const S_BONE := 11
+const S_CLOTH := 12
+const S_CERAMIC := 13
+const NS := 14             # nombre de surfaces d'un maillage
 
 const WOOD := Color("7a5430")
 const DARK_WOOD := Color("4a3219")
@@ -41,7 +45,7 @@ static var _mats: Array = []
 ## Constructeur de maillage (primitives lissées ou facettées, couleurs de sommets, transformation courante).
 class B:
 	var st: Array = []
-	var cnt: Array = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+	var cnt: Array = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
 	var xf := Transform3D.IDENTITY
 	var m := 0
 	var ao := true
@@ -255,26 +259,11 @@ static func _grain() -> Texture2D:
 
 static func _mat(i: int) -> Material:
 	if _mats.is_empty():
-		var t := _grain()
-		var mm := StandardMaterial3D.new()
-		mm.vertex_color_use_as_albedo = true
-		mm.albedo_texture = t
-		mm.uv1_triplanar = true
-		mm.uv1_scale = Vector3(2.5, 2.5, 2.5)
-		mm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-		mm.roughness = 0.88
-		mm.metallic_specular = 0.3
-		mm.cull_mode = BaseMaterial3D.CULL_DISABLED
-		var mt := StandardMaterial3D.new()
-		mt.vertex_color_use_as_albedo = true
-		mt.metallic = 0.5
-		mt.roughness = 0.5
-		mt.cull_mode = BaseMaterial3D.CULL_DISABLED
 		var mg := StandardMaterial3D.new()
 		mg.vertex_color_use_as_albedo = true
 		mg.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		mg.cull_mode = BaseMaterial3D.CULL_DISABLED
-		_mats = [mm, mt, mg]
+		_mats = [PropTex.generic_matte(), PropTex.generic_metal(), mg]
 	if i == SURF_STONE:
 		return _stone_mat()
 	if i == SURF_GOLD:
@@ -287,19 +276,7 @@ static var _gold: Material
 
 ## Or : couleur de sommet (variation d'une pièce à l'autre), métallique et lisse, avec une faible émission chaude pour qu'il garde son éclat dans la pénombre.
 static func _gold_mat() -> Material:
-	if _gold != null:
-		return _gold
-	var m := StandardMaterial3D.new()
-	m.vertex_color_use_as_albedo = true
-	m.metallic = 0.6
-	m.metallic_specular = 0.7
-	m.roughness = 0.34
-	m.emission_enabled = true
-	m.emission = Color("d8b040")
-	m.emission_energy_multiplier = 0.22
-	m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	_gold = m
-	return _gold
+	return PropTex.generic_gold()
 
 static var _stone: Material
 
@@ -369,8 +346,8 @@ static func get_mesh(name: String) -> ArrayMesh:
 		"stalagmite": PropRustic.stalagmite(b, v, false)
 		"stalactite": PropRustic.stalagmite(b, v, true)
 		"mushrooms": PropRustic.mushrooms(b, v)
-		"gold_pile": PropNoble.mound(b, 0.45, 0.34, v, 260, false)
-		"gold_hoard": PropNoble.mound(b, 1.0, 0.85, v, 1000, true)
+		"gold_pile": PropNoble.mound(b, 0.45, 0.34, v, 280, false)
+		"gold_hoard": PropNoble.mound(b, 1.0, 0.85, v, 620, true)
 		"coins": PropNoble.coin_scatter(b, v)
 		"gold_bars": PropNoble.bars(b, Vector3.ZERO, 0.0)
 		"vase": PropNoble.vase(b, v) if v == 0 else PropRustic.jar(b)
