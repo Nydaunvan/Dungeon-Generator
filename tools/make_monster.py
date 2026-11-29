@@ -55,6 +55,21 @@ def split(sheet):
     clab = np.where(np.isin(clab, keep), clab, 0)
     idx = ndi.distance_transform_edt(clab == 0, return_distances=False, return_indices=True)
     lab = np.where(al > 0.08, clab[idx[0], idx[1]], 0)
+    # fragments détachés (pointe d'une arme séparée du corps par le détourage) : ils vont à la pose dont un pixel est le plus proche,
+    # pas à celle dont le noyau érodé est le plus proche (une pointe pouvait passer dans la pose voisine)
+    comp, nc = ndi.label(al > 0.08)
+    kept = list(keep)
+    dist = {k: ndi.distance_transform_edt(lab != k) for k in kept}
+    for c in range(1, nc + 1):
+        m = comp == c
+        cores = np.unique(clab[m][clab[m] > 0])
+        if len(cores) == 1:
+            lab[m] = cores[0]                                # composante d'un seul noyau : tout lui appartient (même une pointe que son noyau érodé n'atteint pas)
+            continue
+        if len(cores) > 1:
+            continue                                         # poses qui se touchent : partage par noyau le plus proche
+        best = min(kept, key=lambda k: dist[k][m].min())
+        lab[m] = best
     cm = {i: ndi.center_of_mass(lab == i) for i in keep}
     one_row = al.shape[1] > 2.2 * al.shape[0] and not FORCE_GRID  # planche large (cinq poses côte à côte) : de gauche à droite (--3+2 pour forcer 3 en haut et 2 en bas)
     if one_row:

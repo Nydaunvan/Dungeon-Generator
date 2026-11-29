@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-"""Retire le blanc résiduel d'une planche de monstre AVANT make_monster.py (fond blanc resté dans les creux de la silhouette, frange claire du détourage).
+"""Retire le blanc résiduel d'une planche de monstre AVANT make_monster.py.
 Usage : python3 tools/clean_sheet_white.py planche.png sortie.png
-Un îlot blanc est supprimé s'il est franchement blanc (min RVB > 228, peu saturé) ou s'il touche le vide / un îlot déjà supprimé (clair, peu saturé).
-Les reflets clairs des objets (peau, or) restent : ils ne touchent pas le vide et ne sont pas franchement blancs."""
+Trois cas, traités séparément :
+  1. îlots blancs opaques du fond (creux de la silhouette, ≥ 150 px, franchement blancs : min RVB > 232, peu saturés) → rendus transparents ;
+  2. frange claire du détourage (pixels clairs à moins de 3 px du vide) → rendue transparente ;
+  3. petits points blancs DANS le dessin (reste de détourage le long des reliefs, < 150 px) → repeints avec la couleur voisine la plus proche
+     (les rendre transparents ferait des trous). Les pâleurs franches du dessin (os, peau claire, chitine) ne sont pas touchées : seuil de blanc strict."""
 import sys
 import numpy as np
 from PIL import Image
@@ -12,23 +15,29 @@ rgb = a[..., :3].astype(float); al = a[..., 3].astype(float)
 mx, mn = rgb.max(axis=2), rgb.min(axis=2)
 sat = (mx - mn) / np.maximum(mx, 1)
 vis = al > 0
-strong = (mn > 228) & (sat < 0.08) & vis
-loose = (mn > 195) & (sat < 0.16) & vis
-kill = np.zeros_like(vis)
-lab, n = ndi.label(strong)
-sz = ndi.sum(strong, lab, range(1, n + 1))
-kill |= np.isin(lab, [i + 1 for i, s in enumerate(sz) if s >= 12])
-for _ in range(6):                                       # propage aux pixels clairs voisins du vide ou d'un îlot supprimé
-    near = ndi.binary_dilation(kill | ~vis, iterations=2)
-    grow = loose & near & ~kill
-    if not grow.any():
-        break
-    kill |= grow
-kill = ndi.binary_dilation(kill, iterations=1) & vis    # mange le liseré anti-crénelage
+white = (mn > 232) & (sat < 0.06) & vis
+lab, n = ndi.label(white)
+sz = ndi.sum(white, lab, range(1, n + 1))
+island = np.isin(lab, [i + 1 for i, s in enumerate(sz) if s >= 150])
+# 2. frange : pixels clairs proches du vide
+void_near = ~ndi.binary_erosion(vis & ~island, iterations=3)
+fringe = (mn > 205) & (sat < 0.14) & vis & void_near
+for _ in range(3):                                      # la frange se propage de proche en proche vers l'intérieur (1 px par tour)
+    fringe |= (mn > 205) & (sat < 0.14) & vis & ndi.binary_dilation(fringe | island, iterations=1)
+kill = ndi.binary_dilation(island | fringe, iterations=1) & vis
+# 3. points blancs internes : repeints
+speck = white & ~kill
+speck = ndi.binary_dilation(speck, iterations=1) & vis & ~kill
+src_ok = vis & ~kill & ~speck
+idx = ndi.distance_transform_edt(~src_ok, return_distances=False, return_indices=True)
+for c in range(3):
+    ch = rgb[..., c]
+    rgb[..., c] = np.where(speck, ch[idx[0], idx[1]], ch)
+a[..., :3] = np.clip(rgb, 0, 255).astype(np.uint8)
 a[..., 3] = np.where(kill, 0, a[..., 3])
 solid = a[..., 3] > 0                                    # poussières isolées
 lab2, n2 = ndi.label(solid)
 s2 = ndi.sum(solid, lab2, range(1, n2 + 1))
 a[..., 3] = np.where(np.isin(lab2, [i + 1 for i, s in enumerate(s2) if s >= 500]), a[..., 3], 0)
 Image.fromarray(a, "RGBA").save(sys.argv[2])
-print("pixels retirés :", int(kill.sum()))
+print("transparents :", int(kill.sum()), "; repeints :", int(speck.sum()))

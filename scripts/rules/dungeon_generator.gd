@@ -8,9 +8,9 @@ const TIER2 := [["Squelette", "mon_skeleton"], ["Veilleur Os", "mon_veilleur_os"
 const TIER3 := [["Élémentaire de feu", "mon_elemental"], ["Élémentaire de glace", "mon_iceelemental"], ["Béholder", "mon_beholder"], ["Squelette archer", "mon_skeletonarcher"], ["Panthère infernale", "mon_darkpanther"], ["Golem de pierre", "mon_stonegolem"], ["Drake", "mon_drake"]]
 ## ANCIEN bestiaire (TIER1..3 et BOSSES) : n'est plus tiré au sort. Les donjons générés n'engendrent que le bestiaire Atlas Noir (`atlas_pool`, `atlas_boss_pool`) ;
 ## ces listes restent pour les anciennes configurations et comme repli si la catégorie d'icônes Atlas Noir était vide.
-const BOSSES := [["Dragon", "boss_dragon"], ["Seigneur démon", "boss_demonlord"], ["Troll géant", "boss_troll"], ["Liche", "boss_lich"], ["Kraken", "boss_kraken"], ["Golem de pierre", "boss_golem"], ["Araignée titanesque", "boss_spider"], ["Spectre des ombres", "boss_wraith"], ["Roi Sous les Pierres", "boss_roi_pierres"], ["Paladin Renversé", "boss_paladin_renverse"], ["Matriarche des Sutures", "boss_matriarche_sutures"], ["Dieu-Cerf Écorché", "boss_dieu_cerf"], ["Abbé des Mille Plaies", "boss_abbe_mille_plaies"]]
+const BOSSES := [["Dragon", "boss_dragon"], ["Seigneur démon", "boss_demonlord"], ["Troll géant", "boss_troll"], ["Liche", "boss_lich"], ["Kraken", "boss_kraken"], ["Golem de pierre", "boss_golem"], ["Araignée titanesque", "boss_spider"], ["Spectre des ombres", "boss_wraith"], ["Roi Sous les Pierres", "boss_roi_pierres"], ["Paladin Renversé", "boss_paladin_renverse"], ["Matriarche des Sutures", "boss_matriarche_sutures"], ["Dieu-Cerf Écorché", "boss_dieu_cerf"], ["Abbé des Mille Plaies", "boss_abbe_mille_plaies"], ["Mère des Vers", "boss_mere_des_vers"]]
 ## Boss « Atlas Noir » : repli si la catégorie d'icônes « Boss Atlas Noir » est vide (le tirage lit normalement cette catégorie : tout nouveau boss y entre seul).
-const ATLAS_BOSSES := [["Roi Sous les Pierres", "boss_roi_pierres"], ["Paladin Renversé", "boss_paladin_renverse"], ["Matriarche des Sutures", "boss_matriarche_sutures"], ["Dieu-Cerf Écorché", "boss_dieu_cerf"], ["Abbé des Mille Plaies", "boss_abbe_mille_plaies"]]
+const ATLAS_BOSSES := [["Roi Sous les Pierres", "boss_roi_pierres"], ["Paladin Renversé", "boss_paladin_renverse"], ["Matriarche des Sutures", "boss_matriarche_sutures"], ["Dieu-Cerf Écorché", "boss_dieu_cerf"], ["Abbé des Mille Plaies", "boss_abbe_mille_plaies"], ["Mère des Vers", "boss_mere_des_vers"]]
 
 ## Caractéristiques propres à certains boss (par id d'icône) : multiplicateurs de Force / Dextérité / Constitution appliqués aux stats de profondeur, et vitesse [min, max].
 ## Un boss absent de la table garde le profil commun (vitesse 8-12).
@@ -18,6 +18,7 @@ const BOSS_PROFILE := {
 	"boss_matriarche_sutures": {"force": 0.85, "dex": 0.9, "con": 1.2, "speed": [8, 10]},      # lente, coriace : elle use le groupe
 	"boss_dieu_cerf": {"force": 1.2, "dex": 1.05, "con": 1.05, "speed": [11, 14]},           # brute rapide : frappe fort et souvent
 	"boss_abbe_mille_plaies": {"force": 1.05, "dex": 0.85, "con": 1.15, "speed": [8, 11]},    # lourd et résistant, brûle le groupe de son encensoir
+	"boss_mere_des_vers": {"force": 1.0, "dex": 0.9, "con": 1.1, "speed": [8, 10]},           # reine de la vermine : lente, ses vers rongent la vie
 }
 const EQUIP_ICONS := {
 	"sword": [0, 1, 2, 3, 23, 112, 113, 114, 121, 126],
@@ -191,7 +192,7 @@ const DEFAULT_TIERS := {
 	"mon_rampant_suture": 1, "mon_porc_cadavre": 1, "mon_mange_main": 1, "mon_crane_murmure": 1, "mon_crache_os": 1,
 	"mon_veilleur_os": 2, "mon_moine_decharne": 2, "mon_chien_ossuaire": 2, "mon_nourrice_putride": 2, "mon_porte_pustules": 2, "mon_veuve": 2,
 	"mon_fossoyeur": 3, "mon_porte_cercueil": 3, "mon_gardien_vertebres": 3, "mon_boucher_ecorche": 3, "mon_devoreur_visages": 3,
-	"boss_roi_pierres": 1, "boss_paladin_renverse": 3, "boss_matriarche_sutures": 2, "boss_dieu_cerf": 3, "boss_abbe_mille_plaies": 2,
+	"boss_roi_pierres": 1, "boss_paladin_renverse": 3, "boss_matriarche_sutures": 2, "boss_dieu_cerf": 3, "boss_abbe_mille_plaies": 2, "boss_mere_des_vers": 1,
 }
 ## Poids des trois paliers selon l'avancement dans le donjon (premier tiers, milieu, fin) : ceux de l'ancien bestiaire.
 const TIER_WEIGHTS := [[0.70, 0.25, 0.05], [0.20, 0.65, 0.15], [0.05, 0.25, 0.70]]
