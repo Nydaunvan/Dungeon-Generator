@@ -429,8 +429,9 @@ func _rebuild() -> void:
 		b.position = Vector2(tx, tt)
 		b.size = Vector2(bw, _tabs_h)
 		tx += bw
-	text.position = Vector2(tl, tt + _tabs_h + floorf(UiMetrics.rem(0.9)))
-	text.size = Vector2(tw_all, maxf(10.0, my.call(TXT_B) - tt - _tabs_h - floorf(UiMetrics.rem(0.9))))
+	var gap_l := floorf(UiMetrics.rem(1.3))      # une ligne vide entre le trait sous les onglets et le premier événement
+	text.position = Vector2(tl, tt + _tabs_h + gap_l)
+	text.size = Vector2(tw_all, maxf(10.0, my.call(TXT_B) - tt - _tabs_h - gap_l))
 	var bx: float = mx.call(BAR_X)
 	var bt: float = my.call(BAR_T)
 	_gutter = Rect2(bx - maxf(2.0, 20.0 * k), bt, maxf(4.0, 40.0 * k), maxf(10.0, my.call(BAR_B) - bt))
@@ -460,7 +461,8 @@ func _draw() -> void:
 func _tabs_draw() -> void:
 	if _tab_btns.is_empty() or text == null:
 		return
-	var y := text.position.y - 1.0
+	var tb: Button = _tab_btns[_tab]
+	var y: float = tb.position.y + _tabs_h      # le trait reste collé aux onglets, le texte est plus bas
 	var x0 := text.position.x
 	var x1 := text.position.x + text.size.x
 	draw_line(Vector2(x0, y), Vector2(x1, y), Color(0.85, 0.66, 0.3, 0.22), 1.0)
