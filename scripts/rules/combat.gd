@@ -549,7 +549,7 @@ func cast_spell(caster: Dictionary, spell_id: String, ally_id: String = "", free
 	else:
 		Sound.sfx("spell", str(spell.get("style", "arcane")))
 	LivingSkills.begin_cast(gs, caster, spell, ally, target)
-	var bonus := int(caster.get("bonusSpellDmg", 0)) + int(floor((int(caster.level) - 1) * 0.75))
+	var bonus := int(caster.get("bonusSpellDmg", 0)) + int(floor((int(caster.level) - 1) * Stats.LEVEL_SPELL_COEF))
 	var power := int(caster.get("spellPower", Stats.spell_power(int(caster.get("effInt", 10)))))   # Intelligence : voir Stats.spell_power
 	var verb := L.fa(L.t("rules.combat.lance_sur"), [spell.get("icon", ""), spell.name])
 	match mode:

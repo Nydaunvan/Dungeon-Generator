@@ -252,8 +252,11 @@ static func pick_boss(depth: int, num_levels: int, cfg: Dictionary = {}) -> Arra
 		return choice(ATLAS_BOSSES)
 	return _pick_by_tier(pool, cfg, depth, num_levels, depth == num_levels - 1)
 
+## Part du taux de profondeur conservée au-delà du niveau 5 (rendement décroissant). Réglable par les outils d'équilibrage.
+static var DEPTH_LATE := 0.5
+
 static func _depth_bonus(depth: int, rate: float) -> float:
-	return minf(depth, 4) * rate + maxf(0, depth - 4) * rate * 0.5
+	return minf(depth, 4) * rate + maxf(0, depth - 4) * rate * DEPTH_LATE
 
 # ------------------------------------------------------------------ labyrinthe
 

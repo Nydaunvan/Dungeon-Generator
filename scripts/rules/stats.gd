@@ -49,6 +49,9 @@ static func guard_from_con(con: int) -> int:
 	return clampi(con - 10, 0, CAP_GUARD)
 
 ## Puissance des sorts : +1 tous les 3 points d'Intelligence, après les 3 premiers points (Int 10 = +2). S'ajoute aux dégâts, soins, boucliers et restaurations.
+## Bonus de dégâts/soins de sort par niveau du lanceur (ent((Niveau−1) × coef)). Réglable par les outils d'équilibrage.
+static var LEVEL_SPELL_COEF := 0.75
+
 static func spell_power(intel: int) -> int:
 	return maxi(0, intel / 3 - 1)
 
@@ -88,5 +91,5 @@ static func spell_bonus(c: Dictionary, mode: String) -> Dictionary:
 	var power := int(c.get("spellPower", spell_power(int(c.get("effInt", 10)))))
 	var full := ["damage", "damageGroup", "healSingle", "healParty"].has(mode)
 	var gear := int(c.get("bonusSpellDmg", 0)) if full else 0
-	var lvl := int(floor((int(c.get("level", 1)) - 1) * 0.75)) if full else 0
+	var lvl := int(floor((int(c.get("level", 1)) - 1) * LEVEL_SPELL_COEF)) if full else 0
 	return {"power": power, "gear": gear, "level": lvl, "total": power + gear + lvl}
