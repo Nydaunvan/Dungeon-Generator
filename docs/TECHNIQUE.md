@@ -855,3 +855,5 @@ Chaîne de fabrication (rien n'est écrit à la main dans le JSON) :
 5. `python3 tools/origin/add_content.py` ajoute les clés `content.*` (noms de niveaux, titre, objets) en français et en anglais ; `tools/check_lang.py` doit rester OK.
 
 Contrôles : `tools/render_origin.gd` (captures de chaque niveau, départ et face au boss ; avec `xvfb-run` et `--rendering-driver opengl3`, donc rendu GL Compatibility). Les parties déjà commencées gardent leur configuration (stockée dans la sauvegarde) : seules les nouvelles parties du Donjon d'Origine passent à sept niveaux. Ce qui reste tiré au sort pendant la partie : les jets de combat et les épreuves de pièges.
+
+Captures du README : `tools/shots_readme.gd` (accueil, niveaux du Donjon d'Origine, combats ; `xvfb-run -a godot --path . --rendering-driver opengl3 --script res://tools/shots_readme.gd -- out=/chemin size=1600x900 only=niveau3,combat`), puis conversion en JPEG dans `docs/img/`. Rendu GL Compatibility ; le logo du README est `docs/img/logo.png` (tiré de `assets/home/logo_atlas_noir.png`).
