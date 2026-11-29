@@ -51,6 +51,8 @@ def split(sheet):
     clab, n = ndi.label(core)
     sizes = ndi.sum(core, clab, range(1, n + 1))
     keep = [i + 1 for i, s in enumerate(sizes) if s > 10000]
+    if len(keep) > 5:                                           # un morceau détaché assez gros (lame d'arme) fait un sixième noyau : on garde les cinq plus gros
+        keep = sorted(keep, key=lambda i: -sizes[i - 1])[:5]
     assert len(keep) == 5, f"5 poses attendues, {len(keep)} trouvées (tailles : {sorted(sizes)[-8:]})"
     clab = np.where(np.isin(clab, keep), clab, 0)
     idx = ndi.distance_transform_edt(clab == 0, return_distances=False, return_indices=True)

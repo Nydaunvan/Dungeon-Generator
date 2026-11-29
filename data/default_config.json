@@ -70,7 +70,8 @@
   "boss_matriarche_sutures": 2,
   "boss_dieu_cerf": 3,
   "boss_abbe_mille_plaies": 2,
-  "boss_mere_des_vers": 1
+  "boss_mere_des_vers": 1,
+  "boss_bourreau_cendre": 3
  },
  "tierSettings": {
   "mult1": 0.9,

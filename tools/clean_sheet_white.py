@@ -5,7 +5,8 @@ Trois cas, traités séparément :
   1. îlots blancs opaques du fond (creux de la silhouette, ≥ 150 px, franchement blancs : min RVB > 232, peu saturés) → rendus transparents ;
   2. frange claire du détourage (pixels clairs à moins de 3 px du vide) → rendue transparente ;
   3. petits points blancs DANS le dessin (reste de détourage le long des reliefs, < 150 px) → repeints avec la couleur voisine la plus proche
-     (les rendre transparents ferait des trous). Les pâleurs franches du dessin (os, peau claire, chitine) ne sont pas touchées : seuil de blanc strict."""
+     (les rendre transparents ferait des trous). Les pâleurs franches du dessin (os, peau claire, chitine) ne sont pas touchées : seuil de blanc strict.
+  4. piqûres transparentes minuscules dans la silhouette (< 200 px) → rebouchées (sinon un point blanc de liseré apparaît à chaque trou)."""
 import sys
 import numpy as np
 from PIL import Image
@@ -35,6 +36,19 @@ for c in range(3):
     rgb[..., c] = np.where(speck, ch[idx[0], idx[1]], ch)
 a[..., :3] = np.clip(rgb, 0, 255).astype(np.uint8)
 a[..., 3] = np.where(kill, 0, a[..., 3])
+# 4. trous minuscules dans la silhouette (piqûres du détourage, < 200 px) : rebouchés avec la couleur voisine ; make_monster y dessinerait sinon un point blanc de liseré
+opaque = a[..., 3] > 40
+holes = ndi.binary_fill_holes(opaque) & ~opaque
+hl, hn = ndi.label(holes)
+hs = ndi.sum(holes, hl, range(1, hn + 1))
+small = np.isin(hl, [i + 1 for i, v in enumerate(hs) if v < 200])
+small = ndi.binary_dilation(small, iterations=1) & ~(a[..., 3] > 200)
+if small.any():
+    idx2 = ndi.distance_transform_edt(~(a[..., 3] > 200), return_distances=False, return_indices=True)
+    for c in range(3):
+        a[..., c] = np.where(small, a[..., c][idx2[0], idx2[1]], a[..., c])
+    a[..., 3] = np.where(small, 255, a[..., 3])
+print("trous rebouchés :", int(hn - (hs >= 200).sum()))
 solid = a[..., 3] > 0                                    # poussières isolées
 lab2, n2 = ndi.label(solid)
 s2 = ndi.sum(solid, lab2, range(1, n2 + 1))
