@@ -1,0 +1,34 @@
+extends Node
+## Temps de construction de chaque niveau d'un donjon généré, enchaînés comme en partie. `preload=1` : les caches sont d'abord remplis par LevelAssets (comme au chargement du jeu).
+## xvfb-run -a godot --path . --rendering-method gl_compatibility res://tools/perf_levels.tscn -- [preload=1] [levels=8] [seed=7]
+func _ready() -> void:
+	var pre := false
+	var nlev := 8
+	var seed_v := 7
+	for a in OS.get_cmdline_user_args():
+		var kv := a.split("=")
+		if kv.size() == 2:
+			match kv[0]:
+				"preload": pre = kv[1] == "1"
+				"levels": nlev = int(kv[1])
+				"seed": seed_v = int(kv[1])
+	await get_tree().create_timer(1.0).timeout
+	if pre:
+		var t0 := Time.get_ticks_msec()
+		LevelAssets.build_all()
+		print("PRELOAD LevelAssets : %d ms" % (Time.get_ticks_msec() - t0))
+	GameRng.seed_all(seed_v) if GameRng.has_method("seed_all") else null
+	var cfg := DungeonGenerator.build_config(Data.config, nlev, 25, 25, "normal", [])
+	var tot := 0
+	for lv in cfg.levels:
+		var t1 := Time.get_ticks_msec()
+		var grid := DungeonGrid.new(lv)
+		var view := await LevelBuilder.build(lv, grid)
+		add_child(view)
+		await get_tree().process_frame
+		var d := Time.get_ticks_msec() - t1
+		tot += d
+		print("niveau %-28s thème=%-8s %5d ms" % [str(lv.get("name", "?")).left(28), str(lv.get("theme", "?")), d])
+		view.queue_free()
+	print("TOTAL niveaux : %d ms" % tot)
+	get_tree().quit()
