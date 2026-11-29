@@ -8,9 +8,16 @@ const TIER2 := [["Squelette", "mon_skeleton"], ["Veilleur Os", "mon_veilleur_os"
 const TIER3 := [["Élémentaire de feu", "mon_elemental"], ["Élémentaire de glace", "mon_iceelemental"], ["Béholder", "mon_beholder"], ["Squelette archer", "mon_skeletonarcher"], ["Panthère infernale", "mon_darkpanther"], ["Golem de pierre", "mon_stonegolem"], ["Drake", "mon_drake"]]
 ## ANCIEN bestiaire (TIER1..3 et BOSSES) : n'est plus tiré au sort. Les donjons générés n'engendrent que le bestiaire Atlas Noir (`atlas_pool`, `atlas_boss_pool`) ;
 ## ces listes restent pour les anciennes configurations et comme repli si la catégorie d'icônes Atlas Noir était vide.
-const BOSSES := [["Dragon", "boss_dragon"], ["Seigneur démon", "boss_demonlord"], ["Troll géant", "boss_troll"], ["Liche", "boss_lich"], ["Kraken", "boss_kraken"], ["Golem de pierre", "boss_golem"], ["Araignée titanesque", "boss_spider"], ["Spectre des ombres", "boss_wraith"], ["Roi Sous les Pierres", "boss_roi_pierres"], ["Paladin Renversé", "boss_paladin_renverse"]]
+const BOSSES := [["Dragon", "boss_dragon"], ["Seigneur démon", "boss_demonlord"], ["Troll géant", "boss_troll"], ["Liche", "boss_lich"], ["Kraken", "boss_kraken"], ["Golem de pierre", "boss_golem"], ["Araignée titanesque", "boss_spider"], ["Spectre des ombres", "boss_wraith"], ["Roi Sous les Pierres", "boss_roi_pierres"], ["Paladin Renversé", "boss_paladin_renverse"], ["Matriarche des Sutures", "boss_matriarche_sutures"], ["Dieu-Cerf Écorché", "boss_dieu_cerf"]]
 ## Boss « Atlas Noir » : repli si la catégorie d'icônes « Boss Atlas Noir » est vide (le tirage lit normalement cette catégorie : tout nouveau boss y entre seul).
-const ATLAS_BOSSES := [["Roi Sous les Pierres", "boss_roi_pierres"], ["Paladin Renversé", "boss_paladin_renverse"]]
+const ATLAS_BOSSES := [["Roi Sous les Pierres", "boss_roi_pierres"], ["Paladin Renversé", "boss_paladin_renverse"], ["Matriarche des Sutures", "boss_matriarche_sutures"], ["Dieu-Cerf Écorché", "boss_dieu_cerf"]]
+
+## Caractéristiques propres à certains boss (par id d'icône) : multiplicateurs de Force / Dextérité / Constitution appliqués aux stats de profondeur, et vitesse [min, max].
+## Un boss absent de la table garde le profil commun (vitesse 8-12).
+const BOSS_PROFILE := {
+	"boss_matriarche_sutures": {"force": 0.85, "dex": 0.9, "con": 1.2, "speed": [8, 10]},      # lente, coriace : elle use le groupe
+	"boss_dieu_cerf": {"force": 1.2, "dex": 1.05, "con": 1.05, "speed": [11, 14]},           # brute rapide : frappe fort et souvent
+}
 const EQUIP_ICONS := {
 	"sword": [0, 1, 2, 3, 23, 112, 113, 114, 121, 126],
 	"axe": [4, 5, 6, 7, 115, 116, 117],
@@ -183,7 +190,7 @@ const DEFAULT_TIERS := {
 	"mon_rampant_suture": 1, "mon_porc_cadavre": 1, "mon_mange_main": 1, "mon_crane_murmure": 1, "mon_crache_os": 1,
 	"mon_veilleur_os": 2, "mon_moine_decharne": 2, "mon_chien_ossuaire": 2, "mon_nourrice_putride": 2, "mon_porte_pustules": 2, "mon_veuve": 2,
 	"mon_fossoyeur": 3, "mon_porte_cercueil": 3, "mon_gardien_vertebres": 3, "mon_boucher_ecorche": 3, "mon_devoreur_visages": 3,
-	"boss_roi_pierres": 1, "boss_paladin_renverse": 3,
+	"boss_roi_pierres": 1, "boss_paladin_renverse": 3, "boss_matriarche_sutures": 2, "boss_dieu_cerf": 3,
 }
 ## Poids des trois paliers selon l'avancement dans le donjon (premier tiers, milieu, fin) : ceux de l'ancien bestiaire.
 const TIER_WEIGHTS := [[0.70, 0.25, 0.05], [0.20, 0.65, 0.15], [0.05, 0.25, 0.70]]
@@ -819,15 +826,17 @@ func _one_level(i: int, num_levels: int, mw: int, mh: int, ids: Array, prev_leve
 	var bbf := 22.0 + _depth_bonus(i, 6)
 	var bbd := 16.0 + _depth_bonus(i, 4)
 	var bbc := 20.0 + _depth_bonus(i, 6)
-	var b_force := int(round(bbf * diff_mult * party_pow)) + randi_range(-3, 3)
-	var b_dex := int(round(bbd * diff_mult * party_pow)) + randi_range(-3, 3)
-	var b_con := int(round(bbc * diff_mult * party_pow)) + randi_range(-3, 3)
+	var prof: Dictionary = BOSS_PROFILE.get(str(bf[1]), {})
+	var b_force := int(round(bbf * diff_mult * party_pow * float(prof.get("force", 1.0)))) + randi_range(-3, 3)
+	var b_dex := int(round(bbd * diff_mult * party_pow * float(prof.get("dex", 1.0)))) + randi_range(-3, 3)
+	var b_con := int(round(bbc * diff_mult * party_pow * float(prof.get("con", 1.0)))) + randi_range(-3, 3)
 	var boss_power := (b_force + b_dex + b_con) / ((bbf + bbd + bbc) * diff_mult)
+	var b_speed: Array = prof.get("speed", [8, 12])
 	var b_ability := ""
 	if not damage_spells.is_empty():      # un boss a toujours une capacité spéciale
 		b_ability = str(choice(damage_spells).id)
 	var boss := {"id": "boss_gen_%d" % i, "name": "👑 " + str(bf[0]), "icon": "@icon:" + str(bf[1]), "x": boss_cell.x, "y": boss_cell.y, "isBoss": true,
-		"force": b_force, "dex": b_dex, "con": b_con, "speed": randi_range(8, 12),
+		"force": b_force, "dex": b_dex, "con": b_con, "speed": randi_range(int(b_speed[0]), int(b_speed[1])),
 		"resistPhys": randi_range(10, 25) if randf() < 0.4 else 0, "resistMagic": randi_range(10, 25) if randf() < 0.4 else 0,
 		"abilitySpellId": b_ability, "abilityChance": randi_range(35, 50) if b_ability != "" else 0,
 		"enrageThreshold": randi_range(35, 55) if bool(cfg.get("bossRage", true)) else 0, "enrageBonusPct": randi_range(25, 40), "patrolRadius": randi_range(2, 3),
