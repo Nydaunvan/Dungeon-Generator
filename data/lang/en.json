@@ -2880,7 +2880,7 @@
   "ui.stat_explain.r_guard": "Guard (Constitution)",
   "ui.stat_explain.r_pw_int": "Intelligence (floor(Int ÷ 3) − 1)",
   "ui.stat_explain.r_pw_gear": "Gear and talents",
-  "ui.stat_explain.r_pw_lvl": "Level (floor((lvl − 1) × 0.75))",
+  "ui.stat_explain.r_pw_lvl": "Level (floor((lvl − 1) × 0.6))",
   "ui.stat_explain.n_pw": "Damage and healing: total above. Shields and stamina restores: +%d only (Intelligence).",
   "ui.stat_explain.r_hp_base": "Base (10 + 3 × Con + 4 × levels)",
   "ui.stat_explain.r_hp_extra": "Gear, talents, game mode",

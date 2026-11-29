@@ -50,7 +50,7 @@ static func guard_from_con(con: int) -> int:
 
 ## Puissance des sorts : +1 tous les 3 points d'Intelligence, après les 3 premiers points (Int 10 = +2). S'ajoute aux dégâts, soins, boucliers et restaurations.
 ## Bonus de dégâts/soins de sort par niveau du lanceur (ent((Niveau−1) × coef)). Réglable par les outils d'équilibrage.
-static var LEVEL_SPELL_COEF := 0.75
+static var LEVEL_SPELL_COEF := 0.6
 
 static func spell_power(intel: int) -> int:
 	return maxi(0, intel / 3 - 1)

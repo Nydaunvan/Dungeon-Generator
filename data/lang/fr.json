@@ -2880,7 +2880,7 @@
   "ui.stat_explain.r_guard": "Garde (Constitution)",
   "ui.stat_explain.r_pw_int": "Intelligence (ent(Int ÷ 3) − 1)",
   "ui.stat_explain.r_pw_gear": "Équipement et talents",
-  "ui.stat_explain.r_pw_lvl": "Niveau (ent((niv − 1) × 0,75))",
+  "ui.stat_explain.r_pw_lvl": "Niveau (ent((niv − 1) × 0,6))",
   "ui.stat_explain.n_pw": "Dégâts et soins : total ci-dessus. Boucliers et restaurations d'endurance : +%d seulement (Intelligence).",
   "ui.stat_explain.r_hp_base": "Base (10 + 3 × Con + 4 × niveaux)",
   "ui.stat_explain.r_hp_extra": "Équipement, talents, mode de jeu",

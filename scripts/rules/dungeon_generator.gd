@@ -253,7 +253,10 @@ static func pick_boss(depth: int, num_levels: int, cfg: Dictionary = {}) -> Arra
 	return _pick_by_tier(pool, cfg, depth, num_levels, depth == num_levels - 1)
 
 ## Part du taux de profondeur conservée au-delà du niveau 5 (rendement décroissant). Réglable par les outils d'équilibrage.
-static var DEPTH_LATE := 0.5
+static var DEPTH_LATE := 0.75
+
+## Dégâts des monstres normaux : +x par niveau de donjon (i), pour que les combats restent une menace quand les héros montent en niveau.
+static var MONSTER_DMG_DEPTH := 0.15
 
 static func _depth_bonus(depth: int, rate: float) -> float:
 	return minf(depth, 4) * rate + maxf(0, depth - 4) * rate * DEPTH_LATE
@@ -758,8 +761,9 @@ func _one_level(i: int, num_levels: int, mw: int, mh: int, ids: Array, prev_leve
 			"opensDoorId": "", "isGroup": is_group, "groupSize": group_size}
 		if float(mod.monsterHpMult) != 1.0:
 			m["hpMult"] = float(mod.monsterHpMult)
-		if float(mod.monsterDmgMult) != 1.0:
-			m["dmgMult"] = float(mod.monsterDmgMult)
+		var dmg_depth := (1.0 + MONSTER_DMG_DEPTH * i) * float(mod.monsterDmgMult)
+		if dmg_depth != 1.0:
+			m["dmgMult"] = dmg_depth
 		m.merge(_resist(), true)
 		m.merge(Resist.roll(str(fl[1]), false, 100.0, true), true)        # résistances de famille : toujours présentes, valeurs au hasard (jamais zéro)
 		m.merge(MonsterEffects.roll(str(fl[1]), false, float(cfg.get("monsterStatusChancePct", 60)), false, i), true)       # effet de famille (au hasard)

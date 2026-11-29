@@ -20,6 +20,7 @@ func _ready() -> void:
 			"levels": nlev = int(kv[1])
 			"coef": Stats.LEVEL_SPELL_COEF = float(kv[1])
 			"late": DungeonGenerator.DEPTH_LATE = float(kv[1])
+			"mdmg": DungeonGenerator.MONSTER_DMG_DEPTH = float(kv[1])
 			"mult3": mult3 = float(kv[1])
 			"bosshp": bosshp = float(kv[1])
 			"sec": sec_per_round = float(kv[1])

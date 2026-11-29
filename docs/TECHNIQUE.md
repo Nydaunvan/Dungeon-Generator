@@ -821,5 +821,7 @@ Tout est un objet de niveau (`lvl.items`, champ `type`) : sauvegarde, rejeu et a
 ## Simulation d'équilibrage (`tools/sim_balance`)
 
 Génère de vrais donjons Normal (graines 1000+n), fait jouer un groupe type (Guerrier/Archer/Mage/Prêtre, évolution au niveau 5, XP réelle partagée) et mesure par niveau de donjon : niveau moyen des héros, manches par combat, part des PV du groupe perdue (combat de départ à PV pleins) et taux de défaite, pour les monstres puis le boss. Ni équipement trouvé, ni talents, ni compétences vivantes : c'est un plancher de puissance du joueur.
-`godot --headless --path . res://tools/sim_balance.tscn -- runs=30 levels=12 [coef=0.75] [late=0.5] [mult3=1.15] [bosshp=1.8] [sec=4] [party=class_a,class_b,…]`
+`godot --headless --path . res://tools/sim_balance.tscn -- runs=30 levels=12 [coef=0.6] [late=0.75] [mdmg=0.15] [mult3=1.15] [bosshp=1.8] [sec=4] [party=class_a,class_b,…]`
 Leviers exposés pour l'outil, valeurs par défaut = comportement du jeu : `Stats.LEVEL_SPELL_COEF` (bonus de sort par niveau) et `DungeonGenerator.DEPTH_LATE` (part du taux de profondeur conservée après le niveau 5).
+
+Équilibrage de la progression (2026-11-29) : `LEVEL_SPELL_COEF` 0,75 → 0,6, `DEPTH_LATE` 0,5 → 0,75, nouveau `MONSTER_DMG_DEPTH` = 0,15 (dégâts des monstres normaux ×(1 + 0,15 × niveau de donjon), via `dmgMult`). Mesuré par `sim_balance` (12 niveaux) : PV perdus par combat 2-3 % → 3-15 %, boss final 46 % → 73 % des PV du groupe. Aucune sauvegarde touchée (formules seulement, graines et placements inchangés).
