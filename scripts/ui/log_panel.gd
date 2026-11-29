@@ -429,8 +429,8 @@ func _rebuild() -> void:
 		b.position = Vector2(tx, tt)
 		b.size = Vector2(bw, _tabs_h)
 		tx += bw
-	text.position = Vector2(tl, tt + _tabs_h)
-	text.size = Vector2(tw_all, maxf(10.0, my.call(TXT_B) - tt - _tabs_h))
+	text.position = Vector2(tl, tt + _tabs_h + floorf(UiMetrics.rem(0.9)))
+	text.size = Vector2(tw_all, maxf(10.0, my.call(TXT_B) - tt - _tabs_h - floorf(UiMetrics.rem(0.9))))
 	var bx: float = mx.call(BAR_X)
 	var bt: float = my.call(BAR_T)
 	_gutter = Rect2(bx - maxf(2.0, 20.0 * k), bt, maxf(4.0, 40.0 * k), maxf(10.0, my.call(BAR_B) - bt))
