@@ -6,6 +6,15 @@ DIRS = [(0, -1), (1, 0), (0, 1), (-1, 0)]   # N E S O (comme DungeonGrid.DIRS)
 WALLN = ["N", "E", "S", "O"]
 
 
+def from_map(n, lid, name, theme):
+    """Niveau dessiné par draw.py (cartes figées dans maps.py)."""
+    from maps import MAPS
+    rows = MAPS[n]
+    L = Level(n - 1, lid, name, theme, len(rows[0]), len(rows))
+    L.g = [list(r) for r in rows]
+    return L
+
+
 class Level:
     def __init__(s, idx, lid, name, theme, w, h):
         s.idx, s.id, s.name, s.theme, s.w, s.h = idx, lid, name, theme, w, h

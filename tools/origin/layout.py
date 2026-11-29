@@ -77,8 +77,61 @@ def export(levels):
     return out
 
 
+def validate(L):
+    """Règles des cartes : salles de 3x3 à 5x5 au plus, au plus un tiers du sol en salles, tout le sol relié, obstacles contournables."""
+    floor = sum(1 for r in L.g for c in r if c not in "#S")
+    rs = L.rooms()
+    rc = sum(len(r["cells"]) for r in rs)
+    assert rc * 3 <= floor, ("trop de salles", L.name, rc, floor)
+    for r in rs:
+        assert r["rect"][2] <= 5 and r["rect"][3] <= 5 and len(r["cells"]) == r["rect"][2] * r["rect"][3], ("salle hors gabarit", L.name, r["rect"])
+    reach = L.bfs(True)
+    assert len([k for k in reach if L.at(*k) != "S"]) == floor, ("sol non relié", L.name, floor - len(reach))
+    sx, sy, _ = L.start
+    # obstacles : fosse, hache pendulaire, porte -> clé, corde et interrupteur doivent rester atteignables sans les franchir
+    blocked = {(i["x"], i["y"]) for i in L.items if i.get("type") in ("chasm", "pendulum")}
+    doors = {(d["x"], d["y"]) for d in L.doors}
+    seen = {(sx, sy)}
+    q = [(sx, sy)]
+    while q:
+        x, y = q.pop()
+        for d in DIRS:
+            n = (x + d[0], y + d[1])
+            if n in seen or L.at(*n) == "#" or n in blocked or n in doors or (L.at(*n) == "S" and n != (sx, sy)):
+                continue
+            seen.add(n)
+            q.append(n)
+    for it in L.items:
+        if it.get("type") == "key" or it.get("id", "").startswith("pend_lever"):
+            assert (it["x"], it["y"]) in seen, ("clé ou interrupteur derrière un obstacle", L.name, it["id"])
+    for it in L.items:
+        if it.get("type") == "pendulum":
+            ax = L.axis(it["x"], it["y"])
+            assert ax == it["axis"], ("hache hors couloir droit", L.name, it["id"], ax)
+            lv = next(i for i in L.items if i["id"] == it["leverId"])
+            dd = L.bfs(True, (it["x"], it["y"]))[(lv["x"], lv["y"])]
+            assert 4 <= dd <= 14, ("interrupteur trop près ou trop loin", L.name, dd)
+    dist = L.bfs(True)
+    for m in L.monsters:
+        assert dist[(m["x"], m["y"])] >= 8, ("monstre trop près du départ", L.name, m["id"], dist[(m["x"], m["y"])])
+    return rc, floor
+
+
+def link_stairs(levels):
+    """Escalier de retour de chaque niveau : arrive sur l'escalier d'avant, tourné vers la case ouverte."""
+    for i in range(1, len(levels)):
+        p = next(t for t in levels[i - 1].stairs if t["id"].endswith("fwd"))
+        dirn = next(k for k, d in enumerate(DIRS) if levels[i - 1].at(p["x"] + d[0], p["y"] + d[1]) == ".")
+        b = next(t for t in levels[i].stairs if t["id"].endswith("back"))
+        b["action"].update({"targetId": "lvl%d" % i, "targetX": p["x"], "targetY": p["y"], "targetDir": dirn})
+
+
 def main():
     levels = [levels_a.level1(), levels_a.level2(), levels_b.level3(), levels_b.level4(), levels_b.level5(), levels_c.level6(), levels_c.level7()]
+    link_stairs(levels)
+    for L in levels:
+        rc, floor = validate(L)
+        print("%-30s sol %3d, salles %3d (%d %%)" % (L.name, floor, rc, round(100 * rc / floor)))
     if "--show" in sys.argv:
         for L in levels:
             L.show()

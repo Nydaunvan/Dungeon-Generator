@@ -19,6 +19,8 @@ func _init() -> void:
 	for s in str(args.get("levels", "0,1,2,3,4,5,6")).split(","):
 		var i := int(s)
 		main.load_level(i)
+		var arr: Dictionary = main._arrival(main.level, {})   # comme à l'arrivée par un escalier : jamais sur la case de l'escalier
+		main.rig.place(main.grid, int(arr.x), int(arr.y), int(arr.dir))
 		await create_timer(3.0).timeout
 		print("L%d rig=(%d,%d) dir=%s" % [i + 1, main.rig.gx, main.rig.gy, str(main.rig.dir)])
 		root.get_viewport().get_texture().get_image().save_png("%s_l%d_start.png" % [out, i + 1])
