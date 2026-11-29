@@ -857,3 +857,5 @@ Chaîne de fabrication (rien n'est écrit à la main dans le JSON) :
 Contrôles : `tools/render_origin.gd` (captures de chaque niveau, départ et face au boss ; avec `xvfb-run` et `--rendering-driver opengl3`, donc rendu GL Compatibility). Les parties déjà commencées gardent leur configuration (stockée dans la sauvegarde) : seules les nouvelles parties du Donjon d'Origine passent à sept niveaux. Ce qui reste tiré au sort pendant la partie : les jets de combat et les épreuves de pièges.
 
 Captures du README : `tools/shots_readme.gd` (accueil, niveaux du Donjon d'Origine, combats ; `xvfb-run -a godot --path . --rendering-driver opengl3 --script res://tools/shots_readme.gd -- out=/chemin size=1600x900 only=niveau3,combat`), puis conversion en JPEG dans `docs/img/`. Rendu GL Compatibility ; le logo du README est `docs/img/logo.png` (tiré de `assets/home/logo_atlas_noir.png`).
+
+Bannières de salle (`RoomDecor._banners`) : jamais devant un creux du mur (étal du marchand, fontaine) ; une bannière tombait au milieu de l'étal du niveau 2 du Donjon d'Origine et cachait le marchand. Contrôle visuel : `tools/render_merchant.gd`.

@@ -66,6 +66,7 @@ static func add(view: LevelView, level: Dictionary, theme: String, wall_mat: Mat
 	var bases: Array = []
 	var caps: Array = []
 	var banners := {}
+	var niche: Dictionary = LevelBuilder.niche_data(DungeonGrid.new(level), level, false)      # creux des murs (fontaine, étal du marchand) : aucune bannière devant
 	var pool: RoomLightPool = null
 	if theme == "gothic":
 		pool = RoomLightPool.new()
@@ -103,7 +104,7 @@ static func add(view: LevelView, level: Dictionary, theme: String, wall_mat: Mat
 		if def.banners:
 			if not banners.has(pk):
 				banners[pk] = {0: [], 1: []}
-			_banners(rows, r.cells, inside, hs, banners[pk], plan.used)
+			_banners(rows, r.cells, inside, hs, banners[pk], plan.used, niche)
 		for pr in plan.prims:
 			if str(pr.s) == "mesh":                                  # modèle détaillé (PropMeshes)
 				var mb := Basis(Vector3.UP, float(pr.y)) * Basis.from_scale(pr.z)
@@ -391,7 +392,7 @@ static func _banner_material(theme: String, variant: int) -> Material:
 	return mat
 
 ## Bannières contre les murs des salles, sur les pans sans torche (le décor de torches pose une torche sur un pan sur deux).
-static func _banners(rows: Array, cells: Array, inside: Dictionary, hs: int, out: Dictionary, used: Dictionary = {}) -> void:
+static func _banners(rows: Array, cells: Array, inside: Dictionary, hs: int, out: Dictionary, used: Dictionary = {}, niche: Dictionary = {}) -> void:
 	var half := CELL * 0.5
 	for c in cells:
 		if (c.x + c.y) % 2 == 0:
@@ -403,6 +404,10 @@ static func _banners(rows: Array, cells: Array, inside: Dictionary, hs: int, out
 				ch = str(rows[n.y])[n.x]
 			if ch != "#" or used.has("%d,%d,%d,%d" % [c.x, c.y, d.x, d.y]):
 				continue
+			if not niche.is_empty():
+				var ni: Dictionary = (niche.niches as Dictionary).get(c, {})
+				if (not ni.is_empty() and ni.d == d) or (niche.holes as Dictionary).has("%d,%d,%d,%d" % [c.x, c.y, d.x, d.y]):
+					continue
 			if _h(c.x * 4 + d.x, c.y * 4 + d.y, hs) % 3 != 0:
 				continue
 			var nrm := Vector3(-d.x, 0, -d.y)
