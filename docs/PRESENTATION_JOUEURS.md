@@ -29,7 +29,7 @@ Vous choisissez vos classes de base : Guerrier, Archer, Roublard, Mage, Prêtre,
 ## Comment jouer
 
 - **Partie libre :** un donjon aléatoire où vous préparez l'expédition. Vous choisissez les classes du groupe, la taille du donjon (13×11 au minimum) et jusqu'à 12 modificateurs.
-- **Donjon d'Origine :** le donjon de démonstration.
+- **Donjon d'Origine :** le donjon de démonstration, sept niveaux fixes (toujours les mêmes) aux sept thèmes différents, qui présentent toutes les mécaniques du jeu.
 - **Éditeur de donjon :** il est intégré au jeu. Vous créez vos donjons, vos monstres et vos sorts, avec leur effet visuel.
 - **En ligne :** avec un compte, vous relevez des défis classés, dont le « Hardcore du mois », « sans perte » et la « graine de la semaine » (un essai par jour). Les parties classées sont vérifiées par rejeu. Vous partagez aussi vos créations.
 - **Récompenses :** titres, badges et cadres, purement cosmétiques.

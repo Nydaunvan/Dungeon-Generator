@@ -1,5 +1,5 @@
 {
- "title": "Les Catacombes Maudites de Vaelthorn",
+ "title": "Les Sept Sceaux d'Atlas Noir",
  "adminPassword": "admin123",
  "turnTimerEnabled": true,
  "turnTimerSeconds": 5,
@@ -2078,48 +2078,51 @@
  ],
  "party": [
   {
-   "id": "c1",
-   "name": "Thane",
-   "icon": "@icon:misc_shield",
    "classId": "class_warrior",
-   "force": 16,
-   "dex": 11,
    "con": 14,
+   "dex": 11,
+   "force": 16,
+   "icon": "@icon:misc_shield",
+   "id": "c1",
    "int": 7,
-   "maxStamina": 110,
    "inventorySlots": 8,
+   "maxStamina": 110,
+   "name": "Thane",
    "spellsKnown": [],
    "startEquipment": {
     "weapon": "lib_sword"
    }
   },
   {
+   "classId": "class_druid",
+   "con": 13,
+   "dex": 9,
+   "force": 9,
+   "icon": "@icon:class_druid",
    "id": "c2",
-   "name": "Sable",
-   "icon": "@icon:bow_short",
-   "classId": "class_archer",
-   "force": 10,
-   "dex": 17,
-   "con": 11,
-   "int": 8,
-   "maxStamina": 100,
+   "int": 13,
    "inventorySlots": 8,
-   "spellsKnown": [],
+   "level": 1,
+   "maxStamina": 100,
+   "name": "Sylve",
+   "spellsKnown": [
+    "spell_nature1"
+   ],
    "startEquipment": {
-    "weapon": "lib_bow"
+    "weapon": "lib_staff"
    }
   },
   {
-   "id": "c3",
-   "name": "Mira",
-   "icon": "@icon:mace_holy",
    "classId": "class_priest",
-   "force": 10,
-   "dex": 10,
    "con": 11,
+   "dex": 10,
+   "force": 10,
+   "icon": "@icon:mace_holy",
+   "id": "c3",
    "int": 15,
-   "maxStamina": 100,
    "inventorySlots": 6,
+   "maxStamina": 100,
+   "name": "Mira",
    "spellsKnown": [
     "spell_heal1"
    ],
@@ -2128,16 +2131,16 @@
    }
   },
   {
-   "id": "c4",
-   "name": "Zael",
-   "icon": "@icon:misc_crystalball",
    "classId": "class_mage",
-   "force": 8,
-   "dex": 11,
    "con": 9,
+   "dex": 11,
+   "force": 8,
+   "icon": "@icon:misc_crystalball",
+   "id": "c4",
    "int": 17,
-   "maxStamina": 95,
    "inventorySlots": 6,
+   "maxStamina": 95,
+   "name": "Zael",
    "spellsKnown": [
     "spell_arc1"
    ],
@@ -2148,562 +2151,5064 @@
  ],
  "levels": [
   {
+   "doors": [
+    {
+     "id": "door_0",
+     "locked": true,
+     "x": 20,
+     "y": 3
+    }
+   ],
    "id": "lvl1",
-   "name": "Les Caves Supérieures",
-   "theme": "stone",
-   "mapRows": [
-    "#############",
-    "#.....#.....#",
-    "#####.#.###.#",
-    "#...#.#.#.#.#",
-    "#.#.#.#.#.#.#",
-    "#.#...#.#...#",
-    "#.#####.#.###",
-    "#.......#.DS#",
-    "#############"
-   ],
-   "startX": 1,
-   "startY": 1,
-   "startDir": 1,
-   "stairs": [
-    {
-     "id": "st_lvl1",
-     "x": 11,
-     "y": 7,
-     "action": {
-      "type": "level",
-      "targetId": "lvl2"
-     }
-    }
-   ],
-   "doors": [
-    {
-     "id": "doorA",
-     "x": 10,
-     "y": 7,
-     "locked": true
-    }
-   ],
-   "monsters": [
-    {
-     "id": "g2",
-     "name": "Chef Gobelin",
-     "icon": "@icon:boss_troll",
-     "isBoss": true,
-     "x": 9,
-     "y": 7,
-     "force": 13,
-     "dex": 11,
-     "con": 9,
-     "resistPhys": 5,
-     "resistMagic": 0,
-     "xpReward": 26,
-     "goldReward": 14,
-     "enrageThreshold": 45,
-     "enrageBonusPct": 30,
-     "opensDoorId": "doorA",
-     "patrolRadius": 2,
-     "attackSpeed": 1.6
-    },
-    {
-     "id": "ratgroup1",
-     "name": "Rat",
-     "icon": "@icon:mon_rat",
-     "isGroup": true,
-     "groupSize": 2,
-     "x": 2,
-     "y": 7,
-     "force": 6,
-     "dex": 9,
-     "con": 4,
-     "xpReward": 8,
-     "goldReward": 3,
-     "opensDoorId": "",
-     "patrolRadius": 2,
-     "attackSpeed": 2.4
-    },
-    {
-     "id": "veilleur1",
-     "name": "Veilleur Os",
-     "icon": "@icon:mon_veilleur_os",
-     "x": 4,
-     "y": 5,
-     "force": 8,
-     "dex": 8,
-     "con": 6,
-     "xpReward": 14,
-     "goldReward": 6,
-     "opensDoorId": "",
-     "patrolRadius": 1,
-     "attackSpeed": 2.0
-    }
-   ],
    "items": [
     {
-     "id": "potion1",
-     "name": "Potion de soin",
-     "icon": "@icon:potion_heal",
-     "x": 1,
-     "y": 5,
-     "type": "potion",
-     "heal": 8
-    },
-    {
-     "id": "potion_end1",
-     "name": "Potion d'endurance",
-     "icon": "@icon:potion_endurance",
-     "x": 4,
-     "y": 7,
-     "type": "potion",
-     "staminaRestore": 15
-    },
-    {
-     "id": "trap1",
-     "name": "Pointes au sol",
-     "icon": "🔺",
-     "x": 1,
-     "y": 3,
-     "type": "trap",
-     "trapKind": "spikes",
-     "permanent": true,
-     "trapDmgMin": 2,
-     "trapDmgMax": 5
-    },
-    {
-     "id": "parchemin1",
-     "name": "Parchemin de la Boule de Feu",
-     "icon": "@icon:misc_scroll",
-     "x": 6,
-     "y": 7,
-     "type": "scroll",
-     "spellId": "spell_fire1"
-    },
-    {
-     "id": "epee1",
-     "name": "Épée courte",
-     "icon": "@icon:sword_short",
-     "x": 9,
-     "y": 1,
-     "type": "weapon",
-     "weaponType": "sword",
-     "bonusAtkMin": 2,
-     "bonusAtkMax": 3
-    },
-    {
-     "id": "casque1",
-     "name": "Casque en cuir",
-     "icon": "@icon:helm_cap",
-     "x": 11,
-     "y": 3,
-     "type": "armor",
-     "slot": "head",
-     "bonusHp": 5
-    },
-    {
-     "id": "trap2",
-     "name": "Fléchettes dissimulées",
-     "icon": "🎯",
-     "x": 10,
-     "y": 5,
-     "type": "trap",
-     "trapKind": "dart",
-     "permanent": true,
-     "trapDmgMin": 2,
-     "trapDmgMax": 4
-    },
-    {
-     "id": "trap6",
-     "name": "Fosse dissimulée",
-     "icon": "🕳️",
-     "x": 7,
-     "y": 4,
-     "type": "trap",
-     "trapKind": "pit",
-     "permanent": true,
-     "trapDmgMin": 2,
-     "trapDmgMax": 4
-    },
-    {
-     "id": "trap7",
-     "name": "Rune de flammes",
-     "icon": "🔥",
-     "x": 3,
-     "y": 7,
-     "type": "trap",
-     "trapKind": "rune",
-     "permanent": true,
-     "trapDmgMin": 2,
-     "trapDmgMax": 4
-    }
-   ]
-  },
-  {
-   "id": "lvl2",
-   "name": "La Crypte Profonde",
-   "theme": "damp",
-   "mapRows": [
-    "###############",
-    "#.....#.......#",
-    "#####.#.#####.#",
-    "#...#.#.#.....#",
-    "#.#.#.#.#.#####",
-    "#.#...#.#...#S#",
-    "#.#####.###.#D#",
-    "#.......#.....#",
-    "###############"
-   ],
-   "startX": 1,
-   "startY": 1,
-   "startDir": 1,
-   "stairs": [
-    {
-     "id": "st_lvl2",
-     "x": 13,
-     "y": 5,
-     "action": {
-      "type": "level",
-      "targetId": "lvl3"
-     }
-    }
-   ],
-   "doors": [
-    {
-     "id": "doorB",
-     "x": 13,
-     "y": 6,
-     "locked": true
-    }
-   ],
-   "travelingMerchant": {
-    "x": 3,
-    "y": 7,
-    "patrolRadius": 2,
-    "lootSlotCount": 6,
-    "lootItemIds": []
-   },
-   "monsters": [
-    {
-     "id": "g3",
-     "name": "Golem de pierre",
-     "icon": "@icon:boss_golem",
-     "isBoss": true,
-     "x": 11,
-     "y": 3,
-     "force": 16,
-     "dex": 5,
-     "con": 14,
-     "resistPhys": 20,
-     "resistMagic": 0,
-     "xpReward": 38,
-     "goldReward": 20,
-     "enrageThreshold": 50,
-     "enrageBonusPct": 30,
-     "opensDoorId": "doorB",
-     "patrolRadius": 1,
-     "attackSpeed": 1.4
-    },
-    {
-     "id": "g4",
-     "name": "Homme-lézard",
-     "icon": "@icon:mon_lizardman",
-     "x": 1,
-     "y": 5,
-     "force": 11,
-     "dex": 11,
-     "con": 8,
-     "xpReward": 22,
-     "goldReward": 10,
-     "opensDoorId": "",
-     "patrolRadius": 2,
-     "attackSpeed": 1.8
-    },
-    {
-     "id": "g4b",
-     "name": "Homme-lézard",
-     "icon": "@icon:mon_lizardman",
-     "x": 5,
-     "y": 7,
-     "force": 11,
-     "dex": 11,
-     "con": 8,
-     "xpReward": 22,
-     "goldReward": 10,
-     "opensDoorId": "",
-     "patrolRadius": 2,
-     "attackSpeed": 1.8
-    },
-    {
-     "id": "fossoyeur1",
-     "name": "Fossoyeur sans visage",
-     "icon": "@icon:mon_fossoyeur",
-     "x": 7,
-     "y": 3,
-     "force": 10,
-     "dex": 9,
-     "con": 9,
-     "xpReward": 24,
-     "goldReward": 11,
-     "opensDoorId": "",
-     "patrolRadius": 1,
-     "attackSpeed": 1.9
-    },
-    {
-     "id": "cercueil1",
-     "name": "Porte-Cercueil",
-     "icon": "@icon:mon_porte_cercueil",
-     "x": 10,
-     "y": 1,
-     "force": 13,
-     "dex": 5,
-     "con": 12,
-     "xpReward": 26,
-     "goldReward": 12,
-     "opensDoorId": "",
-     "patrolRadius": 1,
-     "attackSpeed": 2.4
-    }
-   ],
-   "items": [
-    {
-     "id": "fontaine1",
-     "name": "Fontaine",
      "icon": "@icon:misc_fountain",
-     "x": 5,
-     "y": 3,
-     "type": "fountain"
+     "id": "fountain_0",
+     "name": "Fontaine de vie",
+     "type": "fountain",
+     "x": 11,
+     "y": 1
     },
     {
-     "id": "trap5",
-     "name": "Fléchettes dissimulées",
-     "icon": "🎯",
-     "x": 7,
-     "y": 7,
-     "type": "trap",
-     "trapKind": "dart",
-     "permanent": true,
-     "trapDmgMin": 2,
-     "trapDmgMax": 5
+     "heal": 12,
+     "icon": "@icon:potion_heal",
+     "id": "pot_0_a",
+     "name": "Potion de soin",
+     "type": "potion",
+     "x": 14,
+     "y": 5
     },
     {
-     "id": "trap3",
-     "name": "Vapeurs toxiques",
-     "icon": "☠️",
-     "x": 9,
-     "y": 5,
-     "type": "trap",
-     "trapKind": "gas",
-     "permanent": true,
-     "trapDmgMin": 3,
-     "trapDmgMax": 6
-    },
-    {
-     "id": "bottes1",
-     "name": "Bottes de la crypte",
-     "icon": "@icon:boots_dark",
-     "x": 13,
-     "y": 7,
-     "type": "armor",
-     "slot": "feet",
-     "bonusHp": 3
-    },
-    {
-     "id": "trap8",
-     "name": "Fosse dissimulée",
-     "icon": "🕳️",
-     "x": 3,
-     "y": 7,
-     "type": "trap",
-     "trapKind": "pit",
-     "permanent": true,
-     "trapDmgMin": 3,
-     "trapDmgMax": 5
-    }
-   ]
-  },
-  {
-   "id": "lvl3",
-   "name": "Le Sanctuaire Interdit",
-   "theme": "ruins",
-   "mapRows": [
-    "#############",
-    "#S..D.......#",
-    "###########.#",
-    "#.....#.....#",
-    "#.###.#.#####",
-    "#.#.#.#.....#",
-    "#.#.#.#####.#",
-    "#...#.......#",
-    "#############"
-   ],
-   "startX": 1,
-   "startY": 7,
-   "startDir": 0,
-   "stairs": [
-    {
-     "id": "st_lvl3",
+     "icon": "@icon:potion_endurance",
+     "id": "pot_0_b",
+     "name": "Potion d'endurance",
+     "staminaRestore": 18,
+     "type": "potion",
      "x": 1,
-     "y": 1,
-     "action": {
-      "type": "victory"
-     }
+     "y": 12
+    },
+    {
+     "icon": "🔺",
+     "id": "trap_0_a",
+     "name": "Pointes au sol",
+     "permanent": true,
+     "trapDmgMax": 5,
+     "trapDmgMin": 2,
+     "trapKind": "spikes",
+     "type": "trap",
+     "x": 10,
+     "y": 7
+    },
+    {
+     "icon": "🎯",
+     "id": "trap_0_b",
+     "name": "Fléchettes dissimulées",
+     "permanent": true,
+     "trapDmgMax": 5,
+     "trapDmgMin": 2,
+     "trapKind": "dart",
+     "type": "trap",
+     "x": 7,
+     "y": 10
+    },
+    {
+     "icon": "☠️",
+     "id": "trap_0_c",
+     "name": "Vapeurs toxiques",
+     "permanent": true,
+     "trapDmgMax": 5,
+     "trapDmgMin": 2,
+     "trapKind": "gas",
+     "type": "trap",
+     "x": 15,
+     "y": 12
+    },
+    {
+     "icon": "@icon:misc_key",
+     "id": "key_0",
+     "name": "Clé du niveau 1",
+     "opensDoorId": "door_0",
+     "type": "key",
+     "x": 5,
+     "y": 12
+    },
+    {
+     "bonusAtkMax": 4,
+     "bonusAtkMin": 3,
+     "icon": "@icon:spr_112",
+     "id": "wp_0",
+     "name": "Épée dentelée",
+     "perks": [
+      {
+       "id": "dodge",
+       "value": 3
+      }
+     ],
+     "rarity": "uncommon",
+     "type": "weapon",
+     "weaponType": "sword",
+     "x": 2,
+     "y": 6
+    },
+    {
+     "bonusAtkMax": 4,
+     "bonusAtkMin": 2,
+     "bonusDex": 1,
+     "icon": "@icon:spr_33",
+     "id": "ar_0",
+     "name": "Plastron doré",
+     "slot": "body",
+     "type": "armor",
+     "x": 4,
+     "y": 1
+    },
+    {
+     "bonusAtkMax": 6,
+     "bonusAtkMin": 3,
+     "bonusDex": 2,
+     "bonusForce": 3,
+     "icon": "@icon:spr_52",
+     "id": "jw_0",
+     "name": "Collier de crocs",
+     "perks": [
+      {
+       "id": "gold",
+       "value": 6
+      }
+     ],
+     "rarity": "uncommon",
+     "type": "jewelry",
+     "x": 13,
+     "y": 1
+    },
+    {
+     "icon": "@icon:misc_scroll",
+     "id": "scroll_0",
+     "name": "Parchemin",
+     "spellId": "spell_fire1",
+     "type": "scroll",
+     "x": 3,
+     "y": 9
+    },
+    {
+     "contents": [
+      {
+       "bonusAtkMax": 4,
+       "bonusAtkMin": 3,
+       "bonusCon": 2,
+       "icon": "@icon:spr_117",
+       "id": "chest_0_a_0",
+       "name": "Hache de bûcheron sanglée",
+       "perks": [
+        {
+         "id": "spell",
+         "value": 11
+        }
+       ],
+       "rarity": "rare",
+       "type": "weapon",
+       "weaponType": "axe",
+       "x": 25,
+       "y": 1
+      },
+      {
+       "heal": 10,
+       "icon": "@icon:potion_heal",
+       "id": "chest_0_a_1",
+       "name": "Potion de soin",
+       "type": "potion",
+       "x": 25,
+       "y": 1
+      }
+     ],
+     "gold": 22,
+     "icon": "@icon:chest",
+     "id": "chest_0_a",
+     "name": "Coffre",
+     "type": "chest",
+     "wall": "N",
+     "x": 25,
+     "y": 1
+    },
+    {
+     "contents": [
+      {
+       "bonusAtkMax": 5,
+       "bonusAtkMin": 3,
+       "icon": "@icon:spr_154",
+       "id": "chest_0_b_0",
+       "name": "Tablette runique",
+       "perks": [
+        {
+         "id": "crit",
+         "value": 2
+        }
+       ],
+       "rarity": "uncommon",
+       "type": "jewelry",
+       "x": 21,
+       "y": 4
+      },
+      {
+       "icon": "@icon:potion_endurance",
+       "id": "chest_0_b_1",
+       "name": "Potion d'endurance",
+       "staminaRestore": 15,
+       "type": "potion",
+       "x": 21,
+       "y": 4
+      }
+     ],
+     "gold": 18,
+     "icon": "@icon:chest",
+     "id": "chest_0_b",
+     "name": "Coffre",
+     "type": "chest",
+     "wall": "S",
+     "x": 21,
+     "y": 4
+    },
+    {
+     "contents": [
+      {
+       "heal": 10,
+       "icon": "@icon:potion_heal",
+       "id": "mech_0_0_chest_0",
+       "name": "Potion de soin",
+       "type": "potion",
+       "x": 8,
+       "y": 13
+      },
+      {
+       "bonusAtkMax": 8,
+       "bonusAtkMin": 3,
+       "bonusDex": 2,
+       "bonusForce": 3,
+       "icon": "@icon:spr_128",
+       "id": "mech_0_0_chest_1",
+       "name": "Heaume à cornes et visière",
+       "perks": [
+        {
+         "id": "thorns",
+         "value": 7
+        }
+       ],
+       "rarity": "rare",
+       "slot": "head",
+       "type": "armor",
+       "x": 8,
+       "y": 13
+      }
+     ],
+     "gold": 24,
+     "icon": "@icon:chest",
+     "id": "mech_0_0_chest",
+     "name": "Coffre dissimulé",
+     "startHidden": true,
+     "type": "chest",
+     "wall": "O",
+     "x": 8,
+     "y": 13
+    },
+    {
+     "color": 0,
+     "group": "mg_0_0",
+     "icon": "@icon:misc_lever",
+     "id": "mech_0_0_0",
+     "name": "Levier ou vanne",
+     "order": 1,
+     "style": "lever",
+     "type": "switch",
+     "x": 8,
+     "y": 9
+    },
+    {
+     "color": 2,
+     "group": "mg_0_0",
+     "icon": "@icon:misc_lever",
+     "id": "mech_0_0_1",
+     "name": "Levier ou vanne",
+     "order": 2,
+     "style": "lever",
+     "type": "switch",
+     "x": 13,
+     "y": 9
+    },
+    {
+     "color": 4,
+     "group": "mg_0_0",
+     "icon": "@icon:misc_lever",
+     "id": "mech_0_0_2",
+     "name": "Levier ou vanne",
+     "order": 3,
+     "style": "lever",
+     "switchRevealItemId": "mech_0_0_chest",
+     "type": "switch",
+     "x": 13,
+     "y": 13
+    },
+    {
+     "hintGroup": "mg_0_0",
+     "icon": "📜",
+     "id": "mech_0_0_plaque",
+     "name": "Plaque gravée",
+     "text": "",
+     "type": "inscription",
+     "x": 10,
+     "y": 13
+    },
+    {
+     "heal": 10,
+     "icon": "@icon:potion_heal",
+     "id": "loot_0_0",
+     "name": "Potion de soin",
+     "startHidden": true,
+     "type": "potion",
+     "x": 1,
+     "y": 1
+    },
+    {
+     "bonusAtkMax": 4,
+     "bonusAtkMin": 3,
+     "bonusCon": 3,
+     "icon": "@icon:spr_15",
+     "id": "loot_0_1",
+     "name": "Dague venimeuse",
+     "perks": [
+      {
+       "id": "dodge",
+       "value": 3
+      }
+     ],
+     "rarity": "uncommon",
+     "startHidden": true,
+     "type": "weapon",
+     "weaponType": "dagger",
+     "x": 1,
+     "y": 1
+    },
+    {
+     "bonusAtkMax": 7,
+     "bonusAtkMin": 4,
+     "bonusDex": 3,
+     "icon": "@icon:spr_117",
+     "id": "loot_boss_0",
+     "name": "Hache de bûcheron sanglée",
+     "perks": [
+      {
+       "id": "crit",
+       "value": 7
+      }
+     ],
+     "rarity": "rare",
+     "startHidden": true,
+     "type": "weapon",
+     "weaponType": "axe",
+     "x": 1,
+     "y": 1
+    },
+    {
+     "icon": "@icon:misc_key",
+     "id": "key_exit_0",
+     "name": "Clé de l'arche",
+     "opensDoorId": "st_0_fwd",
+     "startHidden": true,
+     "type": "key",
+     "x": 1,
+     "y": 1
     }
    ],
-   "doors": [
-    {
-     "id": "doorC",
-     "x": 4,
-     "y": 1,
-     "locked": true
-    }
+   "mapRows": [
+    "###########################",
+    "#....###.......######.....#",
+    "#..............######.....#",
+    "#....###............D.....#",
+    "##.#####.......######.....#",
+    "##.#####.......############",
+    "##.#######.################",
+    "##.#######.################",
+    "#.....####.################",
+    "#.....##......#############",
+    "#.............###.......###",
+    "#.....##......###.......###",
+    "#.....##................###",
+    "########......###........S#",
+    "#################.......###",
+    "#################.......###",
+    "#################.......###",
+    "###########################",
+    "###########################"
    ],
    "monsters": [
     {
-     "id": "z1",
-     "name": "Zombie",
-     "icon": "@icon:mon_zombie",
-     "x": 5,
-     "y": 3,
-     "force": 12,
-     "dex": 6,
-     "con": 10,
-     "xpReward": 24,
-     "goldReward": 12,
+     "abilityChance": 0,
+     "abilitySpellId": "",
+     "attackSpeed": 2.2,
+     "con": 5,
+     "dex": 5,
+     "enrageBonusPct": 0,
+     "enrageThreshold": 0,
+     "force": 7,
+     "goldReward": 3,
+     "groupSize": 2,
+     "icon": "@icon:mon_rampant_suture",
+     "id": "mon_0_0",
+     "isGroup": true,
+     "name": "Rampant Suturé",
      "opensDoorId": "",
-     "patrolRadius": 2,
-     "attackSpeed": 2.2
+     "patrolRadius": 4,
+     "resistMagic": 0,
+     "resistPhys": 0,
+     "resists": {
+      "fire": -10,
+      "holy": -27,
+      "phys": 22,
+      "shadow": 22
+     },
+     "speed": 11,
+     "x": 12,
+     "xpReward": 8,
+     "y": 4
     },
     {
-     "id": "z2",
-     "name": "Zombie",
-     "icon": "@icon:mon_zombie",
-     "x": 9,
-     "y": 7,
-     "force": 12,
-     "dex": 6,
-     "con": 10,
-     "xpReward": 24,
-     "goldReward": 12,
+     "abilityChance": 0,
+     "abilitySpellId": "",
+     "attackSpeed": 2.4,
+     "con": 7,
+     "dex": 8,
+     "enrageBonusPct": 21,
+     "enrageThreshold": 46,
+     "force": 6,
+     "goldReward": 4,
+     "groupSize": 0,
+     "hitStatus": "poison",
+     "hitStatusChance": 30,
+     "hitStatusDuration": 3,
+     "hitStatusLook": "",
+     "hitStatusPower": 2,
+     "icon": "@icon:mon_porc_cadavre",
+     "id": "mon_0_1",
+     "isGroup": false,
+     "lootChance": 70,
+     "lootItemId": "loot_0_0",
+     "name": "Porc-Cadavre",
      "opensDoorId": "",
-     "patrolRadius": 2,
-     "attackSpeed": 2.2
+     "patrolRadius": 5,
+     "resistMagic": 0,
+     "resistPhys": 0,
+     "resists": {
+      "fire": -19,
+      "holy": -33,
+      "phys": 20,
+      "shadow": 30
+     },
+     "speed": 13,
+     "x": 11,
+     "xpReward": 10,
+     "y": 12
     },
     {
-     "id": "veuve1",
-     "name": "Veuve des Cryptes",
-     "icon": "@icon:mon_veuve",
-     "x": 7,
-     "y": 3,
-     "force": 11,
-     "dex": 10,
-     "con": 8,
-     "xpReward": 28,
-     "goldReward": 14,
+     "abilityChance": 0,
+     "abilitySpellId": "",
+     "attackSpeed": 1.8,
+     "con": 4,
+     "dex": 7,
+     "enrageBonusPct": 0,
+     "enrageThreshold": 0,
+     "force": 8,
+     "goldReward": 3,
+     "groupSize": 0,
+     "icon": "@icon:mon_mange_main",
+     "id": "mon_0_2",
+     "isGroup": false,
+     "lootChance": 70,
+     "lootItemId": "loot_0_1",
+     "name": "Mange-Main",
      "opensDoorId": "",
-     "patrolRadius": 1,
-     "attackSpeed": 1.8
+     "patrolRadius": 4,
+     "resistMagic": 0,
+     "resistPhys": 0,
+     "resists": {
+      "fire": -20,
+      "holy": -26,
+      "phys": 13,
+      "shadow": 23
+     },
+     "speed": 15,
+     "x": 3,
+     "xpReward": 9,
+     "y": 11
     },
     {
-     "id": "boss1",
-     "name": "Seigneur Ossuaire",
-     "icon": "@icon:boss_lich",
+     "abilityChance": 0,
+     "abilitySpellId": "",
+     "attackSpeed": 2,
+     "con": 6,
+     "dex": 8,
+     "enrageBonusPct": 0,
+     "enrageThreshold": 0,
+     "force": 9,
+     "goldReward": 4,
+     "groupSize": 0,
+     "icon": "@icon:mon_crane_murmure",
+     "id": "mon_0_3",
+     "isGroup": false,
+     "name": "Crâne-Murmure",
+     "opensDoorId": "",
+     "patrolRadius": 3,
+     "resistMagic": 0,
+     "resistPhys": 33,
+     "resists": {
+      "holy": -44,
+      "phys": 33,
+      "shadow": 45
+     },
+     "speed": 18,
+     "x": 23,
+     "xpReward": 10,
+     "y": 3
+    },
+    {
+     "abilityChance": 36,
+     "abilitySpellId": "spell_warrior1",
+     "attackSpeed": 2.6,
+     "con": 18,
+     "dex": 18,
+     "dmgMult": 1.1,
+     "enrageBonusPct": 30,
+     "enrageThreshold": 45,
+     "force": 24,
+     "goldReward": 39,
+     "hitStatus": "stun",
+     "hitStatusChance": 45,
+     "hitStatusDuration": 1,
+     "hitStatusLook": "",
+     "hitStatusPower": 2,
+     "hpMult": 1.8,
+     "icon": "@icon:boss_roi_pierres",
+     "id": "boss_0",
      "isBoss": true,
-     "x": 5,
-     "y": 1,
-     "force": 20,
-     "dex": 10,
-     "con": 16,
-     "resistPhys": 15,
-     "resistMagic": 10,
-     "xpReward": 60,
-     "goldReward": 40,
-     "enrageThreshold": 40,
-     "enrageBonusPct": 35,
-     "opensDoorId": "doorC",
+     "lootChance": 100,
+     "lootChance2": 100,
+     "lootItemId": "loot_boss_0",
+     "lootItemId2": "key_exit_0",
+     "name": "👑 Roi Sous les Pierres",
+     "opensDoorId": "",
      "patrolRadius": 2,
-     "attackSpeed": 1.5
+     "resistMagic": 16,
+     "resistPhys": 0,
+     "resists": {
+      "ice": -22,
+      "phys": 45,
+      "shadow": -25
+     },
+     "speed": 10,
+     "x": 20,
+     "xpReward": 78,
+     "y": 13
     }
    ],
+   "name": "Les Caves Supérieures",
+   "roomStyles": {
+    "1,1": "cellier",
+    "1,8": "bibliotheque",
+    "8,1": "armes",
+    "8,9": "ruine"
+   },
+   "stairs": [
+    {
+     "action": {
+      "targetId": "lvl2",
+      "type": "level"
+     },
+     "id": "st_0_fwd",
+     "locked": true,
+     "x": 25,
+     "y": 13
+    }
+   ],
+   "startDir": 1,
+   "startX": 1,
+   "startY": 1,
+   "theme": "stone"
+  },
+  {
+   "doors": [],
+   "id": "lvl2",
    "items": [
     {
-     "id": "potion2",
-     "name": "Potion de soin",
+     "heal": 12,
      "icon": "@icon:potion_heal",
-     "x": 3,
-     "y": 3,
+     "id": "pot_1_a",
+     "name": "Potion de soin",
      "type": "potion",
-     "heal": 12
+     "x": 5,
+     "y": 13
     },
     {
-     "id": "trap4",
-     "name": "Pointes au sol",
-     "icon": "🔺",
-     "x": 9,
-     "y": 5,
-     "type": "trap",
-     "trapKind": "spikes",
+     "icon": "@icon:potion_endurance",
+     "id": "pot_1_b",
+     "name": "Potion d'endurance",
+     "staminaRestore": 18,
+     "type": "potion",
+     "x": 16,
+     "y": 8
+    },
+    {
+     "heal": 12,
+     "icon": "@icon:potion_heal",
+     "id": "pot_1_c",
+     "name": "Potion de soin",
+     "type": "potion",
+     "x": 24,
+     "y": 16
+    },
+    {
+     "icon": "☠️",
+     "id": "trap_1_a",
+     "name": "Vapeurs toxiques",
      "permanent": true,
-     "trapDmgMin": 4,
-     "trapDmgMax": 8
+     "trapDmgMax": 6,
+     "trapDmgMin": 2,
+     "trapKind": "gas",
+     "type": "trap",
+     "x": 8,
+     "y": 8
     },
     {
-     "id": "parchemin2",
-     "name": "Parchemin de la Guérison de groupe",
-     "icon": "@icon:misc_scroll",
-     "x": 11,
-     "y": 7,
-     "type": "scroll",
-     "spellId": "spell_heal2"
+     "icon": "🔺",
+     "id": "trap_1_b",
+     "name": "Pointes au sol",
+     "permanent": true,
+     "trapDmgMax": 6,
+     "trapDmgMin": 2,
+     "trapKind": "spikes",
+     "type": "trap",
+     "x": 3,
+     "y": 12
     },
     {
-     "id": "amulette1",
-     "name": "Amulette ancienne",
-     "icon": "@icon:medallion_gold",
-     "x": 11,
-     "y": 3,
-     "type": "jewelry",
-     "bonusHp": 4,
-     "bonusAtkMin": 1,
-     "bonusAtkMax": 1
+     "icon": "🔥",
+     "id": "trap_1_c",
+     "name": "Rune de flammes",
+     "permanent": true,
+     "trapDmgMax": 6,
+     "trapDmgMin": 2,
+     "trapKind": "rune",
+     "type": "trap",
+     "x": 12,
+     "y": 10
     },
     {
-     "id": "legendaire1",
-     "name": "Croc du Néant",
-     "icon": "@icon:sword_black",
-     "x": 2,
-     "y": 1,
+     "bonusAtkMax": 6,
+     "bonusAtkMin": 4,
+     "icon": "@icon:spr_10",
+     "id": "wp_1",
+     "name": "Marteau de guerre",
+     "perks": [
+      {
+       "id": "crit",
+       "value": 3
+      }
+     ],
+     "rarity": "uncommon",
      "type": "weapon",
-     "weaponType": "sword",
+     "weaponType": "mace",
+     "x": 6,
+     "y": 7
+    },
+    {
+     "bonusForce": 2,
+     "bonusHp": 10,
+     "icon": "@icon:spr_136",
+     "id": "ar_1",
+     "name": "Bottes d'acier lacées",
+     "perks": [
+      {
+       "id": "gold",
+       "value": 6
+      }
+     ],
+     "rarity": "uncommon",
+     "slot": "feet",
+     "type": "armor",
+     "x": 20,
+     "y": 6
+    },
+    {
+     "bonusInt": 2,
+     "bonusSpellDmg": 5,
+     "icon": "@icon:spr_43",
+     "id": "jw_1",
+     "name": "Anneau ailé vert",
+     "perks": [
+      {
+       "id": "spell",
+       "value": 11
+      }
+     ],
+     "rarity": "rare",
+     "type": "jewelry",
+     "x": 15,
+     "y": 5
+    },
+    {
+     "icon": "@icon:misc_scroll",
+     "id": "scroll_1",
+     "name": "Parchemin",
+     "spellId": "spell_frost1",
+     "type": "scroll",
+     "x": 1,
+     "y": 10
+    },
+    {
+     "contents": [
+      {
+       "bonusSpellDmg": 5,
+       "icon": "@icon:spr_161",
+       "id": "chest_1_a_0",
+       "name": "Gants de cuir usés",
+       "perks": [
+        {
+         "id": "spell",
+         "value": 9
+        }
+       ],
+       "rarity": "rare",
+       "slot": "hands",
+       "type": "armor",
+       "x": 24,
+       "y": 2
+      },
+      {
+       "heal": 14,
+       "icon": "@icon:potion_heal",
+       "id": "chest_1_a_1",
+       "name": "Potion de soin",
+       "type": "potion",
+       "x": 24,
+       "y": 2
+      }
+     ],
+     "gold": 30,
+     "icon": "@icon:chest",
+     "id": "chest_1_a",
+     "name": "Coffre",
+     "type": "chest",
+     "wall": "N",
+     "x": 24,
+     "y": 2
+    },
+    {
+     "axis": "ew",
+     "icon": "🪓",
+     "id": "pend_1",
+     "leverId": "pend_lever_1",
+     "name": "Hache pendulaire",
+     "permanent": true,
+     "trapDmgMax": 6,
+     "trapDmgMin": 2,
+     "type": "pendulum",
+     "x": 16,
+     "y": 15
+    },
+    {
+     "icon": "@icon:misc_lever",
+     "id": "pend_lever_1",
+     "name": "Interrupteur de contrepoids",
+     "switchDisarmsId": "pend_1",
+     "type": "switch",
+     "x": 13,
+     "y": 17
+    },
+    {
+     "contents": [
+      {
+       "heal": 14,
+       "icon": "@icon:potion_heal",
+       "id": "mech_1_0_chest_0",
+       "name": "Potion de soin",
+       "type": "potion",
+       "x": 1,
+       "y": 6
+      },
+      {
+       "icon": "@icon:potion_endurance",
+       "id": "mech_1_0_chest_1",
+       "name": "Potion d'endurance",
+       "staminaRestore": 20,
+       "type": "potion",
+       "x": 1,
+       "y": 6
+      }
+     ],
+     "gold": 28,
+     "icon": "@icon:chest",
+     "id": "mech_1_0_chest",
+     "name": "Coffre dissimulé",
+     "startHidden": true,
+     "type": "chest",
+     "wall": "O",
+     "x": 1,
+     "y": 6
+    },
+    {
+     "burnTicks": 44,
+     "group": "mg_1_0",
+     "icon": "🔥",
+     "id": "mech_1_0_0",
+     "name": "Brasero I",
+     "order": 0,
+     "type": "brazier",
+     "x": 10,
+     "y": 4
+    },
+    {
+     "burnTicks": 44,
+     "group": "mg_1_0",
+     "icon": "🔥",
+     "id": "mech_1_0_1",
+     "name": "Brasero II",
+     "order": 0,
+     "type": "brazier",
+     "x": 16,
+     "y": 4
+    },
+    {
+     "burnTicks": 44,
+     "group": "mg_1_0",
+     "icon": "🔥",
+     "id": "mech_1_0_2",
+     "name": "Brasero III",
+     "order": 0,
+     "switchRevealItemId": "mech_1_0_chest",
+     "type": "brazier",
+     "x": 13,
+     "y": 8
+    },
+    {
+     "hintGroup": "mg_1_0",
+     "icon": "📜",
+     "id": "mech_1_0_plaque",
+     "name": "Plaque gravée",
+     "text": "",
+     "type": "inscription",
+     "x": 13,
+     "y": 4
+    },
+    {
+     "contents": [
+      {
+       "heal": 14,
+       "icon": "@icon:potion_heal",
+       "id": "mech_1_1_chest_0",
+       "name": "Potion de soin",
+       "type": "potion",
+       "x": 20,
+       "y": 2
+      }
+     ],
+     "gold": 34,
+     "icon": "@icon:chest",
+     "id": "mech_1_1_chest",
+     "name": "Coffre dissimulé",
+     "startHidden": true,
+     "type": "chest",
+     "wall": "N",
+     "x": 20,
+     "y": 2
+    },
+    {
+     "icon": "⛓️",
+     "id": "mech_1_1",
+     "name": "Prisonnier en cage",
+     "needKey": true,
+     "rewardGold": 30,
+     "switchRevealItemId": "mech_1_1_chest",
+     "text": "Merci ! Ils cachent un butin non loin d'ici : cherchez ce qui n'est pas à sa place.",
+     "type": "prisoner",
+     "wall": "S",
+     "x": 5,
+     "y": 17
+    },
+    {
+     "icon": "@icon:misc_key",
+     "id": "mech_1_1_key",
+     "name": "Clé de la cage",
+     "opensDoorId": "mech_1_1",
+     "type": "key",
+     "x": 6,
+     "y": 10
+    },
+    {
+     "bonusCon": 3,
+     "bonusHp": 12,
+     "icon": "@icon:spr_155",
+     "id": "loot_1_0",
+     "name": "Torque d'or tressé",
+     "perks": [
+      {
+       "id": "crit",
+       "value": 7
+      }
+     ],
+     "rarity": "rare",
+     "startHidden": true,
+     "type": "jewelry",
+     "x": 1,
+     "y": 17
+    },
+    {
+     "icon": "@icon:potion_endurance",
+     "id": "loot_1_1",
+     "name": "Potion d'endurance",
+     "staminaRestore": 20,
+     "startHidden": true,
+     "type": "potion",
+     "x": 1,
+     "y": 17
+    },
+    {
+     "bonusAtkMax": 10,
+     "bonusAtkMin": 7,
+     "bonusForce": 2,
+     "bonusSpeed": 1,
+     "icon": "@icon:spr_130",
+     "id": "loot_boss_1",
+     "name": "Cape rapiécée du vagabond",
+     "perks": [
+      {
+       "id": "crit",
+       "value": 8
+      }
+     ],
+     "rarity": "rare",
+     "slot": "body",
+     "startHidden": true,
+     "type": "armor",
+     "x": 1,
+     "y": 17
+    },
+    {
+     "icon": "@icon:misc_key",
+     "id": "key_exit_1",
+     "name": "Clé de l'arche",
+     "opensDoorId": "st_1_fwd",
+     "startHidden": true,
+     "type": "key",
+     "x": 1,
+     "y": 17
+    }
+   ],
+   "mapRows": [
+    "###########################",
+    "###########################",
+    "####################.....##",
+    "####################.....##",
+    "##########...............##",
+    "##########.......###.....##",
+    "#......###.......###.....##",
+    "#......###.......##########",
+    "#................##########",
+    "#......#####.#########S####",
+    "#......#####.#########.####",
+    "###.########.#########.####",
+    "###.########.######.......#",
+    "#.....##......#####.......#",
+    "#.....##......#####.......#",
+    "#.........................#",
+    "#.....##......#####.......#",
+    "#S....##......#####.......#",
+    "###########################"
+   ],
+   "monsters": [
+    {
+     "abilityChance": 0,
+     "abilitySpellId": "",
+     "attackSpeed": 2.2,
+     "con": 8,
+     "dex": 9,
+     "dmgMult": 1.15,
+     "enrageBonusPct": 0,
+     "enrageThreshold": 0,
+     "force": 10,
+     "goldReward": 7,
+     "groupSize": 0,
+     "hitStatus": "stun",
+     "hitStatusChance": 25,
+     "hitStatusDuration": 1,
+     "hitStatusLook": "",
+     "hitStatusPower": 2,
+     "icon": "@icon:mon_crache_os",
+     "id": "mon_1_0",
+     "isGroup": false,
+     "name": "Crache-Os",
+     "opensDoorId": "",
+     "patrolRadius": 4,
+     "resistMagic": 26,
+     "resistPhys": 0,
+     "resists": {
+      "fire": -25,
+      "holy": -17,
+      "phys": 29,
+      "shadow": 16
+     },
+     "speed": 13,
+     "x": 4,
+     "xpReward": 15,
+     "y": 8
+    },
+    {
+     "abilityChance": 0,
+     "abilitySpellId": "",
+     "attackSpeed": 2,
+     "con": 10,
+     "dex": 11,
+     "dmgMult": 1.15,
+     "enrageBonusPct": 25,
+     "enrageThreshold": 40,
+     "force": 11,
+     "goldReward": 8,
+     "groupSize": 0,
+     "hitStatus": "stun",
+     "hitStatusChance": 20,
+     "hitStatusDuration": 1,
+     "hitStatusLook": "",
+     "hitStatusPower": 2,
+     "icon": "@icon:mon_veilleur_os",
+     "id": "mon_1_1",
+     "isGroup": false,
+     "lootChance": 70,
+     "lootItemId": "loot_1_0",
+     "name": "Veilleur Os",
+     "opensDoorId": "",
+     "patrolRadius": 4,
+     "resistMagic": 0,
+     "resistPhys": 0,
+     "resists": {
+      "holy": -41,
+      "phys": 29,
+      "shadow": 42
+     },
+     "speed": 16,
+     "x": 22,
+     "xpReward": 18,
+     "y": 4
+    },
+    {
+     "abilityChance": 0,
+     "abilitySpellId": "",
+     "attackSpeed": 2.3,
+     "con": 10,
+     "dex": 11,
+     "dmgMult": 1.15,
+     "enrageBonusPct": 0,
+     "enrageThreshold": 0,
+     "force": 13,
+     "goldReward": 8,
+     "groupSize": 2,
+     "hitStatus": "poison",
+     "hitStatusChance": 40,
+     "hitStatusDuration": 3,
+     "hitStatusLook": "",
+     "hitStatusPower": 2,
+     "icon": "@icon:mon_nourrice_putride",
+     "id": "mon_1_2",
+     "isGroup": true,
+     "name": "Nourrice Putride",
+     "opensDoorId": "",
+     "patrolRadius": 4,
+     "resistMagic": 0,
+     "resistPhys": 0,
+     "resists": {
+      "fire": -24,
+      "holy": -31,
+      "phys": 14,
+      "shadow": 30
+     },
+     "speed": 13,
+     "x": 4,
+     "xpReward": 19,
+     "y": 14
+    },
+    {
+     "abilityChance": 0,
+     "abilitySpellId": "",
+     "attackSpeed": 1.9,
+     "con": 6,
+     "dex": 9,
+     "dmgMult": 1.15,
+     "enrageBonusPct": 0,
+     "enrageThreshold": 0,
+     "force": 9,
+     "goldReward": 6,
+     "groupSize": 0,
+     "icon": "@icon:mon_mange_main",
+     "id": "mon_1_3",
+     "isGroup": false,
+     "lootChance": 70,
+     "lootItemId": "loot_1_1",
+     "name": "Mange-Main",
+     "opensDoorId": "",
+     "patrolRadius": 3,
+     "resistMagic": 0,
+     "resistPhys": 0,
+     "resists": {
+      "fire": -28,
+      "holy": -30,
+      "phys": 17,
+      "shadow": 23
+     },
+     "speed": 15,
+     "x": 16,
+     "xpReward": 13,
+     "y": 7
+    },
+    {
+     "abilityChance": 44,
+     "abilitySpellId": "spell_nature2",
+     "attackSpeed": 2.5,
+     "con": 31,
+     "dex": 18,
+     "dmgMult": 1.1,
+     "enrageBonusPct": 28,
+     "enrageThreshold": 40,
+     "force": 28,
+     "goldReward": 59,
+     "hitStatus": "lifedrain",
+     "hitStatusChance": 45,
+     "hitStatusDuration": 3,
+     "hitStatusLook": "",
+     "hitStatusPower": 2,
+     "hpMult": 1.8,
+     "icon": "@icon:boss_mere_des_vers",
+     "id": "boss_1",
+     "isBoss": true,
+     "lootChance": 100,
+     "lootChance2": 100,
+     "lootItemId": "loot_boss_1",
+     "lootItemId2": "key_exit_1",
+     "name": "👑 Mère des Vers",
+     "opensDoorId": "",
+     "patrolRadius": 2,
+     "resistMagic": 11,
+     "resistPhys": 20,
+     "resists": {
+      "fire": -41,
+      "holy": -10,
+      "nature": 51,
+      "phys": 42
+     },
+     "speed": 9,
+     "x": 22,
+     "xpReward": 110,
+     "y": 15
+    }
+   ],
+   "name": "La Crypte Profonde",
+   "roomStyles": {
+    "1,13": "commune",
+    "1,6": "humide",
+    "10,4": "cellier",
+    "20,2": "autel"
+   },
+   "stairs": [
+    {
+     "action": {
+      "targetId": "lvl3",
+      "type": "level"
+     },
+     "id": "st_1_fwd",
+     "locked": true,
+     "x": 22,
+     "y": 9
+    },
+    {
+     "action": {
+      "targetDir": 3,
+      "targetId": "lvl1",
+      "targetX": 25,
+      "targetY": 13,
+      "type": "level"
+     },
+     "id": "st_1_back",
+     "x": 1,
+     "y": 17
+    }
+   ],
+   "startDir": 1,
+   "startX": 1,
+   "startY": 17,
+   "theme": "damp",
+   "travelingMerchant": {
+    "lootItemIds": [
+     "lib_balanced_sword",
+     "lib_light_plate",
+     "lib_swift_boots",
+     "lib_haste_ring",
+     "lib_light_dagger",
+     "lib_apprentice_robe"
+    ],
+    "lootSlotCount": 6,
+    "patrolRadius": 0,
+    "x": 10,
+    "y": 17
+   }
+  },
+  {
+   "doors": [],
+   "id": "lvl3",
+   "items": [
+    {
+     "icon": "@icon:misc_fountain",
+     "id": "fountain_2",
+     "name": "Fontaine de vie",
+     "type": "fountain",
+     "x": 3,
+     "y": 2
+    },
+    {
+     "heal": 12,
+     "icon": "@icon:potion_heal",
+     "id": "pot_2_a",
+     "name": "Potion de soin",
+     "type": "potion",
+     "x": 5,
+     "y": 6
+    },
+    {
+     "icon": "@icon:potion_endurance",
+     "id": "pot_2_b",
+     "name": "Potion d'endurance",
+     "staminaRestore": 18,
+     "type": "potion",
+     "x": 14,
+     "y": 16
+    },
+    {
+     "heal": 12,
+     "icon": "@icon:potion_heal",
+     "id": "pot_2_c",
+     "name": "Potion de soin",
+     "type": "potion",
+     "x": 24,
+     "y": 16
+    },
+    {
+     "icon": "🔥",
+     "id": "trap_2_a",
+     "name": "Rune de flammes",
+     "permanent": true,
+     "trapDmgMax": 7,
+     "trapDmgMin": 3,
+     "trapKind": "rune",
+     "type": "trap",
+     "x": 7,
+     "y": 4
+    },
+    {
+     "icon": "🕳️",
+     "id": "trap_2_b",
+     "name": "Fosse dissimulée",
+     "permanent": true,
+     "trapDmgMax": 7,
+     "trapDmgMin": 3,
+     "trapKind": "pit",
+     "type": "trap",
+     "x": 12,
+     "y": 8
+    },
+    {
+     "icon": "🎯",
+     "id": "trap_2_c",
+     "name": "Fléchettes dissimulées",
+     "permanent": true,
+     "trapDmgMax": 7,
+     "trapDmgMin": 3,
+     "trapKind": "dart",
+     "type": "trap",
+     "x": 3,
+     "y": 9
+    },
+    {
+     "bonusAtkMax": 9,
      "bonusAtkMin": 5,
-     "bonusAtkMax": 8,
+     "bonusDex": 3,
+     "bonusInt": 4,
+     "icon": "@icon:spr_19",
+     "id": "wp_2",
+     "name": "Bâton d'os",
+     "perks": [
+      {
+       "id": "spell",
+       "value": 9
+      }
+     ],
+     "rarity": "rare",
+     "type": "weapon",
+     "weaponType": "staff",
+     "x": 17,
+     "y": 6
+    },
+    {
+     "bonusAtkMax": 9,
+     "bonusAtkMin": 6,
+     "bonusForce": 3,
+     "icon": "@icon:spr_134",
+     "id": "ar_2",
+     "name": "Chasuble pourpre à gorgerin d'or",
+     "perks": [
+      {
+       "id": "gold",
+       "value": 6
+      }
+     ],
+     "rarity": "uncommon",
+     "slot": "body",
+     "type": "armor",
+     "x": 1,
+     "y": 16
+    },
+    {
+     "bonusSpellDmg": 7,
+     "icon": "@icon:spr_45",
+     "id": "jw_2",
+     "name": "Anneau serti d'émeraudes",
+     "perks": [
+      {
+       "id": "lifesteal",
+       "value": 4
+      }
+     ],
+     "rarity": "rare",
+     "type": "jewelry",
+     "x": 10,
+     "y": 16
+    },
+    {
+     "icon": "@icon:misc_scroll",
+     "id": "scroll_2",
+     "name": "Parchemin",
+     "spellId": "spell_nature1",
+     "type": "scroll",
+     "x": 24,
+     "y": 4
+    },
+    {
+     "contents": [
+      {
+       "bonusAtkMax": 12,
+       "bonusAtkMin": 6,
+       "icon": "@icon:spr_14",
+       "id": "chest_2_a_0",
+       "name": "Dague courbe",
+       "perks": [
+        {
+         "id": "execute",
+         "value": 30
+        },
+        {
+         "id": "gold",
+         "value": 6
+        }
+       ],
+       "rarity": "epic",
+       "type": "weapon",
+       "weaponType": "dagger",
+       "x": 5,
+       "y": 16
+      },
+      {
+       "heal": 18,
+       "icon": "@icon:potion_heal",
+       "id": "chest_2_a_1",
+       "name": "Potion de soin",
+       "type": "potion",
+       "x": 5,
+       "y": 16
+      }
+     ],
+     "gold": 36,
+     "icon": "@icon:chest",
+     "id": "chest_2_a",
+     "name": "Coffre",
+     "type": "chest",
+     "wall": "S",
+     "x": 5,
+     "y": 16
+    },
+    {
+     "contents": [
+      {
+       "heal": 18,
+       "icon": "@icon:potion_heal",
+       "id": "mech_2_0_chest_0",
+       "name": "Potion de soin",
+       "type": "potion",
+       "x": 1,
+       "y": 2
+      },
+      {
+       "bonusAtkMax": 14,
+       "bonusAtkMin": 9,
+       "bonusForce": 3,
+       "icon": "@icon:spr_56",
+       "id": "mech_2_0_chest_1",
+       "name": "Bracelet d'or",
+       "perks": [
+        {
+         "id": "bleed",
+         "value": 16
+        },
+        {
+         "id": "dodge",
+         "value": 2
+        }
+       ],
+       "rarity": "epic",
+       "resists": {
+        "ice": 14
+       },
+       "type": "jewelry",
+       "x": 1,
+       "y": 2
+      }
+     ],
+     "gold": 38,
+     "icon": "@icon:chest",
+     "id": "mech_2_0_chest",
+     "name": "Coffre dissimulé",
+     "startHidden": true,
+     "type": "chest",
+     "wall": "O",
+     "x": 1,
+     "y": 2
+    },
+    {
+     "group": "mg_2_0",
+     "icon": "🔔",
+     "id": "mech_2_0_0",
+     "name": "Cloche",
+     "order": 1,
+     "pitch": 1,
+     "type": "bell",
+     "x": 8,
+     "y": 1
+    },
+    {
+     "group": "mg_2_0",
+     "icon": "🔔",
+     "id": "mech_2_0_1",
+     "name": "Cloche",
+     "order": 2,
+     "pitch": 0,
+     "type": "bell",
+     "x": 17,
+     "y": 1
+    },
+    {
+     "group": "mg_2_0",
+     "icon": "🔔",
+     "id": "mech_2_0_2",
+     "name": "Cloche",
+     "order": 3,
+     "pitch": 2,
+     "switchRevealItemId": "mech_2_0_chest",
+     "type": "bell",
+     "x": 12,
+     "y": 6
+    },
+    {
+     "hintGroup": "mg_2_0",
+     "icon": "📜",
+     "id": "mech_2_0_plaque",
+     "name": "Plaque gravée",
+     "text": "",
+     "type": "inscription",
+     "x": 14,
+     "y": 1
+    },
+    {
+     "contents": [
+      {
+       "heal": 18,
+       "icon": "@icon:potion_heal",
+       "id": "mech_2_1_chest_0",
+       "name": "Potion de soin",
+       "type": "potion",
+       "x": 15,
+       "y": 16
+      },
+      {
+       "bonusCon": 4,
+       "bonusForce": 3,
+       "bonusHp": 17,
+       "bonusSpeed": 1,
+       "icon": "@icon:spr_37",
+       "id": "mech_2_1_chest_1",
+       "name": "Bottes fourrées dorées",
+       "perks": [
+        {
+         "id": "crit",
+         "value": 7
+        }
+       ],
+       "rarity": "rare",
+       "slot": "feet",
+       "type": "armor",
+       "x": 15,
+       "y": 16
+      }
+     ],
+     "gold": 40,
+     "icon": "@icon:chest",
+     "id": "mech_2_1_chest",
+     "name": "Coffre dissimulé",
+     "startHidden": true,
+     "type": "chest",
+     "wall": "S",
+     "x": 15,
+     "y": 16
+    },
+    {
+     "crackForce": 52,
+     "icon": "🧱",
+     "id": "mech_2_1",
+     "name": "Mur fissuré",
+     "switchRevealItemId": "mech_2_1_chest",
+     "trapDmgMax": 4,
+     "trapDmgMin": 1,
+     "type": "crack",
+     "wall": "S",
+     "x": 3,
+     "y": 17
+    },
+    {
+     "icon": "🕳️",
+     "id": "mech_2_2",
+     "name": "Fosse à franchir",
+     "needKey": true,
+     "trapDmgMax": 7,
+     "trapDmgMin": 3,
+     "type": "chasm",
+     "x": 17,
+     "y": 14
+    },
+    {
+     "icon": "@icon:misc_key",
+     "id": "mech_2_2_rope",
+     "name": "Corde et grappin",
+     "opensDoorId": "mech_2_2",
+     "type": "key",
+     "x": 1,
+     "y": 13
+    },
+    {
+     "bonusInt": 4,
+     "bonusSpellDmg": 7,
+     "icon": "@icon:spr_136",
+     "id": "loot_2_0",
+     "name": "Bottes d'acier lacées",
+     "perks": [
+      {
+       "id": "spell",
+       "value": 9
+      }
+     ],
+     "rarity": "rare",
+     "slot": "feet",
+     "startHidden": true,
+     "type": "armor",
+     "x": 25,
+     "y": 1
+    },
+    {
+     "heal": 18,
+     "icon": "@icon:potion_heal",
+     "id": "loot_2_1",
+     "name": "Potion de soin",
+     "startHidden": true,
+     "type": "potion",
+     "x": 25,
+     "y": 1
+    },
+    {
+     "bonusForce": 5,
+     "bonusHp": 24,
+     "icon": "@icon:spr_49",
+     "id": "loot_boss_2",
+     "name": "Médaillon de bronze",
+     "perks": [
+      {
+       "id": "execute",
+       "value": 29
+      },
+      {
+       "id": "crit",
+       "value": 2
+      }
+     ],
+     "rarity": "epic",
+     "resists": {
+      "ice": 14
+     },
+     "startHidden": true,
+     "type": "jewelry",
+     "x": 25,
+     "y": 1
+    },
+    {
+     "icon": "@icon:misc_key",
+     "id": "key_exit_2",
+     "name": "Clé de l'arche",
+     "opensDoorId": "st_2_fwd",
+     "startHidden": true,
+     "type": "key",
+     "x": 25,
+     "y": 1
+    }
+   ],
+   "mapRows": [
+    "###########################",
+    "########..........###....S#",
+    "#.....##..................#",
+    "#.....##..........###.....#",
+    "#.................###.....#",
+    "#.....##..........#########",
+    "#.....##..........#########",
+    "###.########.##############",
+    "###.########.#########S####",
+    "###.########.#########.####",
+    "###.#####.......######.####",
+    "#......##.......###.......#",
+    "#......##.......###.......#",
+    "#...............###.......#",
+    "#......##.................#",
+    "#......##.......###.......#",
+    "#......##.......###.......#",
+    "###.###############.......#",
+    "###########################"
+   ],
+   "monsters": [
+    {
+     "abilityChance": 0,
+     "abilitySpellId": "",
+     "attackSpeed": 2.1,
+     "con": 10,
+     "dex": 12,
+     "dmgMult": 1.3,
+     "enrageBonusPct": 24,
+     "enrageThreshold": 42,
+     "force": 15,
+     "goldReward": 10,
+     "groupSize": 0,
+     "hitStatus": "lifedrain",
+     "hitStatusChance": 30,
+     "hitStatusDuration": 3,
+     "hitStatusLook": "",
+     "hitStatusPower": 2,
+     "icon": "@icon:mon_moine_decharne",
+     "id": "mon_2_0",
+     "isGroup": false,
+     "lootChance": 70,
+     "lootItemId": "loot_2_0",
+     "name": "Moine Décharné",
+     "opensDoorId": "",
+     "patrolRadius": 5,
+     "resistMagic": 0,
+     "resistPhys": 10,
+     "resists": {
+      "holy": -44,
+      "phys": 29,
+      "shadow": 41
+     },
+     "speed": 15,
+     "x": 14,
+     "xpReward": 23,
+     "y": 4
+    },
+    {
+     "abilityChance": 0,
+     "abilitySpellId": "",
+     "attackSpeed": 1.7,
+     "con": 9,
+     "dex": 12,
+     "dmgMult": 1.3,
+     "enrageBonusPct": 0,
+     "enrageThreshold": 0,
+     "force": 15,
+     "goldReward": 10,
+     "groupSize": 2,
+     "hitStatus": "slow",
+     "hitStatusChance": 35,
+     "hitStatusDuration": 2,
+     "hitStatusLook": "",
+     "hitStatusPower": 2,
+     "icon": "@icon:mon_chien_ossuaire",
+     "id": "mon_2_1",
+     "isGroup": true,
+     "name": "Chien d'Ossuaire",
+     "opensDoorId": "",
+     "patrolRadius": 5,
+     "resistMagic": 0,
+     "resistPhys": 0,
+     "resists": {
+      "holy": -34,
+      "phys": 18,
+      "shadow": 43
+     },
+     "speed": 15,
+     "x": 4,
+     "xpReward": 22,
+     "y": 14
+    },
+    {
+     "abilityChance": 0,
+     "abilitySpellId": "",
+     "attackSpeed": 2.4,
+     "con": 10,
+     "dex": 14,
+     "dmgMult": 1.3,
+     "enrageBonusPct": 0,
+     "enrageThreshold": 0,
+     "force": 14,
+     "goldReward": 11,
+     "groupSize": 0,
+     "hitStatus": "poison",
+     "hitStatusChance": 40,
+     "hitStatusDuration": 3,
+     "hitStatusLook": "",
+     "hitStatusPower": 2,
+     "icon": "@icon:mon_porte_pustules",
+     "id": "mon_2_2",
+     "isGroup": false,
+     "lootChance": 70,
+     "lootItemId": "loot_2_1",
+     "name": "Porte-Pustules",
+     "opensDoorId": "",
+     "patrolRadius": 4,
+     "resistMagic": 0,
+     "resistPhys": 0,
+     "resists": {
+      "fire": -29,
+      "holy": -32,
+      "phys": 23,
+      "shadow": 25
+     },
+     "speed": 11,
+     "x": 12,
+     "xpReward": 23,
+     "y": 12
+    },
+    {
+     "abilityChance": 0,
+     "abilitySpellId": "",
+     "attackSpeed": 1.9,
+     "con": 8,
+     "dex": 14,
+     "dmgMult": 1.3,
+     "enrageBonusPct": 0,
+     "enrageThreshold": 0,
+     "force": 13,
+     "goldReward": 10,
+     "groupSize": 0,
+     "hitStatus": "poison",
+     "hitStatusChance": 40,
+     "hitStatusDuration": 3,
+     "hitStatusLook": "",
+     "hitStatusPower": 2,
+     "icon": "@icon:mon_veuve",
+     "id": "mon_2_3",
+     "isGroup": false,
+     "name": "Veuve des Cryptes",
+     "opensDoorId": "",
+     "patrolRadius": 4,
+     "resistMagic": 0,
+     "resistPhys": 0,
+     "resists": {
+      "fire": -33,
+      "holy": -32,
+      "nature": 14,
+      "shadow": 30
+     },
+     "speed": 13,
+     "x": 4,
+     "xpReward": 21,
+     "y": 5
+    },
+    {
+     "abilityChance": 36,
+     "abilitySpellId": "spell_warlock2",
+     "attackSpeed": 2.4,
+     "con": 37,
+     "dex": 20,
+     "dmgMult": 1.1,
+     "enrageBonusPct": 35,
+     "enrageThreshold": 50,
+     "force": 28,
+     "goldReward": 71,
+     "hitStatus": "slow",
+     "hitStatusChance": 50,
+     "hitStatusDuration": 3,
+     "hitStatusLook": "",
+     "hitStatusPower": 2,
+     "hpMult": 1.8,
+     "icon": "@icon:boss_matriarche_sutures",
+     "id": "boss_2",
+     "isBoss": true,
+     "lootChance": 100,
+     "lootChance2": 100,
+     "lootItemId": "loot_boss_2",
+     "lootItemId2": "key_exit_2",
+     "name": "👑 Matriarche des Sutures",
+     "opensDoorId": "",
+     "patrolRadius": 2,
+     "resistMagic": 14,
+     "resistPhys": 0,
+     "resists": {
+      "fire": -36,
+      "holy": -35,
+      "phys": 28,
+      "shadow": 50
+     },
+     "speed": 9,
+     "x": 22,
+     "xpReward": 130,
+     "y": 14
+    }
+   ],
+   "name": "Les Ruines Oubliées",
+   "roomStyles": {
+    "1,11": "cellier",
+    "1,2": "autel",
+    "21,1": "ruine",
+    "8,1": "ruine",
+    "9,10": "commune"
+   },
+   "stairs": [
+    {
+     "action": {
+      "targetId": "lvl4",
+      "type": "level"
+     },
+     "id": "st_2_fwd",
+     "locked": true,
+     "x": 22,
+     "y": 8
+    },
+    {
+     "action": {
+      "targetDir": 2,
+      "targetId": "lvl2",
+      "targetX": 22,
+      "targetY": 9,
+      "type": "level"
+     },
+     "id": "st_2_back",
+     "x": 25,
+     "y": 1
+    }
+   ],
+   "startDir": 2,
+   "startX": 25,
+   "startY": 1,
+   "theme": "ruins"
+  },
+  {
+   "doors": [],
+   "id": "lvl4",
+   "items": [
+    {
+     "heal": 20,
+     "icon": "@icon:potion_heal",
+     "id": "pot_3_a",
+     "name": "Potion de soin",
+     "type": "potion",
+     "x": 8,
+     "y": 11
+    },
+    {
+     "icon": "@icon:potion_endurance",
+     "id": "pot_3_b",
+     "name": "Potion d'endurance",
+     "staminaRestore": 27,
+     "type": "potion",
+     "x": 26,
+     "y": 6
+    },
+    {
+     "heal": 20,
+     "icon": "@icon:potion_heal",
+     "id": "pot_3_c",
+     "name": "Potion de soin",
+     "type": "potion",
+     "x": 17,
+     "y": 13
+    },
+    {
+     "icon": "🕳️",
+     "id": "trap_3_a",
+     "name": "Fosse dissimulée",
+     "permanent": true,
+     "trapDmgMax": 8,
+     "trapDmgMin": 4,
+     "trapKind": "pit",
+     "type": "trap",
+     "x": 12,
+     "y": 6
+    },
+    {
+     "icon": "☠️",
+     "id": "trap_3_b",
+     "name": "Vapeurs toxiques",
+     "permanent": true,
+     "trapDmgMax": 8,
+     "trapDmgMin": 4,
+     "trapKind": "gas",
+     "type": "trap",
+     "x": 7,
+     "y": 11
+    },
+    {
+     "icon": "🎯",
+     "id": "trap_3_c",
+     "name": "Fléchettes dissimulées",
+     "permanent": true,
+     "trapDmgMax": 8,
+     "trapDmgMin": 4,
+     "trapKind": "dart",
+     "type": "trap",
+     "x": 24,
+     "y": 8
+    },
+    {
+     "icon": "🔺",
+     "id": "trap_3_d",
+     "name": "Pointes au sol",
+     "permanent": true,
+     "trapDmgMax": 8,
+     "trapDmgMin": 4,
+     "trapKind": "spikes",
+     "type": "trap",
+     "x": 14,
+     "y": 15
+    },
+    {
+     "bonusAtkMax": 12,
+     "bonusAtkMin": 7,
+     "bonusCon": 3,
+     "icon": "@icon:spr_125",
+     "id": "wp_3",
+     "name": "Arc-harpe doré",
+     "perks": [
+      {
+       "id": "lifesteal",
+       "value": 3
+      }
+     ],
+     "rarity": "rare",
+     "type": "weapon",
+     "weaponType": "bow",
+     "x": 5,
+     "y": 5
+    },
+    {
+     "bonusAtkMax": 14,
+     "bonusAtkMin": 11,
+     "bonusSpeed": 1,
+     "icon": "@icon:spr_132",
+     "id": "ar_3",
+     "name": "Cagoule sombre au diadème lunaire",
+     "perks": [
+      {
+       "id": "bleed",
+       "value": 25
+      },
+      {
+       "id": "dodge",
+       "value": 4
+      }
+     ],
+     "rarity": "epic",
+     "resists": {
+      "phys": 11
+     },
+     "slot": "head",
+     "type": "armor",
+     "x": 27,
+     "y": 6
+    },
+    {
+     "bonusInt": 4,
+     "bonusSpeed": 1,
+     "bonusSpellDmg": 9,
+     "icon": "@icon:spr_145",
+     "id": "jw_3",
+     "name": "Anneau de crâne",
+     "perks": [
+      {
+       "id": "spell",
+       "value": 7
+      }
+     ],
+     "rarity": "rare",
+     "type": "jewelry",
+     "x": 15,
+     "y": 4
+    },
+    {
+     "icon": "@icon:misc_scroll",
+     "id": "scroll_3",
+     "name": "Parchemin",
+     "spellId": "spell_holy1",
+     "type": "scroll",
+     "x": 2,
+     "y": 13
+    },
+    {
+     "contents": [
+      {
+       "bonusAtkMax": 15,
+       "bonusAtkMin": 9,
+       "bonusCon": 3,
+       "icon": "@icon:spr_10",
+       "id": "chest_3_a_0",
+       "name": "Marteau de guerre",
+       "perks": [
+        {
+         "id": "lifesteal",
+         "value": 10
+        },
+        {
+         "id": "crit",
+         "value": 2
+        }
+       ],
+       "rarity": "epic",
+       "type": "weapon",
+       "weaponType": "mace",
+       "x": 1,
+       "y": 17
+      },
+      {
+       "heal": 22,
+       "icon": "@icon:potion_heal",
+       "id": "chest_3_a_1",
+       "name": "Potion de soin",
+       "type": "potion",
+       "x": 1,
+       "y": 17
+      },
+      {
+       "icon": "@icon:potion_endurance",
+       "id": "chest_3_a_2",
+       "name": "Potion d'endurance",
+       "staminaRestore": 30,
+       "type": "potion",
+       "x": 1,
+       "y": 17
+      }
+     ],
+     "gold": 44,
+     "icon": "@icon:chest",
+     "id": "chest_3_a",
+     "name": "Coffre",
+     "type": "chest",
+     "wall": "S",
+     "x": 1,
+     "y": 17
+    },
+    {
+     "contents": [
+      {
+       "bonusInt": 3,
+       "bonusSpellDmg": 12,
+       "icon": "@icon:spr_30",
+       "id": "chest_3_b_0",
+       "name": "Tunique de voyageur",
+       "perks": [
+        {
+         "id": "lifesteal",
+         "value": 7
+        },
+        {
+         "id": "dodge",
+         "value": 3
+        }
+       ],
+       "rarity": "epic",
+       "resists": {
+        "ice": 11
+       },
+       "slot": "body",
+       "type": "armor",
+       "x": 4,
+       "y": 17
+      }
+     ],
+     "gold": 40,
+     "icon": "@icon:chest",
+     "id": "chest_3_b",
+     "name": "Coffre",
+     "type": "chest",
+     "wall": "S",
+     "x": 4,
+     "y": 17
+    },
+    {
+     "contents": [
+      {
+       "heal": 22,
+       "icon": "@icon:potion_heal",
+       "id": "mech_3_0_chest_0",
+       "name": "Potion de soin",
+       "type": "potion",
+       "x": 9,
+       "y": 1
+      },
+      {
+       "bonusCon": 3,
+       "bonusForce": 3,
+       "bonusHp": 26,
+       "icon": "@icon:spr_144",
+       "id": "mech_3_0_chest_1",
+       "name": "Anneau de fer à améthyste",
+       "perks": [
+        {
+         "id": "execute",
+         "value": 20
+        },
+        {
+         "id": "crit",
+         "value": 3
+        }
+       ],
+       "rarity": "epic",
+       "resists": {
+        "phys": 13
+       },
+       "type": "jewelry",
+       "x": 9,
+       "y": 1
+      }
+     ],
+     "gold": 46,
+     "icon": "@icon:chest",
+     "id": "mech_3_0_chest",
+     "name": "Coffre dissimulé",
+     "startHidden": true,
+     "type": "chest",
+     "wall": "N",
+     "x": 9,
+     "y": 1
+    },
+    {
+     "group": "mg_3_0",
+     "icon": "📖",
+     "id": "mech_3_0_0",
+     "name": "Page I",
+     "order": 0,
+     "text": "« …quand les flammes veillent, la pierre cède… »",
+     "type": "tome",
+     "x": 1,
+     "y": 9
+    },
+    {
+     "group": "mg_3_0",
+     "icon": "📖",
+     "id": "mech_3_0_1",
+     "name": "Page II",
+     "order": 0,
+     "text": "« …mais seul celui qui a lu chaque page… »",
+     "type": "tome",
+     "x": 27,
+     "y": 1
+    },
+    {
+     "group": "mg_3_0",
+     "icon": "📖",
+     "id": "mech_3_0_2",
+     "name": "Page III",
+     "order": 0,
+     "switchRevealItemId": "mech_3_0_chest",
+     "text": "« …trouvera ce que les anciens ont caché. »",
+     "type": "tome",
+     "x": 6,
+     "y": 17
+    },
+    {
+     "contents": [
+      {
+       "heal": 22,
+       "icon": "@icon:potion_heal",
+       "id": "mech_3_1_chest_0",
+       "name": "Potion de soin",
+       "type": "potion",
+       "x": 19,
+       "y": 6
+      },
+      {
+       "bonusAtkMax": 19,
+       "bonusAtkMin": 15,
+       "icon": "@icon:spr_126",
+       "id": "mech_3_1_chest_1",
+       "legendary": true,
+       "legendaryPerk": "last_stand",
+       "legendaryValue": 1,
+       "name": "Croc du Néant",
+       "perks": [
+        {
+         "id": "last_stand",
+         "value": 1
+        }
+       ],
+       "rarity": "legendary",
+       "type": "weapon",
+       "weaponType": "sword",
+       "x": 19,
+       "y": 6
+      }
+     ],
+     "gold": 48,
+     "icon": "@icon:chest",
+     "id": "mech_3_1_chest",
+     "name": "Coffre dissimulé",
+     "startHidden": true,
+     "type": "chest",
+     "wall": "S",
+     "x": 19,
+     "y": 6
+    },
+    {
+     "icon": "🛐",
+     "id": "mech_3_1",
+     "name": "Autel / balance d'offrande",
+     "offerCategory": "potion",
+     "offerCount": 2,
+     "offerGold": 66,
+     "offerHealPct": 30,
+     "offerMode": "gold",
+     "style": "altar",
+     "switchRevealItemId": "mech_3_1_chest",
+     "type": "offering",
+     "x": 22,
+     "y": 1
+    },
+    {
+     "bonusAtkMax": 12,
+     "bonusAtkMin": 7,
+     "bonusDex": 3,
+     "icon": "@icon:spr_18",
+     "id": "loot_3_0",
+     "name": "Sceptre sacré",
+     "perks": [
+      {
+       "id": "crit",
+       "value": 6
+      }
+     ],
+     "rarity": "rare",
+     "startHidden": true,
+     "type": "weapon",
+     "weaponType": "staff",
+     "x": 1,
+     "y": 1
+    },
+    {
+     "icon": "@icon:potion_endurance",
+     "id": "loot_3_1",
+     "name": "Potion d'endurance",
+     "staminaRestore": 30,
+     "startHidden": true,
+     "type": "potion",
+     "x": 1,
+     "y": 1
+    },
+    {
+     "bonusInt": 5,
+     "bonusSpellDmg": 15,
+     "icon": "@icon:spr_27",
+     "id": "loot_boss_3",
      "legendary": true,
      "legendaryPerk": "lifesteal",
-     "legendaryValue": 15
+     "legendaryValue": 17,
+     "name": "Larme d'Aurore",
+     "perks": [
+      {
+       "id": "lifesteal",
+       "value": 17
+      }
+     ],
+     "rarity": "legendary",
+     "resists": {
+      "nature": 21
+     },
+     "slot": "head",
+     "startHidden": true,
+     "type": "armor",
+     "x": 1,
+     "y": 1
     },
     {
-     "id": "trap9",
-     "name": "Fosse dissimulée",
-     "icon": "🕳️",
-     "x": 3,
-     "y": 5,
-     "type": "trap",
-     "trapKind": "pit",
-     "permanent": true,
-     "trapDmgMin": 3,
-     "trapDmgMax": 5
-    },
-    {
-     "id": "trap10",
-     "name": "Rune de flammes",
-     "icon": "🔥",
-     "x": 9,
-     "y": 7,
-     "type": "trap",
-     "trapKind": "rune",
-     "permanent": true,
-     "trapDmgMin": 3,
-     "trapDmgMax": 5
+     "icon": "@icon:misc_key",
+     "id": "key_exit_3",
+     "name": "Clé de l'arche",
+     "opensDoorId": "st_3_fwd",
+     "startHidden": true,
+     "type": "key",
+     "x": 1,
+     "y": 1
     }
-   ]
+   ],
+   "mapRows": [
+    "#############################",
+    "#S....###.......###.........#",
+    "#.....###.......###.........#",
+    "#...........................#",
+    "#.....###.......###.........#",
+    "#.....######.######.........#",
+    "###.########.######.........#",
+    "###.########.###########.####",
+    "###.######........######.####",
+    "#......###........######.####",
+    "#......###........###.......#",
+    "#...........................#",
+    "#......###........###.......#",
+    "#......###........###.......#",
+    "###.##########.######.......#",
+    "#......#######.######.......#",
+    "#......#######S######.......#",
+    "#......######################",
+    "#############################"
+   ],
+   "monsters": [
+    {
+     "abilityChance": 0,
+     "abilitySpellId": "",
+     "attackSpeed": 1.9,
+     "con": 10,
+     "dex": 16,
+     "dmgMult": 1.45,
+     "enrageBonusPct": 0,
+     "enrageThreshold": 0,
+     "force": 17,
+     "goldReward": 13,
+     "groupSize": 0,
+     "hitStatus": "poison",
+     "hitStatusChance": 40,
+     "hitStatusDuration": 3,
+     "hitStatusLook": "",
+     "hitStatusPower": 3,
+     "icon": "@icon:mon_veuve",
+     "id": "mon_3_0",
+     "isGroup": false,
+     "name": "Veuve des Cryptes",
+     "opensDoorId": "",
+     "patrolRadius": 4,
+     "resistMagic": 0,
+     "resistPhys": 0,
+     "resists": {
+      "fire": -39,
+      "holy": -45,
+      "nature": 15,
+      "shadow": 40
+     },
+     "speed": 13,
+     "x": 12,
+     "xpReward": 28,
+     "y": 2
+    },
+    {
+     "abilityChance": 0,
+     "abilitySpellId": "",
+     "attackSpeed": 2.4,
+     "con": 12,
+     "dex": 16,
+     "dmgMult": 1.45,
+     "enrageBonusPct": 22,
+     "enrageThreshold": 38,
+     "force": 18,
+     "goldReward": 14,
+     "groupSize": 0,
+     "hitStatus": "poison",
+     "hitStatusChance": 40,
+     "hitStatusDuration": 3,
+     "hitStatusLook": "",
+     "hitStatusPower": 3,
+     "icon": "@icon:mon_porte_pustules",
+     "id": "mon_3_1",
+     "isGroup": false,
+     "lootChance": 70,
+     "lootItemId": "loot_3_0",
+     "name": "Porte-Pustules",
+     "opensDoorId": "",
+     "patrolRadius": 4,
+     "resistMagic": 0,
+     "resistPhys": 23,
+     "resists": {
+      "fire": -29,
+      "holy": -39,
+      "phys": 30,
+      "shadow": 21
+     },
+     "speed": 14,
+     "x": 3,
+     "xpReward": 30,
+     "y": 11
+    },
+    {
+     "abilityChance": 0,
+     "abilitySpellId": "",
+     "attackSpeed": 1.7,
+     "con": 11,
+     "dex": 14,
+     "dmgMult": 1.45,
+     "enrageBonusPct": 0,
+     "enrageThreshold": 0,
+     "force": 18,
+     "goldReward": 13,
+     "groupSize": 3,
+     "hitStatus": "slow",
+     "hitStatusChance": 35,
+     "hitStatusDuration": 2,
+     "hitStatusLook": "",
+     "hitStatusPower": 3,
+     "icon": "@icon:mon_chien_ossuaire",
+     "id": "mon_3_2",
+     "isGroup": true,
+     "name": "Chien d'Ossuaire",
+     "opensDoorId": "",
+     "patrolRadius": 5,
+     "resistMagic": 0,
+     "resistPhys": 0,
+     "resists": {
+      "holy": -34,
+      "phys": 22,
+      "shadow": 42
+     },
+     "speed": 13,
+     "x": 22,
+     "xpReward": 28,
+     "y": 4
+    },
+    {
+     "abilityChance": 0,
+     "abilitySpellId": "",
+     "attackSpeed": 2.3,
+     "con": 12,
+     "dex": 15,
+     "dmgMult": 1.45,
+     "enrageBonusPct": 0,
+     "enrageThreshold": 0,
+     "force": 17,
+     "goldReward": 13,
+     "groupSize": 0,
+     "hitStatus": "poison",
+     "hitStatusChance": 40,
+     "hitStatusDuration": 3,
+     "hitStatusLook": "",
+     "hitStatusPower": 3,
+     "icon": "@icon:mon_nourrice_putride",
+     "id": "mon_3_3",
+     "isGroup": false,
+     "name": "Nourrice Putride",
+     "opensDoorId": "",
+     "patrolRadius": 4,
+     "resistMagic": 0,
+     "resistPhys": 0,
+     "resists": {
+      "fire": -28,
+      "holy": -34,
+      "phys": 5,
+      "shadow": 24
+     },
+     "speed": 12,
+     "x": 14,
+     "xpReward": 29,
+     "y": 10
+    },
+    {
+     "abilityChance": 0,
+     "abilitySpellId": "",
+     "attackSpeed": 2,
+     "con": 12,
+     "dex": 15,
+     "dmgMult": 1.45,
+     "enrageBonusPct": 0,
+     "enrageThreshold": 0,
+     "force": 19,
+     "goldReward": 14,
+     "groupSize": 0,
+     "icon": "@icon:mon_veilleur_os",
+     "id": "mon_3_4",
+     "isGroup": false,
+     "lootChance": 70,
+     "lootItemId": "loot_3_1",
+     "name": "Veilleur Os",
+     "opensDoorId": "",
+     "patrolRadius": 3,
+     "resistMagic": 0,
+     "resistPhys": 0,
+     "resists": {
+      "holy": -33,
+      "phys": 30,
+      "shadow": 51
+     },
+     "speed": 11,
+     "x": 4,
+     "xpReward": 30,
+     "y": 16
+    },
+    {
+     "abilityChance": 50,
+     "abilitySpellId": "spell_holy1",
+     "attackSpeed": 2.9,
+     "con": 46,
+     "dex": 26,
+     "dmgMult": 1.1,
+     "enrageBonusPct": 30,
+     "enrageThreshold": 45,
+     "force": 39,
+     "goldReward": 99,
+     "hitStatus": "burn",
+     "hitStatusChance": 45,
+     "hitStatusDuration": 3,
+     "hitStatusLook": "",
+     "hitStatusPower": 3,
+     "hpMult": 1.8,
+     "icon": "@icon:boss_abbe_mille_plaies",
+     "id": "boss_3",
+     "isBoss": true,
+     "lootChance": 100,
+     "lootChance2": 100,
+     "lootItemId": "loot_boss_3",
+     "lootItemId2": "key_exit_3",
+     "name": "👑 Abbé des Mille Plaies",
+     "opensDoorId": "",
+     "patrolRadius": 3,
+     "resistMagic": 12,
+     "resistPhys": 20,
+     "resists": {
+      "fire": -35,
+      "holy": 45,
+      "phys": 29,
+      "shadow": -31
+     },
+     "speed": 10,
+     "x": 24,
+     "xpReward": 176,
+     "y": 13
+    }
+   ],
+   "name": "Le Temple des Murmures",
+   "roomStyles": {
+    "1,1": "commune",
+    "1,9": "bibliotheque",
+    "10,8": "armes",
+    "19,1": "autel",
+    "9,1": "humide"
+   },
+   "stairs": [
+    {
+     "action": {
+      "targetId": "lvl5",
+      "type": "level"
+     },
+     "id": "st_3_fwd",
+     "locked": true,
+     "x": 14,
+     "y": 16
+    },
+    {
+     "action": {
+      "targetDir": 2,
+      "targetId": "lvl3",
+      "targetX": 22,
+      "targetY": 8,
+      "type": "level"
+     },
+     "id": "st_3_back",
+     "x": 1,
+     "y": 1
+    }
+   ],
+   "startDir": 1,
+   "startX": 1,
+   "startY": 1,
+   "theme": "temple"
+  },
+  {
+   "doors": [],
+   "id": "lvl5",
+   "items": [
+    {
+     "icon": "@icon:misc_fountain",
+     "id": "fountain_4",
+     "name": "Fontaine de vie",
+     "type": "fountain",
+     "x": 4,
+     "y": 1
+    },
+    {
+     "heal": 20,
+     "icon": "@icon:potion_heal",
+     "id": "pot_4_a",
+     "name": "Potion de soin",
+     "type": "potion",
+     "x": 5,
+     "y": 12
+    },
+    {
+     "icon": "@icon:potion_endurance",
+     "id": "pot_4_b",
+     "name": "Potion d'endurance",
+     "staminaRestore": 27,
+     "type": "potion",
+     "x": 17,
+     "y": 7
+    },
+    {
+     "heal": 20,
+     "icon": "@icon:potion_heal",
+     "id": "pot_4_c",
+     "name": "Potion de soin",
+     "type": "potion",
+     "x": 20,
+     "y": 17
+    },
+    {
+     "icon": "🕳️",
+     "id": "trap_4_a",
+     "name": "Fosse dissimulée",
+     "permanent": true,
+     "trapDmgMax": 9,
+     "trapDmgMin": 5,
+     "trapKind": "pit",
+     "type": "trap",
+     "x": 21,
+     "y": 9
+    },
+    {
+     "icon": "🕳️",
+     "id": "trap_4_b",
+     "name": "Fosse dissimulée",
+     "permanent": true,
+     "trapDmgMax": 9,
+     "trapDmgMin": 5,
+     "trapKind": "pit",
+     "type": "trap",
+     "x": 3,
+     "y": 7
+    },
+    {
+     "icon": "🔥",
+     "id": "trap_4_c",
+     "name": "Rune de flammes",
+     "permanent": true,
+     "trapDmgMax": 9,
+     "trapDmgMin": 5,
+     "trapKind": "rune",
+     "type": "trap",
+     "x": 12,
+     "y": 3
+    },
+    {
+     "icon": "🎯",
+     "id": "trap_4_d",
+     "name": "Fléchettes dissimulées",
+     "permanent": true,
+     "trapDmgMax": 9,
+     "trapDmgMin": 5,
+     "trapKind": "dart",
+     "type": "trap",
+     "x": 17,
+     "y": 17
+    },
+    {
+     "bonusAtkMax": 17,
+     "bonusAtkMin": 9,
+     "bonusDex": 5,
+     "icon": "@icon:spr_115",
+     "id": "wp_4",
+     "name": "Hache double gravée",
+     "perks": [
+      {
+       "id": "bleed",
+       "value": 19
+      },
+      {
+       "id": "gold",
+       "value": 7
+      }
+     ],
+     "rarity": "epic",
+     "type": "weapon",
+     "weaponType": "axe",
+     "x": 25,
+     "y": 5
+    },
+    {
+     "bonusForce": 4,
+     "bonusHp": 23,
+     "bonusSpeed": 1,
+     "icon": "@icon:spr_176",
+     "id": "ar_4",
+     "name": "Gants écarlates étoilés",
+     "perks": [
+      {
+       "id": "lifesteal",
+       "value": 4
+      }
+     ],
+     "rarity": "rare",
+     "slot": "hands",
+     "type": "armor",
+     "x": 1,
+     "y": 12
+    },
+    {
+     "bonusHp": 27,
+     "icon": "@icon:spr_42",
+     "id": "jw_4",
+     "name": "Anneau saphir",
+     "perks": [
+      {
+       "id": "critdmg",
+       "value": 41
+      },
+      {
+       "id": "gold",
+       "value": 6
+      }
+     ],
+     "rarity": "epic",
+     "resists": {
+      "fire": 13
+     },
+     "type": "jewelry",
+     "x": 7,
+     "y": 1
+    },
+    {
+     "icon": "@icon:misc_scroll",
+     "id": "scroll_4",
+     "name": "Parchemin",
+     "spellId": "spell_elementalist2",
+     "type": "scroll",
+     "x": 5,
+     "y": 5
+    },
+    {
+     "contents": [
+      {
+       "bonusAtkMax": 18,
+       "bonusAtkMin": 14,
+       "icon": "@icon:spr_133",
+       "id": "chest_4_a_0",
+       "name": "Brigandine cloutée et mailles",
+       "perks": [
+        {
+         "id": "execute",
+         "value": 15
+        },
+        {
+         "id": "crit",
+         "value": 2
+        }
+       ],
+       "rarity": "epic",
+       "resists": {
+        "holy": 14
+       },
+       "slot": "body",
+       "type": "armor",
+       "x": 7,
+       "y": 5
+      },
+      {
+       "heal": 26,
+       "icon": "@icon:potion_heal",
+       "id": "chest_4_a_1",
+       "name": "Potion de soin",
+       "type": "potion",
+       "x": 7,
+       "y": 5
+      }
+     ],
+     "gold": 50,
+     "icon": "@icon:chest",
+     "id": "chest_4_a",
+     "name": "Coffre",
+     "type": "chest",
+     "wall": "S",
+     "x": 7,
+     "y": 5
+    },
+    {
+     "contents": [
+      {
+       "bonusSpellDmg": 14,
+       "icon": "@icon:spr_41",
+       "id": "chest_4_b_0",
+       "name": "Anneau rubis",
+       "perks": [
+        {
+         "id": "lifesteal",
+         "value": 11
+        },
+        {
+         "id": "dodge",
+         "value": 2
+        }
+       ],
+       "rarity": "epic",
+       "resists": {
+        "ice": 13
+       },
+       "type": "jewelry",
+       "x": 25,
+       "y": 1
+      },
+      {
+       "icon": "@icon:potion_endurance",
+       "id": "chest_4_b_1",
+       "name": "Potion d'endurance",
+       "staminaRestore": 35,
+       "type": "potion",
+       "x": 25,
+       "y": 1
+      }
+     ],
+     "gold": 52,
+     "icon": "@icon:chest",
+     "id": "chest_4_b",
+     "name": "Coffre",
+     "type": "chest",
+     "wall": "N",
+     "x": 25,
+     "y": 1
+    },
+    {
+     "contents": [
+      {
+       "heal": 26,
+       "icon": "@icon:potion_heal",
+       "id": "mech_4_0_chest_0",
+       "name": "Potion de soin",
+       "type": "potion",
+       "x": 1,
+       "y": 1
+      },
+      {
+       "bonusAtkMax": 18,
+       "bonusAtkMin": 11,
+       "bonusDex": 6,
+       "icon": "@icon:spr_123",
+       "id": "mech_4_0_chest_1",
+       "name": "Dague de jade",
+       "perks": [
+        {
+         "id": "critdmg",
+         "value": 33
+        },
+        {
+         "id": "crit",
+         "value": 2
+        }
+       ],
+       "rarity": "epic",
+       "type": "weapon",
+       "weaponType": "dagger",
+       "x": 1,
+       "y": 1
+      }
+     ],
+     "gold": 54,
+     "icon": "@icon:chest",
+     "id": "mech_4_0_chest",
+     "name": "Coffre dissimulé",
+     "startHidden": true,
+     "type": "chest",
+     "wall": "O",
+     "x": 1,
+     "y": 1
+    },
+    {
+     "group": "mg_4_0",
+     "icon": "⬇️",
+     "id": "mech_4_0_0",
+     "name": "Dalle à rune",
+     "order": 1,
+     "symbol": 2,
+     "trapDmgMax": 9,
+     "trapDmgMin": 5,
+     "type": "plate",
+     "x": 9,
+     "y": 14
+    },
+    {
+     "group": "mg_4_0",
+     "icon": "⬇️",
+     "id": "mech_4_0_1",
+     "name": "Dalle à rune",
+     "order": 2,
+     "symbol": 0,
+     "trapDmgMax": 9,
+     "trapDmgMin": 5,
+     "type": "plate",
+     "x": 16,
+     "y": 14
+    },
+    {
+     "group": "mg_4_0",
+     "icon": "⬇️",
+     "id": "mech_4_0_2",
+     "name": "Dalle à rune",
+     "order": 3,
+     "switchRevealItemId": "mech_4_0_chest",
+     "symbol": 4,
+     "trapDmgMax": 9,
+     "trapDmgMin": 5,
+     "type": "plate",
+     "x": 12,
+     "y": 19
+    },
+    {
+     "hintGroup": "mg_4_0",
+     "icon": "📜",
+     "id": "mech_4_0_plaque",
+     "name": "Plaque gravée",
+     "text": "",
+     "type": "inscription",
+     "x": 13,
+     "y": 14
+    },
+    {
+     "contents": [
+      {
+       "heal": 26,
+       "icon": "@icon:potion_heal",
+       "id": "mech_4_1_chest_0",
+       "name": "Potion de soin",
+       "type": "potion",
+       "x": 21,
+       "y": 6
+      },
+      {
+       "bonusInt": 5,
+       "bonusSpellDmg": 14,
+       "icon": "@icon:spr_137",
+       "id": "mech_4_1_chest_1",
+       "name": "Bottes dorées à fourrure",
+       "perks": [
+        {
+         "id": "lifesteal",
+         "value": 9
+        },
+        {
+         "id": "gold",
+         "value": 9
+        }
+       ],
+       "rarity": "epic",
+       "resists": {
+        "holy": 14
+       },
+       "slot": "feet",
+       "type": "armor",
+       "x": 21,
+       "y": 6
+      }
+     ],
+     "gold": 56,
+     "icon": "@icon:chest",
+     "id": "mech_4_1_chest",
+     "name": "Coffre dissimulé",
+     "startHidden": true,
+     "type": "chest",
+     "wall": "S",
+     "x": 21,
+     "y": 6
+    },
+    {
+     "facing": 0,
+     "group": "mg_4_1",
+     "icon": "🗿",
+     "id": "mech_4_1_0",
+     "name": "Gardien I",
+     "order": 0,
+     "targetFacing": 1,
+     "type": "statue",
+     "x": 10,
+     "y": 7
+    },
+    {
+     "facing": 3,
+     "group": "mg_4_1",
+     "icon": "🗿",
+     "id": "mech_4_1_1",
+     "name": "Gardien II",
+     "order": 0,
+     "targetFacing": 2,
+     "type": "statue",
+     "x": 18,
+     "y": 7
+    },
+    {
+     "facing": 1,
+     "group": "mg_4_1",
+     "icon": "🗿",
+     "id": "mech_4_1_2",
+     "name": "Gardien III",
+     "order": 0,
+     "switchRevealItemId": "mech_4_1_chest",
+     "targetFacing": 3,
+     "type": "statue",
+     "x": 14,
+     "y": 11
+    },
+    {
+     "hintGroup": "mg_4_1",
+     "icon": "📜",
+     "id": "mech_4_1_plaque",
+     "name": "Plaque gravée",
+     "text": "",
+     "type": "inscription",
+     "x": 14,
+     "y": 7
+    },
+    {
+     "bonusHp": 27,
+     "bonusSpeed": 1,
+     "icon": "@icon:spr_148",
+     "id": "loot_4_0",
+     "name": "Pendentif rubis et améthyste",
+     "perks": [
+      {
+       "id": "execute",
+       "value": 24
+      },
+      {
+       "id": "crit",
+       "value": 3
+      }
+     ],
+     "rarity": "epic",
+     "resists": {
+      "nature": 12
+     },
+     "startHidden": true,
+     "type": "jewelry",
+     "x": 1,
+     "y": 19
+    },
+    {
+     "bonusHp": 23,
+     "icon": "@icon:spr_180",
+     "id": "loot_4_1",
+     "name": "Gantelet d'or au rubis",
+     "perks": [
+      {
+       "id": "crit",
+       "value": 6
+      }
+     ],
+     "rarity": "rare",
+     "slot": "hands",
+     "startHidden": true,
+     "type": "armor",
+     "x": 1,
+     "y": 19
+    },
+    {
+     "bonusAtkMax": 20,
+     "bonusAtkMin": 17,
+     "bonusForce": 6,
+     "icon": "@icon:spr_123",
+     "id": "loot_boss_4",
+     "name": "Dague de jade",
+     "perks": [
+      {
+       "id": "bleed",
+       "value": 18
+      },
+      {
+       "id": "gold",
+       "value": 9
+      }
+     ],
+     "rarity": "epic",
+     "startHidden": true,
+     "type": "weapon",
+     "weaponType": "dagger",
+     "x": 1,
+     "y": 19
+    },
+    {
+     "icon": "@icon:misc_key",
+     "id": "key_exit_4",
+     "name": "Clé de l'arche",
+     "opensDoorId": "st_4_fwd",
+     "startHidden": true,
+     "type": "key",
+     "x": 1,
+     "y": 19
+    }
+   ],
+   "mapRows": [
+    "###########################",
+    "#.......#############.....#",
+    "#.......#############.....#",
+    "#.........................#",
+    "#.......#############.....#",
+    "#.......#############.....#",
+    "###.#################.....#",
+    "###.######.........###.####",
+    "#......###.........###.####",
+    "#......###.............####",
+    "#..................########",
+    "#......###.........########",
+    "#......######.#############",
+    "###.#########.#####......##",
+    "###.#####........##......##",
+    "#.....###........##......##",
+    "#.....###........##......S#",
+    "#........................##",
+    "#.....###........##......##",
+    "#S....###........##......##",
+    "###########################"
+   ],
+   "monsters": [
+    {
+     "abilityChance": 0,
+     "abilitySpellId": "",
+     "attackSpeed": 2.6,
+     "con": 17,
+     "dex": 16,
+     "dmgMult": 1.6,
+     "enrageBonusPct": 25,
+     "enrageThreshold": 40,
+     "force": 24,
+     "goldReward": 18,
+     "groupSize": 0,
+     "hitStatus": "stun",
+     "hitStatusChance": 20,
+     "hitStatusDuration": 1,
+     "hitStatusLook": "",
+     "hitStatusPower": 3,
+     "icon": "@icon:mon_gardien_vertebres",
+     "id": "mon_4_0",
+     "isGroup": false,
+     "lootChance": 70,
+     "lootItemId": "loot_4_0",
+     "name": "Gardien des Vertèbres",
+     "opensDoorId": "",
+     "patrolRadius": 4,
+     "resistMagic": 0,
+     "resistPhys": 0,
+     "resists": {
+      "holy": -21,
+      "phys": 35,
+      "shadow": 27
+     },
+     "speed": 16,
+     "x": 3,
+     "xpReward": 39,
+     "y": 10
+    },
+    {
+     "abilityChance": 0,
+     "abilitySpellId": "",
+     "attackSpeed": 2.5,
+     "con": 16,
+     "dex": 17,
+     "dmgMult": 1.6,
+     "enrageBonusPct": 0,
+     "enrageThreshold": 0,
+     "force": 22,
+     "goldReward": 18,
+     "groupSize": 2,
+     "hitStatus": "stun",
+     "hitStatusChance": 20,
+     "hitStatusDuration": 1,
+     "hitStatusLook": "",
+     "hitStatusPower": 3,
+     "icon": "@icon:mon_porte_cercueil",
+     "id": "mon_4_1",
+     "isGroup": true,
+     "name": "Porte-Cercueil",
+     "opensDoorId": "",
+     "patrolRadius": 4,
+     "resistMagic": 0,
+     "resistPhys": 0,
+     "resists": {
+      "fire": -15,
+      "holy": -42,
+      "phys": 27,
+      "shadow": 31
+     },
+     "speed": 12,
+     "x": 15,
+     "xpReward": 37,
+     "y": 9
+    },
+    {
+     "abilityChance": 0,
+     "abilitySpellId": "",
+     "attackSpeed": 1.9,
+     "con": 16,
+     "dex": 17,
+     "dmgMult": 1.6,
+     "enrageBonusPct": 0,
+     "enrageThreshold": 0,
+     "force": 22,
+     "goldReward": 18,
+     "groupSize": 0,
+     "hitStatus": "poison",
+     "hitStatusChance": 40,
+     "hitStatusDuration": 3,
+     "hitStatusLook": "",
+     "hitStatusPower": 3,
+     "icon": "@icon:mon_veuve",
+     "id": "mon_4_2",
+     "isGroup": false,
+     "name": "Veuve des Cryptes",
+     "opensDoorId": "",
+     "patrolRadius": 4,
+     "resistMagic": 0,
+     "resistPhys": 0,
+     "resists": {
+      "fire": -40,
+      "holy": -25,
+      "nature": 11,
+      "shadow": 25
+     },
+     "speed": 15,
+     "x": 5,
+     "xpReward": 37,
+     "y": 3
+    },
+    {
+     "abilityChance": 0,
+     "abilitySpellId": "",
+     "attackSpeed": 1.7,
+     "con": 16,
+     "dex": 18,
+     "dmgMult": 1.6,
+     "enrageBonusPct": 0,
+     "enrageThreshold": 0,
+     "force": 21,
+     "goldReward": 18,
+     "groupSize": 2,
+     "hitStatus": "slow",
+     "hitStatusChance": 35,
+     "hitStatusDuration": 2,
+     "hitStatusLook": "",
+     "hitStatusPower": 3,
+     "icon": "@icon:mon_chien_ossuaire",
+     "id": "mon_4_3",
+     "isGroup": true,
+     "name": "Chien d'Ossuaire",
+     "opensDoorId": "",
+     "patrolRadius": 5,
+     "resistMagic": 0,
+     "resistPhys": 0,
+     "resists": {
+      "holy": -41,
+      "phys": 24,
+      "shadow": 39
+     },
+     "speed": 18,
+     "x": 22,
+     "xpReward": 37,
+     "y": 4
+    },
+    {
+     "abilityChance": 0,
+     "abilitySpellId": "",
+     "attackSpeed": 2.8,
+     "con": 17,
+     "dex": 17,
+     "dmgMult": 1.6,
+     "enrageBonusPct": 0,
+     "enrageThreshold": 0,
+     "force": 24,
+     "goldReward": 19,
+     "groupSize": 0,
+     "hitStatus": "weaken",
+     "hitStatusChance": 35,
+     "hitStatusDuration": 3,
+     "hitStatusLook": "",
+     "hitStatusPower": 3,
+     "icon": "@icon:mon_fossoyeur",
+     "id": "mon_4_4",
+     "isGroup": false,
+     "lootChance": 70,
+     "lootItemId": "loot_4_1",
+     "name": "Fossoyeur sans visage",
+     "opensDoorId": "",
+     "patrolRadius": 4,
+     "resistMagic": 0,
+     "resistPhys": 27,
+     "resists": {
+      "holy": -24,
+      "phys": 10,
+      "shadow": 17
+     },
+     "speed": 11,
+     "x": 12,
+     "xpReward": 39,
+     "y": 17
+    },
+    {
+     "abilityChance": 40,
+     "abilitySpellId": "spell_fire1",
+     "attackSpeed": 3,
+     "con": 49,
+     "dex": 26,
+     "dmgMult": 1.1,
+     "enrageBonusPct": 32,
+     "enrageThreshold": 40,
+     "force": 55,
+     "goldReward": 120,
+     "hitStatus": "stun",
+     "hitStatusChance": 40,
+     "hitStatusDuration": 1,
+     "hitStatusLook": "",
+     "hitStatusPower": 3,
+     "hpMult": 1.8,
+     "icon": "@icon:boss_bourreau_cendre",
+     "id": "boss_4",
+     "isBoss": true,
+     "lootChance": 100,
+     "lootChance2": 100,
+     "lootItemId": "loot_boss_4",
+     "lootItemId2": "key_exit_4",
+     "name": "👑 Bourreau de Cendre",
+     "opensDoorId": "",
+     "patrolRadius": 2,
+     "resistMagic": 0,
+     "resistPhys": 0,
+     "resists": {
+      "fire": 49,
+      "holy": -20,
+      "ice": -32,
+      "phys": 38
+     },
+     "speed": 8,
+     "x": 22,
+     "xpReward": 213,
+     "y": 16
+    }
+   ],
+   "name": "Les Galeries de Givre",
+   "roomStyles": {
+    "1,1": "bibliotheque",
+    "1,15": "commune",
+    "1,8": "cellier",
+    "10,7": "autel",
+    "21,1": "ruine",
+    "9,14": "humide"
+   },
+   "stairs": [
+    {
+     "action": {
+      "targetId": "lvl6",
+      "type": "level"
+     },
+     "id": "st_4_fwd",
+     "locked": true,
+     "x": 25,
+     "y": 16
+    },
+    {
+     "action": {
+      "targetDir": 0,
+      "targetId": "lvl4",
+      "targetX": 14,
+      "targetY": 16,
+      "type": "level"
+     },
+     "id": "st_4_back",
+     "x": 1,
+     "y": 19
+    }
+   ],
+   "startDir": 1,
+   "startX": 1,
+   "startY": 19,
+   "theme": "ice"
+  },
+  {
+   "doors": [],
+   "id": "lvl6",
+   "items": [
+    {
+     "heal": 20,
+     "icon": "@icon:potion_heal",
+     "id": "pot_5_a",
+     "name": "Potion de soin",
+     "type": "potion",
+     "x": 16,
+     "y": 17
+    },
+    {
+     "icon": "@icon:potion_endurance",
+     "id": "pot_5_b",
+     "name": "Potion d'endurance",
+     "staminaRestore": 27,
+     "type": "potion",
+     "x": 7,
+     "y": 12
+    },
+    {
+     "heal": 20,
+     "icon": "@icon:potion_heal",
+     "id": "pot_5_c",
+     "name": "Potion de soin",
+     "type": "potion",
+     "x": 8,
+     "y": 6
+    },
+    {
+     "icon": "🕳️",
+     "id": "trap_5_a",
+     "name": "Fosse dissimulée",
+     "permanent": true,
+     "trapDmgMax": 11,
+     "trapDmgMin": 6,
+     "trapKind": "pit",
+     "type": "trap",
+     "x": 18,
+     "y": 15
+    },
+    {
+     "icon": "🕳️",
+     "id": "trap_5_b",
+     "name": "Fosse dissimulée",
+     "permanent": true,
+     "trapDmgMax": 11,
+     "trapDmgMin": 6,
+     "trapKind": "pit",
+     "type": "trap",
+     "x": 4,
+     "y": 9
+    },
+    {
+     "icon": "🔥",
+     "id": "trap_5_c",
+     "name": "Rune de flammes",
+     "permanent": true,
+     "trapDmgMax": 11,
+     "trapDmgMin": 6,
+     "trapKind": "rune",
+     "type": "trap",
+     "x": 9,
+     "y": 15
+    },
+    {
+     "icon": "☠️",
+     "id": "trap_5_d",
+     "name": "Vapeurs toxiques",
+     "permanent": true,
+     "trapDmgMax": 11,
+     "trapDmgMin": 6,
+     "trapKind": "gas",
+     "type": "trap",
+     "x": 4,
+     "y": 8
+    },
+    {
+     "icon": "🔺",
+     "id": "trap_5_e",
+     "name": "Pointes au sol",
+     "permanent": true,
+     "trapDmgMax": 11,
+     "trapDmgMin": 6,
+     "trapKind": "spikes",
+     "type": "trap",
+     "x": 19,
+     "y": 4
+    },
+    {
+     "bonusAtkMax": 20,
+     "bonusAtkMin": 11,
+     "bonusCon": 6,
+     "icon": "@icon:spr_114",
+     "id": "wp_5",
+     "name": "Épée d'acier brut",
+     "perks": [
+      {
+       "id": "bleed",
+       "value": 19
+      },
+      {
+       "id": "gold",
+       "value": 7
+      }
+     ],
+     "rarity": "epic",
+     "type": "weapon",
+     "weaponType": "sword",
+     "x": 1,
+     "y": 12
+    },
+    {
+     "bonusHp": 32,
+     "icon": "@icon:spr_133",
+     "id": "ar_5",
+     "name": "Brigandine cloutée et mailles",
+     "perks": [
+      {
+       "id": "bleed",
+       "value": 17
+      },
+      {
+       "id": "dodge",
+       "value": 4
+      }
+     ],
+     "rarity": "epic",
+     "resists": {
+      "nature": 12
+     },
+     "slot": "body",
+     "type": "armor",
+     "x": 25,
+     "y": 12
+    },
+    {
+     "bonusAtkMax": 20,
+     "bonusAtkMin": 17,
+     "bonusForce": 7,
+     "icon": "@icon:spr_151",
+     "id": "jw_5",
+     "legendary": true,
+     "legendaryPerk": "lifesteal",
+     "legendaryValue": 14,
+     "name": "Rugissement de Fer",
+     "perks": [
+      {
+       "id": "lifesteal",
+       "value": 14
+      }
+     ],
+     "rarity": "legendary",
+     "resists": {
+      "shadow": 16
+     },
+     "type": "jewelry",
+     "x": 5,
+     "y": 5
+    },
+    {
+     "icon": "@icon:misc_scroll",
+     "id": "scroll_5",
+     "name": "Parchemin",
+     "spellId": "spell_elementalist3",
+     "type": "scroll",
+     "x": 12,
+     "y": 7
+    },
+    {
+     "contents": [
+      {
+       "bonusAtkMax": 21,
+       "bonusAtkMin": 12,
+       "bonusForce": 6,
+       "icon": "@icon:spr_125",
+       "id": "chest_5_a_0",
+       "name": "Arc-harpe doré",
+       "perks": [
+        {
+         "id": "critdmg",
+         "value": 42
+        },
+        {
+         "id": "dodge",
+         "value": 2
+        }
+       ],
+       "rarity": "epic",
+       "type": "weapon",
+       "weaponType": "bow",
+       "x": 25,
+       "y": 17
+      },
+      {
+       "heal": 30,
+       "icon": "@icon:potion_heal",
+       "id": "chest_5_a_1",
+       "name": "Potion de soin",
+       "type": "potion",
+       "x": 25,
+       "y": 17
+      }
+     ],
+     "gold": 60,
+     "icon": "@icon:chest",
+     "id": "chest_5_a",
+     "name": "Coffre",
+     "type": "chest",
+     "wall": "S",
+     "x": 25,
+     "y": 17
+    },
+    {
+     "contents": [
+      {
+       "bonusForce": 6,
+       "bonusHp": 35,
+       "bonusSpeed": 1,
+       "icon": "@icon:spr_175",
+       "id": "chest_5_b_0",
+       "name": "Gants de laine bleue",
+       "perks": [
+        {
+         "id": "lifesteal",
+         "value": 11
+        },
+        {
+         "id": "gold",
+         "value": 7
+        }
+       ],
+       "rarity": "epic",
+       "resists": {
+        "phys": 13
+       },
+       "slot": "hands",
+       "type": "armor",
+       "x": 21,
+       "y": 17
+      },
+      {
+       "icon": "@icon:potion_endurance",
+       "id": "chest_5_b_1",
+       "name": "Potion d'endurance",
+       "staminaRestore": 40,
+       "type": "potion",
+       "x": 21,
+       "y": 17
+      }
+     ],
+     "gold": 56,
+     "icon": "@icon:chest",
+     "id": "chest_5_b",
+     "name": "Coffre",
+     "type": "chest",
+     "wall": "S",
+     "x": 21,
+     "y": 17
+    },
+    {
+     "axis": "ns",
+     "icon": "🪓",
+     "id": "pend_5",
+     "leverId": "pend_lever_5",
+     "name": "Hache pendulaire",
+     "permanent": true,
+     "trapDmgMax": 11,
+     "trapDmgMin": 6,
+     "type": "pendulum",
+     "x": 13,
+     "y": 11
+    },
+    {
+     "icon": "@icon:misc_lever",
+     "id": "pend_lever_5",
+     "name": "Interrupteur de contrepoids",
+     "switchDisarmsId": "pend_5",
+     "type": "switch",
+     "x": 20,
+     "y": 13
+    },
+    {
+     "contents": [
+      {
+       "heal": 30,
+       "icon": "@icon:potion_heal",
+       "id": "mech_5_0_chest_0",
+       "name": "Potion de soin",
+       "type": "potion",
+       "x": 1,
+       "y": 1
+      },
+      {
+       "bonusAtkMax": 26,
+       "bonusAtkMin": 22,
+       "bonusDex": 5,
+       "icon": "@icon:spr_19",
+       "id": "mech_5_0_chest_1",
+       "legendary": true,
+       "legendaryPerk": "crit",
+       "legendaryValue": 18,
+       "name": "Étreinte des Ombres",
+       "perks": [
+        {
+         "id": "crit",
+         "value": 18
+        }
+       ],
+       "rarity": "legendary",
+       "type": "weapon",
+       "weaponType": "staff",
+       "x": 1,
+       "y": 1
+      }
+     ],
+     "gold": 62,
+     "icon": "@icon:chest",
+     "id": "mech_5_0_chest",
+     "name": "Coffre dissimulé",
+     "startHidden": true,
+     "type": "chest",
+     "wall": "O",
+     "x": 1,
+     "y": 1
+    },
+    {
+     "color": 1,
+     "group": "mg_5_0",
+     "icon": "@icon:misc_lever",
+     "id": "mech_5_0_0",
+     "name": "Levier ou vanne",
+     "order": 1,
+     "style": "valve",
+     "type": "switch",
+     "x": 10,
+     "y": 1
+    },
+    {
+     "color": 3,
+     "group": "mg_5_0",
+     "icon": "@icon:misc_lever",
+     "id": "mech_5_0_1",
+     "name": "Levier ou vanne",
+     "order": 2,
+     "style": "valve",
+     "type": "switch",
+     "x": 18,
+     "y": 1
+    },
+    {
+     "color": 5,
+     "group": "mg_5_0",
+     "icon": "@icon:misc_lever",
+     "id": "mech_5_0_2",
+     "name": "Levier ou vanne",
+     "order": 3,
+     "style": "valve",
+     "switchRevealItemId": "mech_5_0_chest",
+     "type": "switch",
+     "x": 14,
+     "y": 7
+    },
+    {
+     "hintGroup": "mg_5_0",
+     "icon": "📜",
+     "id": "mech_5_0_plaque",
+     "name": "Plaque gravée",
+     "text": "",
+     "type": "inscription",
+     "x": 14,
+     "y": 1
+    },
+    {
+     "contents": [
+      {
+       "heal": 30,
+       "icon": "@icon:potion_heal",
+       "id": "mech_5_1_chest_0",
+       "name": "Potion de soin",
+       "type": "potion",
+       "x": 1,
+       "y": 16
+      },
+      {
+       "bonusCon": 5,
+       "bonusHp": 35,
+       "icon": "@icon:spr_147",
+       "id": "mech_5_1_chest_1",
+       "name": "Médaillon de bronze rond",
+       "perks": [
+        {
+         "id": "critdmg",
+         "value": 26
+        },
+        {
+         "id": "dodge",
+         "value": 4
+        }
+       ],
+       "rarity": "epic",
+       "resists": {
+        "holy": 15
+       },
+       "type": "jewelry",
+       "x": 1,
+       "y": 16
+      }
+     ],
+     "gold": 64,
+     "icon": "@icon:chest",
+     "id": "mech_5_1_chest",
+     "name": "Coffre dissimulé",
+     "startHidden": true,
+     "type": "chest",
+     "wall": "S",
+     "x": 1,
+     "y": 16
+    },
+    {
+     "icon": "🛐",
+     "id": "mech_5_1",
+     "name": "Autel / balance d'offrande",
+     "offerCategory": "potion",
+     "offerCount": 2,
+     "offerGold": 102,
+     "offerHealPct": 30,
+     "offerMode": "gold",
+     "style": "scale",
+     "switchRevealItemId": "mech_5_1_chest",
+     "type": "offering",
+     "x": 8,
+     "y": 1
+    },
+    {
+     "bonusAtkMax": 20,
+     "bonusAtkMin": 11,
+     "bonusDex": 6,
+     "icon": "@icon:spr_11",
+     "id": "loot_5_0",
+     "name": "Masse dorée",
+     "perks": [
+      {
+       "id": "execute",
+       "value": 26
+      },
+      {
+       "id": "crit",
+       "value": 3
+      }
+     ],
+     "rarity": "epic",
+     "startHidden": true,
+     "type": "weapon",
+     "weaponType": "mace",
+     "x": 13,
+     "y": 17
+    },
+    {
+     "bonusHp": 27,
+     "icon": "@icon:spr_133",
+     "id": "loot_5_1",
+     "name": "Brigandine cloutée et mailles",
+     "perks": [
+      {
+       "id": "crit",
+       "value": 8
+      }
+     ],
+     "rarity": "rare",
+     "slot": "body",
+     "startHidden": true,
+     "type": "armor",
+     "x": 13,
+     "y": 17
+    },
+    {
+     "bonusInt": 7,
+     "bonusSpeed": 1,
+     "bonusSpellDmg": 22,
+     "icon": "@icon:spr_152",
+     "id": "loot_boss_5",
+     "legendary": true,
+     "legendaryPerk": "crit",
+     "legendaryValue": 16,
+     "name": "Souffle Glacial",
+     "perks": [
+      {
+       "id": "crit",
+       "value": 16
+      }
+     ],
+     "rarity": "legendary",
+     "resists": {
+      "ice": 18
+     },
+     "startHidden": true,
+     "type": "jewelry",
+     "x": 13,
+     "y": 17
+    },
+    {
+     "icon": "@icon:misc_key",
+     "id": "key_exit_5",
+     "name": "Clé de l'arche",
+     "opensDoorId": "st_5_fwd",
+     "startHidden": true,
+     "type": "key",
+     "x": 13,
+     "y": 17
+    }
+   ],
+   "mapRows": [
+    "###########################",
+    "#........#.........#......#",
+    "#........#.........#......#",
+    "#..................#......#",
+    "#........#................#",
+    "#........#.........#......#",
+    "#........#.........#......#",
+    "####.#####.........#......#",
+    "####.########.########.####",
+    "####.########.########S####",
+    "####.########.#############",
+    "#.......#####.#############",
+    "#.......#####.######......#",
+    "#.......##.......###......#",
+    "#.......##.......###......#",
+    "#.........................#",
+    "#.......##.......###......#",
+    "##########...S...###......#",
+    "###########################"
+   ],
+   "monsters": [
+    {
+     "abilityChance": 0,
+     "abilitySpellId": "",
+     "attackSpeed": 2.7,
+     "con": 16,
+     "dex": 18,
+     "dmgMult": 1.75,
+     "enrageBonusPct": 25,
+     "enrageThreshold": 40,
+     "force": 26,
+     "goldReward": 21,
+     "groupSize": 0,
+     "hitStatus": "lifedrain",
+     "hitStatusChance": 35,
+     "hitStatusDuration": 3,
+     "hitStatusLook": "",
+     "hitStatusPower": 3,
+     "icon": "@icon:mon_boucher_ecorche",
+     "id": "mon_5_0",
+     "isGroup": false,
+     "lootChance": 70,
+     "lootItemId": "loot_5_0",
+     "name": "Boucher Écorché",
+     "opensDoorId": "",
+     "patrolRadius": 4,
+     "resistMagic": 0,
+     "resistPhys": 0,
+     "resists": {
+      "fire": -25,
+      "holy": -20,
+      "phys": 20,
+      "shadow": 23
+     },
+     "speed": 15,
+     "x": 4,
+     "xpReward": 43,
+     "y": 14
+    },
+    {
+     "abilityChance": 0,
+     "abilitySpellId": "",
+     "attackSpeed": 2.8,
+     "con": 18,
+     "dex": 21,
+     "dmgMult": 1.75,
+     "enrageBonusPct": 0,
+     "enrageThreshold": 0,
+     "force": 26,
+     "goldReward": 22,
+     "groupSize": 0,
+     "hitStatus": "weaken",
+     "hitStatusChance": 35,
+     "hitStatusDuration": 3,
+     "hitStatusLook": "",
+     "hitStatusPower": 3,
+     "icon": "@icon:mon_fossoyeur",
+     "id": "mon_5_1",
+     "isGroup": false,
+     "name": "Fossoyeur sans visage",
+     "opensDoorId": "",
+     "patrolRadius": 4,
+     "resistMagic": 0,
+     "resistPhys": 23,
+     "resists": {
+      "holy": -28,
+      "phys": 12,
+      "shadow": 29
+     },
+     "speed": 11,
+     "x": 23,
+     "xpReward": 47,
+     "y": 14
+    },
+    {
+     "abilityChance": 0,
+     "abilitySpellId": "",
+     "attackSpeed": 2.5,
+     "con": 17,
+     "dex": 19,
+     "dmgMult": 1.75,
+     "enrageBonusPct": 0,
+     "enrageThreshold": 0,
+     "force": 23,
+     "goldReward": 20,
+     "groupSize": 0,
+     "hitStatus": "weaken",
+     "hitStatusChance": 40,
+     "hitStatusDuration": 3,
+     "hitStatusLook": "",
+     "hitStatusPower": 3,
+     "icon": "@icon:mon_devoreur_visages",
+     "id": "mon_5_2",
+     "isGroup": false,
+     "lootChance": 70,
+     "lootItemId": "loot_5_1",
+     "name": "Dévoreur de Visages",
+     "opensDoorId": "",
+     "patrolRadius": 4,
+     "resistMagic": 0,
+     "resistPhys": 0,
+     "resists": {
+      "fire": -20,
+      "holy": -27,
+      "phys": 20,
+      "shadow": 31
+     },
+     "speed": 18,
+     "x": 14,
+     "xpReward": 43,
+     "y": 3
+    },
+    {
+     "abilityChance": 0,
+     "abilitySpellId": "",
+     "attackSpeed": 2.5,
+     "con": 20,
+     "dex": 19,
+     "dmgMult": 1.75,
+     "enrageBonusPct": 0,
+     "enrageThreshold": 0,
+     "force": 27,
+     "goldReward": 23,
+     "groupSize": 2,
+     "hitStatus": "stun",
+     "hitStatusChance": 20,
+     "hitStatusDuration": 1,
+     "hitStatusLook": "",
+     "hitStatusPower": 3,
+     "icon": "@icon:mon_porte_cercueil",
+     "id": "mon_5_3",
+     "isGroup": true,
+     "name": "Porte-Cercueil",
+     "opensDoorId": "",
+     "patrolRadius": 4,
+     "resistMagic": 0,
+     "resistPhys": 18,
+     "resists": {
+      "fire": -17,
+      "holy": -42,
+      "phys": 27,
+      "shadow": 37
+     },
+     "speed": 13,
+     "x": 4,
+     "xpReward": 48,
+     "y": 4
+    },
+    {
+     "abilityChance": 0,
+     "abilitySpellId": "",
+     "attackSpeed": 2.4,
+     "con": 16,
+     "dex": 22,
+     "dmgMult": 1.75,
+     "enrageBonusPct": 28,
+     "enrageThreshold": 36,
+     "force": 23,
+     "goldReward": 21,
+     "groupSize": 0,
+     "hitStatus": "stun",
+     "hitStatusChance": 20,
+     "hitStatusDuration": 1,
+     "hitStatusLook": "",
+     "hitStatusPower": 3,
+     "icon": "@icon:mon_gardien_vertebres",
+     "id": "mon_5_4",
+     "isGroup": false,
+     "name": "Gardien des Vertèbres",
+     "opensDoorId": "",
+     "patrolRadius": 4,
+     "resistMagic": 25,
+     "resistPhys": 0,
+     "resists": {
+      "holy": -34,
+      "phys": 30,
+      "shadow": 37
+     },
+     "speed": 17,
+     "x": 17,
+     "xpReward": 44,
+     "y": 6
+    },
+    {
+     "abilityChance": 42,
+     "abilitySpellId": "spell_nature3",
+     "attackSpeed": 2.7,
+     "con": 51,
+     "dex": 40,
+     "dmgMult": 1.1,
+     "enrageBonusPct": 38,
+     "enrageThreshold": 50,
+     "force": 61,
+     "goldReward": 149,
+     "hitStatus": "poison",
+     "hitStatusChance": 50,
+     "hitStatusDuration": 4,
+     "hitStatusLook": "",
+     "hitStatusPower": 3,
+     "hpMult": 1.8,
+     "icon": "@icon:boss_dieu_cerf",
+     "id": "boss_5",
+     "isBoss": true,
+     "lootChance": 100,
+     "lootChance2": 100,
+     "lootItemId": "loot_boss_5",
+     "lootItemId2": "key_exit_5",
+     "name": "👑 Dieu-Cerf Écorché",
+     "opensDoorId": "",
+     "patrolRadius": 2,
+     "resistMagic": 11,
+     "resistPhys": 0,
+     "resists": {
+      "fire": -49,
+      "ice": -22,
+      "nature": 42,
+      "phys": 29
+     },
+     "speed": 11,
+     "x": 22,
+     "xpReward": 263,
+     "y": 5
+    }
+   ],
+   "name": "La Forge de Cendre",
+   "roomStyles": {
+    "1,1": "autel",
+    "1,11": "commune",
+    "10,1": "humide",
+    "10,13": "armes",
+    "20,12": "ruine"
+   },
+   "stairs": [
+    {
+     "action": {
+      "targetId": "lvl7",
+      "type": "level"
+     },
+     "id": "st_5_fwd",
+     "locked": true,
+     "x": 22,
+     "y": 9
+    },
+    {
+     "action": {
+      "targetDir": 3,
+      "targetId": "lvl5",
+      "targetX": 25,
+      "targetY": 16,
+      "type": "level"
+     },
+     "id": "st_5_back",
+     "x": 13,
+     "y": 17
+    }
+   ],
+   "startDir": 1,
+   "startX": 13,
+   "startY": 17,
+   "theme": "lava"
+  },
+  {
+   "doors": [
+    {
+     "id": "door_6",
+     "locked": true,
+     "x": 26,
+     "y": 6
+    }
+   ],
+   "id": "lvl7",
+   "items": [
+    {
+     "icon": "@icon:misc_fountain",
+     "id": "fountain_6",
+     "name": "Fontaine de vie",
+     "type": "fountain",
+     "x": 13,
+     "y": 6
+    },
+    {
+     "heal": 28,
+     "icon": "@icon:potion_heal",
+     "id": "pot_6_a",
+     "name": "Potion de soin",
+     "type": "potion",
+     "x": 6,
+     "y": 15
+    },
+    {
+     "icon": "@icon:potion_endurance",
+     "id": "pot_6_b",
+     "name": "Potion d'endurance",
+     "staminaRestore": 36,
+     "type": "potion",
+     "x": 20,
+     "y": 8
+    },
+    {
+     "heal": 28,
+     "icon": "@icon:potion_heal",
+     "id": "pot_6_c",
+     "name": "Potion de soin",
+     "type": "potion",
+     "x": 10,
+     "y": 19
+    },
+    {
+     "heal": 28,
+     "icon": "@icon:potion_heal",
+     "id": "pot_6_d",
+     "name": "Potion de soin",
+     "type": "potion",
+     "x": 28,
+     "y": 12
+    },
+    {
+     "icon": "🔺",
+     "id": "trap_6_a",
+     "name": "Pointes au sol",
+     "permanent": true,
+     "trapDmgMax": 12,
+     "trapDmgMin": 6,
+     "trapKind": "spikes",
+     "type": "trap",
+     "x": 11,
+     "y": 3
+    },
+    {
+     "icon": "🎯",
+     "id": "trap_6_b",
+     "name": "Fléchettes dissimulées",
+     "permanent": true,
+     "trapDmgMax": 12,
+     "trapDmgMin": 6,
+     "trapKind": "dart",
+     "type": "trap",
+     "x": 22,
+     "y": 10
+    },
+    {
+     "icon": "☠️",
+     "id": "trap_6_c",
+     "name": "Vapeurs toxiques",
+     "permanent": true,
+     "trapDmgMax": 12,
+     "trapDmgMin": 6,
+     "trapKind": "gas",
+     "type": "trap",
+     "x": 8,
+     "y": 10
+    },
+    {
+     "icon": "🔥",
+     "id": "trap_6_d",
+     "name": "Rune de flammes",
+     "permanent": true,
+     "trapDmgMax": 12,
+     "trapDmgMin": 6,
+     "trapKind": "rune",
+     "type": "trap",
+     "x": 12,
+     "y": 13
+    },
+    {
+     "icon": "🕳️",
+     "id": "trap_6_e",
+     "name": "Fosse dissimulée",
+     "permanent": true,
+     "trapDmgMax": 12,
+     "trapDmgMin": 6,
+     "trapKind": "pit",
+     "type": "trap",
+     "x": 26,
+     "y": 14
+    },
+    {
+     "bonusAtkMax": 23,
+     "bonusAtkMin": 12,
+     "bonusForce": 8,
+     "icon": "@icon:spr_10",
+     "id": "wp_6",
+     "name": "Marteau de guerre",
+     "perks": [
+      {
+       "id": "execute",
+       "value": 28
+      },
+      {
+       "id": "dodge",
+       "value": 3
+      }
+     ],
+     "rarity": "epic",
+     "type": "weapon",
+     "weaponType": "mace",
+     "x": 2,
+     "y": 12
+    },
+    {
+     "bonusCon": 6,
+     "bonusForce": 6,
+     "bonusHp": 36,
+     "icon": "@icon:spr_156",
+     "id": "ar_6",
+     "name": "Couronne d'or sertie",
+     "perks": [
+      {
+       "id": "critdmg",
+       "value": 32
+      },
+      {
+       "id": "dodge",
+       "value": 3
+      }
+     ],
+     "rarity": "epic",
+     "resists": {
+      "nature": 10
+     },
+     "slot": "head",
+     "type": "armor",
+     "x": 17,
+     "y": 2
+    },
+    {
+     "bonusInt": 9,
+     "bonusSpellDmg": 19,
+     "icon": "@icon:spr_142",
+     "id": "jw_6",
+     "legendary": true,
+     "legendaryPerk": "thorns",
+     "legendaryValue": 18,
+     "name": "Colère du Titan",
+     "perks": [
+      {
+       "id": "thorns",
+       "value": 18
+      }
+     ],
+     "rarity": "legendary",
+     "resists": {
+      "ice": 15
+     },
+     "type": "jewelry",
+     "x": 29,
+     "y": 8
+    },
+    {
+     "icon": "@icon:misc_scroll",
+     "id": "scroll_6",
+     "name": "Parchemin",
+     "spellId": "spell_warlock4",
+     "type": "scroll",
+     "x": 8,
+     "y": 1
+    },
+    {
+     "icon": "@icon:misc_key",
+     "id": "key_6",
+     "name": "Clé du niveau 7",
+     "opensDoorId": "door_6",
+     "type": "key",
+     "x": 1,
+     "y": 1
+    },
+    {
+     "contents": [
+      {
+       "bonusAtkMax": 29,
+       "bonusAtkMin": 26,
+       "bonusDex": 7,
+       "icon": "@icon:spr_121",
+       "id": "chest_6_a_0",
+       "legendary": true,
+       "legendaryPerk": "lifesteal",
+       "legendaryValue": 12,
+       "name": "Chant des Abysses",
+       "perks": [
+        {
+         "id": "lifesteal",
+         "value": 12
+        }
+       ],
+       "rarity": "legendary",
+       "type": "weapon",
+       "weaponType": "sword",
+       "x": 23,
+       "y": 1
+      },
+      {
+       "heal": 34,
+       "icon": "@icon:potion_heal",
+       "id": "chest_6_a_1",
+       "name": "Potion de soin",
+       "type": "potion",
+       "x": 23,
+       "y": 1
+      }
+     ],
+     "gold": 90,
+     "icon": "@icon:chest",
+     "id": "chest_6_a",
+     "name": "Coffre",
+     "type": "chest",
+     "wall": "N",
+     "x": 23,
+     "y": 1
+    },
+    {
+     "contents": [
+      {
+       "bonusForce": 12,
+       "bonusHp": 53,
+       "icon": "@icon:spr_134",
+       "id": "chest_6_b_0",
+       "legendary": true,
+       "legendaryPerk": "last_stand",
+       "legendaryValue": 1,
+       "name": "Flamme Éternelle",
+       "perks": [
+        {
+         "id": "last_stand",
+         "value": 1
+        }
+       ],
+       "rarity": "legendary",
+       "resists": {
+        "holy": 21
+       },
+       "slot": "body",
+       "type": "armor",
+       "x": 29,
+       "y": 1
+      },
+      {
+       "icon": "@icon:potion_endurance",
+       "id": "chest_6_b_1",
+       "name": "Potion d'endurance",
+       "staminaRestore": 45,
+       "type": "potion",
+       "x": 29,
+       "y": 1
+      }
+     ],
+     "gold": 85,
+     "icon": "@icon:chest",
+     "id": "chest_6_b",
+     "name": "Coffre",
+     "type": "chest",
+     "wall": "N",
+     "x": 29,
+     "y": 1
+    },
+    {
+     "contents": [
+      {
+       "bonusInt": 10,
+       "bonusSpellDmg": 28,
+       "icon": "@icon:spr_155",
+       "id": "chest_6_c_0",
+       "legendary": true,
+       "legendaryPerk": "last_stand",
+       "legendaryValue": 1,
+       "name": "Voile de Brume",
+       "perks": [
+        {
+         "id": "last_stand",
+         "value": 1
+        },
+        {
+         "id": "critdmg",
+         "value": 40
+        }
+       ],
+       "rarity": "mythic",
+       "resists": {
+        "holy": 26,
+        "phys": 22
+       },
+       "type": "jewelry",
+       "x": 24,
+       "y": 5
+      }
+     ],
+     "gold": 80,
+     "icon": "@icon:chest",
+     "id": "chest_6_c",
+     "name": "Coffre",
+     "type": "chest",
+     "wall": "S",
+     "x": 24,
+     "y": 5
+    },
+    {
+     "axis": "ew",
+     "icon": "🪓",
+     "id": "pend_6",
+     "leverId": "pend_lever_6",
+     "name": "Hache pendulaire",
+     "permanent": true,
+     "trapDmgMax": 12,
+     "trapDmgMin": 6,
+     "type": "pendulum",
+     "x": 18,
+     "y": 17
+    },
+    {
+     "icon": "@icon:misc_lever",
+     "id": "pend_lever_6",
+     "name": "Interrupteur de contrepoids",
+     "switchDisarmsId": "pend_6",
+     "type": "switch",
+     "x": 9,
+     "y": 19
+    },
+    {
+     "contents": [
+      {
+       "heal": 34,
+       "icon": "@icon:potion_heal",
+       "id": "mech_6_0_chest_0",
+       "name": "Potion de soin",
+       "type": "potion",
+       "x": 9,
+       "y": 1
+      },
+      {
+       "bonusAtkMax": 31,
+       "bonusAtkMin": 24,
+       "bonusForce": 12,
+       "icon": "@icon:spr_55",
+       "id": "mech_6_0_chest_1",
+       "legendary": true,
+       "legendaryPerk": "lifesteal",
+       "legendaryValue": 20,
+       "name": "Écho du Chaos",
+       "perks": [
+        {
+         "id": "lifesteal",
+         "value": 20
+        }
+       ],
+       "rarity": "legendary",
+       "resists": {
+        "fire": 17
+       },
+       "type": "jewelry",
+       "x": 9,
+       "y": 1
+      }
+     ],
+     "gold": 92,
+     "icon": "@icon:chest",
+     "id": "mech_6_0_chest",
+     "name": "Coffre dissimulé",
+     "startHidden": true,
+     "type": "chest",
+     "wall": "N",
+     "x": 9,
+     "y": 1
+    },
+    {
+     "color": 0,
+     "group": "mg_6_0",
+     "icon": "@icon:misc_lever",
+     "id": "mech_6_0_0",
+     "name": "Levier ou vanne",
+     "order": 1,
+     "style": "lever",
+     "type": "switch",
+     "x": 10,
+     "y": 6
+    },
+    {
+     "color": 2,
+     "group": "mg_6_0",
+     "icon": "@icon:misc_lever",
+     "id": "mech_6_0_1",
+     "name": "Levier ou vanne",
+     "order": 2,
+     "style": "lever",
+     "type": "switch",
+     "x": 20,
+     "y": 6
+    },
+    {
+     "color": 4,
+     "group": "mg_6_0",
+     "icon": "@icon:misc_lever",
+     "id": "mech_6_0_2",
+     "name": "Levier ou vanne",
+     "order": 3,
+     "style": "lever",
+     "switchRevealItemId": "mech_6_0_chest",
+     "type": "switch",
+     "x": 20,
+     "y": 12
+    },
+    {
+     "hintGroup": "mg_6_0",
+     "icon": "📜",
+     "id": "mech_6_0_plaque",
+     "name": "Plaque gravée",
+     "text": "",
+     "type": "inscription",
+     "x": 15,
+     "y": 12
+    },
+    {
+     "icon": "🕳️",
+     "id": "mech_6_1",
+     "name": "Fosse à franchir",
+     "needKey": true,
+     "trapDmgMax": 11,
+     "trapDmgMin": 5,
+     "type": "chasm",
+     "x": 20,
+     "y": 17
+    },
+    {
+     "icon": "@icon:misc_key",
+     "id": "mech_6_1_rope",
+     "name": "Corde et grappin",
+     "opensDoorId": "mech_6_1",
+     "type": "key",
+     "x": 1,
+     "y": 12
+    },
+    {
+     "bonusInt": 6,
+     "bonusSpellDmg": 17,
+     "icon": "@icon:spr_63",
+     "id": "loot_6_0",
+     "name": "Sceau d'or",
+     "perks": [
+      {
+       "id": "critdmg",
+       "value": 49
+      },
+      {
+       "id": "crit",
+       "value": 2
+      }
+     ],
+     "rarity": "epic",
+     "resists": {
+      "ice": 15
+     },
+     "startHidden": true,
+     "type": "jewelry",
+     "x": 1,
+     "y": 19
+    },
+    {
+     "bonusAtkMax": 23,
+     "bonusAtkMin": 12,
+     "icon": "@icon:spr_125",
+     "id": "loot_6_1",
+     "name": "Arc-harpe doré",
+     "perks": [
+      {
+       "id": "critdmg",
+       "value": 29
+      },
+      {
+       "id": "gold",
+       "value": 5
+      }
+     ],
+     "rarity": "epic",
+     "startHidden": true,
+     "type": "weapon",
+     "weaponType": "bow",
+     "x": 1,
+     "y": 19
+    },
+    {
+     "heal": 34,
+     "icon": "@icon:potion_heal",
+     "id": "loot_6_2",
+     "name": "Potion de soin",
+     "startHidden": true,
+     "type": "potion",
+     "x": 1,
+     "y": 19
+    },
+    {
+     "bonusAtkMax": 34,
+     "bonusAtkMin": 30,
+     "bonusCon": 10,
+     "bonusForce": 8,
+     "icon": "@icon:spr_113",
+     "id": "loot_boss_6",
+     "legendary": true,
+     "legendaryPerk": "last_stand",
+     "legendaryValue": 1,
+     "name": "Griffe Céleste",
+     "perks": [
+      {
+       "id": "last_stand",
+       "value": 1
+      },
+      {
+       "id": "bleed",
+       "value": 20
+      }
+     ],
+     "rarity": "mythic",
+     "startHidden": true,
+     "type": "weapon",
+     "weaponType": "sword",
+     "x": 1,
+     "y": 19
+    }
+   ],
+   "mapRows": [
+    "###############################",
+    "#.........##........###.......#",
+    "#.........##........###.......#",
+    "#...................###.......#",
+    "#.........##........###.......#",
+    "#.........#####.#######.......#",
+    "####.#####...........#####D####",
+    "####.#####...........#####.####",
+    "#.......##...........##.......#",
+    "#.......##...........##.......#",
+    "#.............................#",
+    "#.......##...........##.......#",
+    "#.......##...........##.......#",
+    "###.########.##########.......#",
+    "###.#####.......##########.####",
+    "#......##.......#####........##",
+    "#......##.......#####........##",
+    "#............................S#",
+    "#......##.......#####........##",
+    "#S.....##.......#####........##",
+    "###############################"
+   ],
+   "monsters": [
+    {
+     "abilityChance": 0,
+     "abilitySpellId": "",
+     "attackSpeed": 2.5,
+     "con": 17,
+     "dex": 22,
+     "dmgMult": 1.9,
+     "enrageBonusPct": 26,
+     "enrageThreshold": 38,
+     "force": 30,
+     "goldReward": 25,
+     "groupSize": 0,
+     "hitStatus": "weaken",
+     "hitStatusChance": 40,
+     "hitStatusDuration": 3,
+     "hitStatusLook": "",
+     "hitStatusPower": 4,
+     "icon": "@icon:mon_devoreur_visages",
+     "id": "mon_6_0",
+     "isGroup": false,
+     "lootChance": 70,
+     "lootItemId": "loot_6_0",
+     "name": "Dévoreur de Visages",
+     "opensDoorId": "",
+     "patrolRadius": 4,
+     "resistMagic": 0,
+     "resistPhys": 0,
+     "resists": {
+      "fire": -20,
+      "holy": -37,
+      "phys": 23,
+      "shadow": 40
+     },
+     "speed": 18,
+     "x": 4,
+     "xpReward": 52,
+     "y": 10
+    },
+    {
+     "abilityChance": 0,
+     "abilitySpellId": "",
+     "attackSpeed": 2.4,
+     "con": 21,
+     "dex": 20,
+     "dmgMult": 1.9,
+     "enrageBonusPct": 28,
+     "enrageThreshold": 36,
+     "force": 30,
+     "goldReward": 26,
+     "groupSize": 0,
+     "hitStatus": "stun",
+     "hitStatusChance": 20,
+     "hitStatusDuration": 1,
+     "hitStatusLook": "",
+     "hitStatusPower": 4,
+     "icon": "@icon:mon_gardien_vertebres",
+     "id": "mon_6_1",
+     "isGroup": false,
+     "name": "Gardien des Vertèbres",
+     "opensDoorId": "",
+     "patrolRadius": 4,
+     "resistMagic": 0,
+     "resistPhys": 12,
+     "resists": {
+      "holy": -24,
+      "phys": 27,
+      "shadow": 39
+     },
+     "speed": 18,
+     "x": 15,
+     "xpReward": 54,
+     "y": 3
+    },
+    {
+     "abilityChance": 0,
+     "abilitySpellId": "",
+     "attackSpeed": 2.7,
+     "con": 21,
+     "dex": 21,
+     "dmgMult": 1.9,
+     "enrageBonusPct": 0,
+     "enrageThreshold": 0,
+     "force": 30,
+     "goldReward": 26,
+     "groupSize": 0,
+     "hitStatus": "lifedrain",
+     "hitStatusChance": 35,
+     "hitStatusDuration": 3,
+     "hitStatusLook": "",
+     "hitStatusPower": 4,
+     "icon": "@icon:mon_boucher_ecorche",
+     "id": "mon_6_2",
+     "isGroup": false,
+     "lootChance": 70,
+     "lootItemId": "loot_6_1",
+     "name": "Boucher Écorché",
+     "opensDoorId": "",
+     "patrolRadius": 4,
+     "resistMagic": 34,
+     "resistPhys": 0,
+     "resists": {
+      "fire": -12,
+      "holy": -14,
+      "phys": 30,
+      "shadow": 10
+     },
+     "speed": 18,
+     "x": 26,
+     "xpReward": 55,
+     "y": 11
+    },
+    {
+     "abilityChance": 0,
+     "abilitySpellId": "",
+     "attackSpeed": 2.5,
+     "con": 18,
+     "dex": 24,
+     "dmgMult": 1.9,
+     "enrageBonusPct": 0,
+     "enrageThreshold": 0,
+     "force": 29,
+     "goldReward": 26,
+     "groupSize": 2,
+     "hitStatus": "stun",
+     "hitStatusChance": 20,
+     "hitStatusDuration": 1,
+     "hitStatusLook": "",
+     "hitStatusPower": 4,
+     "icon": "@icon:mon_porte_cercueil",
+     "id": "mon_6_3",
+     "isGroup": true,
+     "name": "Porte-Cercueil",
+     "opensDoorId": "",
+     "patrolRadius": 4,
+     "resistMagic": 0,
+     "resistPhys": 0,
+     "resists": {
+      "fire": -15,
+      "holy": -43,
+      "phys": 29,
+      "shadow": 30
+     },
+     "speed": 12,
+     "x": 14,
+     "xpReward": 54,
+     "y": 10
+    },
+    {
+     "abilityChance": 0,
+     "abilitySpellId": "",
+     "attackSpeed": 2.8,
+     "con": 20,
+     "dex": 24,
+     "dmgMult": 1.9,
+     "enrageBonusPct": 0,
+     "enrageThreshold": 0,
+     "force": 26,
+     "goldReward": 25,
+     "groupSize": 0,
+     "hitStatus": "weaken",
+     "hitStatusChance": 35,
+     "hitStatusDuration": 3,
+     "hitStatusLook": "",
+     "hitStatusPower": 4,
+     "icon": "@icon:mon_fossoyeur",
+     "id": "mon_6_4",
+     "isGroup": false,
+     "name": "Fossoyeur sans visage",
+     "opensDoorId": "",
+     "patrolRadius": 4,
+     "resistMagic": 0,
+     "resistPhys": 0,
+     "resists": {
+      "holy": -15,
+      "phys": 17,
+      "shadow": 30
+     },
+     "speed": 13,
+     "x": 12,
+     "xpReward": 53,
+     "y": 17
+    },
+    {
+     "abilityChance": 0,
+     "abilitySpellId": "",
+     "attackSpeed": 1.9,
+     "con": 16,
+     "dex": 21,
+     "dmgMult": 1.9,
+     "enrageBonusPct": 0,
+     "enrageThreshold": 0,
+     "force": 26,
+     "goldReward": 23,
+     "groupSize": 2,
+     "hitStatus": "poison",
+     "hitStatusChance": 40,
+     "hitStatusDuration": 3,
+     "hitStatusLook": "",
+     "hitStatusPower": 4,
+     "icon": "@icon:mon_veuve",
+     "id": "mon_6_5",
+     "isGroup": true,
+     "lootChance": 70,
+     "lootItemId": "loot_6_2",
+     "name": "Veuve des Cryptes",
+     "opensDoorId": "",
+     "patrolRadius": 4,
+     "resistMagic": 0,
+     "resistPhys": 0,
+     "resists": {
+      "fire": -22,
+      "holy": -25,
+      "nature": 10,
+      "shadow": 30
+     },
+     "speed": 15,
+     "x": 5,
+     "xpReward": 48,
+     "y": 3
+    },
+    {
+     "abilityChance": 45,
+     "abilitySpellId": "spell_crusader3",
+     "attackSpeed": 2.8,
+     "con": 50,
+     "dex": 40,
+     "dmgMult": 1.1,
+     "enrageBonusPct": 40,
+     "enrageThreshold": 55,
+     "force": 58,
+     "goldReward": 153,
+     "hitStatus": "weaken",
+     "hitStatusChance": 45,
+     "hitStatusDuration": 3,
+     "hitStatusLook": "",
+     "hitStatusPower": 4,
+     "hpMult": 2.2,
+     "icon": "@icon:boss_paladin_renverse",
+     "id": "boss_6",
+     "isBoss": true,
+     "lootChance": 100,
+     "lootItemId": "loot_boss_6",
+     "name": "👑 Paladin Renversé",
+     "opensDoorId": "",
+     "patrolRadius": 3,
+     "resistMagic": 21,
+     "resistPhys": 0,
+     "resists": {
+      "fire": -24,
+      "holy": -47,
+      "phys": 38,
+      "shadow": 46
+     },
+     "speed": 12,
+     "x": 25,
+     "xpReward": 266,
+     "y": 17
+    }
+   ],
+   "name": "Le Sanctuaire d'Atlas Noir",
+   "roomStyles": {
+    "1,1": "bibliotheque",
+    "1,15": "commune",
+    "1,8": "cellier",
+    "10,6": "autel",
+    "12,1": "ruine",
+    "23,8": "armes",
+    "9,14": "humide"
+   },
+   "stairs": [
+    {
+     "action": {
+      "type": "victory"
+     },
+     "id": "st_6_fwd",
+     "x": 29,
+     "y": 17
+    },
+    {
+     "action": {
+      "targetDir": 2,
+      "targetId": "lvl6",
+      "targetX": 22,
+      "targetY": 9,
+      "type": "level"
+     },
+     "id": "st_6_back",
+     "x": 1,
+     "y": 19
+    }
+   ],
+   "startDir": 1,
+   "startX": 1,
+   "startY": 19,
+   "theme": "gothic"
   }
  ],
  "ultimateSettings": {
