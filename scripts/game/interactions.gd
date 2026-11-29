@@ -42,7 +42,7 @@ func _lstate() -> Dictionary:
 func _log(msg: String, hit: bool = false) -> void:
 	gs.add_log(msg, hit)
 
-## Ligne du journal rangée dans l'onglet « Énigmes » (mécanismes, inscriptions, pièges).
+## Ligne du journal rangée dans l'onglet « Énigmes » (mécanismes, inscriptions ; PAS les pièges ni la hache pendulaire, qui restent dans « Tout »).
 func _logp(msg: String, hit: bool = false) -> void:
 	gs.log_puzzle(msg, hit)
 
@@ -600,12 +600,12 @@ func apply_effects(it: Dictionary) -> void:
 		if not pst.get("disarmed", false):
 			pst["disarmed"] = true
 			view.entities.disarm_item(pid)
-			_logp(L.t("game.interactions.pendule_bloque"))
+			_log(L.t("game.interactions.pendule_bloque"))
 			if not pst.get("known", false):      # le levier a été trouvé avant la hache : sa plaque dit ce qu'il commande
 				pst["known"] = true
 				var axe := _find_item(pid)
 				if not axe.is_empty():
-					_logp(L.fa(L.t("game.interactions.levier_indice_hache"), _compass(Vector2i(int(it.x), int(it.y)), Vector2i(int(axe.x), int(axe.y)))))
+					_log(L.fa(L.t("game.interactions.levier_indice_hache"), _compass(Vector2i(int(it.x), int(it.y)), Vector2i(int(axe.x), int(axe.y)))))
 	if str(it.get("message", "")) != "":
 		_logp(str(it.message))
 
@@ -625,7 +625,7 @@ func _cross_pendulum(it: Dictionary) -> void:
 	gs.stats["pendulumTicks"] = 0
 	var s := _trap_cfg()
 	var st := gs.item_state(_lid(), str(it.id))
-	_logp(L.t("game.interactions.pendule_balaie"))
+	_log(L.t("game.interactions.pendule_balaie"))
 	var hits: Array = []
 	var dodged: Array = []
 	for c in gs.alive_party():
@@ -638,12 +638,12 @@ func _cross_pendulum(it: Dictionary) -> void:
 		st["known"] = true
 		var lever := _find_item(str(it.get("leverId", "")))
 		if not lever.is_empty():
-			_logp(L.fa(L.t("game.interactions.pendule_indice"), _compass(Vector2i(int(it.x), int(it.y)), Vector2i(int(lever.x), int(lever.y)))))
+			_log(L.fa(L.t("game.interactions.pendule_indice"), _compass(Vector2i(int(it.x), int(it.y)), Vector2i(int(lever.x), int(lever.y)))))
 	if hits.is_empty():
-		_logp(L.t("game.interactions.pendule_indemne"))
+		_log(L.t("game.interactions.pendule_indemne"))
 		return
 	if not dodged.is_empty():
-		_logp(L.fa(L.t("game.interactions.pendule_esquive"), ", ".join(PackedStringArray(dodged))))
+		_log(L.fa(L.t("game.interactions.pendule_esquive"), ", ".join(PackedStringArray(dodged))))
 	_apply_trap_hits(it, hits)
 
 ## Appelé à chaque pas de monstres (0,5 s) : tant que le groupe reste sur la case d'une hache encore armée, la lame repasse
@@ -769,7 +769,7 @@ func _prompt_trap(it: Dictionary) -> void:
 	var m := TrapModal.open(host, it, ctx)
 	Flows.open("trap", m, func(a: Variant): m.apply_input(a as Array), null, func(a: Variant): return a is Array and m.can_input(a as Array))
 	m.skipped.connect(func():
-		_logp(L.t("game.interactions.piege_passe_en_force"), true)
+		_log(L.t("game.interactions.piege_passe_en_force"), true)
 		_apply_trap(it, float(s.skipDmgPct) / 100.0, {}))
 	m.resolved.connect(func(res: Dictionary): _trap_resolved(it, res))
 
@@ -788,12 +788,12 @@ func _trap_resolved(it: Dictionary, res: Dictionary) -> void:
 	if sac >= 0 and sac < gs.inventory.size():
 		var gone: Dictionary = gs.inventory[sac]
 		gs.inventory.remove_at(sac)
-		_logp(L.fa(L.t("game.interactions.piege_objet_sacrifie"), L.c(str(gone.get("name", "?")))))
+		_log(L.fa(L.t("game.interactions.piege_objet_sacrifie"), L.c(str(gone.get("name", "?")))))
 		bag_changed.emit()
 	if bool(res.get("disarm", false)):
 		gs.item_state(_lid(), str(it.id))["disarmed"] = true
 		view.entities.disarm_item(str(it.id))
-		_logp(L.fa(L.t("game.interactions.desamorce_par_le_groupe"), it.get("name", L.t("game.interactions.le_piege"))))
+		_log(L.fa(L.t("game.interactions.desamorce_par_le_groupe"), it.get("name", L.t("game.interactions.le_piege"))))
 	else:
 		_apply_trap_hits(it, res.get("hits", []))
 	var rw: Dictionary = res.get("reward", {})
@@ -806,18 +806,18 @@ func _give_trap_reward(rw: Dictionary) -> void:
 		"gold":
 			gs.gold += int(rw.amount)
 			gs.stats["goldEarnedTotal"] = int(gs.stats.get("goldEarnedTotal", 0)) + int(rw.amount)
-			_logp(L.fa(L.t("game.interactions.piege_butin_or"), int(rw.amount)))
+			_log(L.fa(L.t("game.interactions.piege_butin_or"), int(rw.amount)))
 			ctrl.popup.emit("+%d 💰" % int(rw.amount), Color("ffd76a"), "")
 		"xp":
 			for c in gs.alive_party():
 				Characters.award_xp(gs, c, int(rw.amount))
 			gs.stats["xpEarnedTotal"] = int(gs.stats.get("xpEarnedTotal", 0)) + int(rw.amount)
-			_logp(L.fa(L.t("game.interactions.piege_butin_xp"), int(rw.amount)))
+			_log(L.fa(L.t("game.interactions.piege_butin_xp"), int(rw.amount)))
 			ctrl.popup.emit("+%d XP" % int(rw.amount), Color("8fd0ff"), "")
 		"heal":
 			for c in gs.alive_party():
 				c["hp"] = mini(int(c.maxHp), int(c.hp) + int(ceil(float(c.maxHp) * float(rw.amount) / 100.0)))
-			_logp(L.fa(L.t("game.interactions.piege_butin_soin"), int(rw.amount)))
+			_log(L.fa(L.t("game.interactions.piege_butin_soin"), int(rw.amount)))
 			ctrl.popup.emit("+%d %% PV" % int(rw.amount), Color("7fe08a"), "")
 			Sound.sfx("heal")
 
@@ -853,13 +853,13 @@ func _apply_trap_hits(it: Dictionary, hits: Array) -> void:
 		gs.bump(victim.id, "damageTaken", int(hit.dmg))
 		if int(victim.hp) <= 0:
 			gs.bump(victim.id, "knockdowns")
-		_logp(L.fa(L.t("game.interactions.piege_declenche_subit_degats"), [it.get("name", ""), victim.name, int(hit.dmg)]), true)
+		_log(L.fa(L.t("game.interactions.piege_declenche_subit_degats"), [it.get("name", ""), victim.name, int(hit.dmg)]), true)
 		ctrl.popup.emit("-%d" % int(hit.dmg), Color("ff6a6a"), "char:" + str(victim.id))
 		if int(victim.hp) <= 0:
-			_logp(L.fa(L.t("common.effondre_a_terre"), victim.name))
+			_log(L.fa(L.t("common.effondre_a_terre"), victim.name))
 	if gs.alive_party().is_empty():
 		gs.game_over = true
-		_logp(L.t("common.le_groupe_est_aneanti_les"))
+		_log(L.t("common.le_groupe_est_aneanti_les"))
 		ctrl.game_over.emit()
 	elif gs.char_by_id(gs.active_char_id).is_empty() or int(gs.char_by_id(gs.active_char_id).hp) <= 0:
 		gs.active_char_id = str(gs.alive_party()[0].id)

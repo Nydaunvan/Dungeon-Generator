@@ -118,7 +118,7 @@ static func create(config: Dictionary) -> GameState:
 	s.add_log(L.t("core.saves.opening_log"))
 	return s
 
-## Catégories du journal : "" (général, visible seulement dans « Tout »), "puzzle" (énigmes, mécanismes, pièges) et "combat".
+## Catégories du journal : "" (général, visible seulement dans « Tout »), "puzzle" (énigmes et mécanismes, pas les pièges) et "combat".
 const LOG_PUZZLE := "puzzle"
 const LOG_COMBAT := "combat"
 
