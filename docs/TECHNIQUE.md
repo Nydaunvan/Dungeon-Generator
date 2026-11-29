@@ -796,3 +796,10 @@ Tout est un objet de niveau (`lvl.items`, champ `type`) : sauvegarde, rejeu et a
 - Tout est découpé dans la baie (`_half_at` donne la largeur libre à chaque hauteur) : plus aucun élément (traverses de braise de la forge, givre) ne déborde sur la maçonnerie. Profondeur de GATE_Z ± 0,04, derrière les ressauts de l'encadrement qui cachent les bords.
 - Fer PBR : `PropTex.forged_maps()` (martelé, piqûres, relief et rugosité), projection triplanaire locale, teinte du thème conservée. Rendu vérifié en GL Compatibility.
 - Contrôle visuel : `tools/render_portes.tscn` (nouvelles vues oblique, proche, basse).
+
+## Journal à onglets et plaques d'indice
+
+- `GameState.add_log(msg, hit, cat)` : catégorie `""` (général), `LOG_PUZZLE` ou `LOG_COMBAT` ; `log_combat` / `log_puzzle` en sont les raccourcis. La catégorie est enregistrée dans `full_log` (clé `cat`) ; `log_cats()` la restitue pour les lignes du journal court après un chargement. Signal : `log_added(text, hit, cat)`.
+- Combat (`combat.gd`, `statuses.gd`, `combat_controller.gd`) → `log_combat` ; mécanismes (`MechPlay._log`), pièges et leviers d'`interactions.gd` (`_logp`) → `log_puzzle`.
+- `LogPanel` : rangée d'onglets Tout / Énigmes / Combat (compteur de nouveautés sur l'onglet non ouvert) ; l'onglet réécrit le texte à partir de `_entries` (200 lignes max).
+- `MechEvents._plaque_cell` : la plaque est toujours strictement plus près de l'arrivée que le groupe qu'elle décrit ; cherchée d'abord à ≤ 4 pas du plus proche élément et ≤ 8 du plus éloigné, puis par paliers jusqu'à `NEAR` (12) ; sans case valide l'événement est abandonné (le brasero aussi : plaque obligatoire). Contrôle : `tools/check_mech_events.gd` (ordre et distance) et `tools/check_log_tabs.tscn`.
