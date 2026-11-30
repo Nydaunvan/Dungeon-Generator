@@ -1,5 +1,25 @@
 [
  {
+  "version": "1.38.1",
+  "date": "2026-11-30",
+  "changes": [
+   "## Donjon d'Origine",
+   "Les cartes des sept niveaux sont redessinées : des couloirs d'une case et de petites salles de 3×3 à 5×5 (au plus un tiers du sol), comme dans les donjons aléatoires. Elles restent identiques à chaque partie.",
+   "Plus aucun monstre ne se tient sur un piège ou à moins de trois cases d'un piège : le piège de rune du niveau 2, celui du niveau 5 et les pointes du niveau 6 ont été déplacés.",
+   "Le marchand ambulant n'est plus caché par une bannière : plus de bannière devant un creux du mur (étal, fontaine).",
+   "## Commandes et parties",
+   "Sur l'accueil, la touche Échap propose de quitter le jeu quand aucune fenêtre n'est ouverte.",
+   "À la fin d'un donjon aléatoire, le bouton « Aller au village » disparaît de l'écran de victoire.",
+   "Au début d'un combat, le héros sélectionné est toujours celui qui joue en premier dans la file d'initiative, même si vous en aviez sélectionné un autre.",
+   "## Graphismes (qualité Haute)",
+   "Décors de salle en très haute définition : damiers, joints, fissures, filets, sang et paille du sol en 2048 px, tapis dessinés par la carte graphique (nets à toute distance), bannières bien plus fines, bois du levier mural et matériaux des accessoires (bois, cuir, papier, laiton, roche, os, toile, céramique, marbre, cire, or, fer forgé) deux fois plus détaillés.",
+   "Modèles 3D plus finement découpés : cloches, vases, statues, lustre, braseros, bougies, cage et balance sont plus ronds ; les arches des portes et herses sont plus lisses ; la plaque et les pointes du piège à pointes ont un grain de fer forgé ; les taches de brûlure, de sang et les bouffées de gaz sont plus nettes.",
+   "La statue du mécanisme est redessinée : un gardien en armure sur un socle sculpté, heaume à cimier, épaulières étagées, bouclier, cape plissée et mousse.",
+   "## Interface",
+   "Le journal laisse une demi-ligne vide, au lieu d'une ligne, entre les onglets et le premier événement."
+  ]
+ },
+ {
   "version": "1.38.0",
   "date": "2026-11-29",
   "changes": [
