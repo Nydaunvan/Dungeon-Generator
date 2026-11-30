@@ -429,7 +429,7 @@ func _rebuild() -> void:
 		b.position = Vector2(tx, tt)
 		b.size = Vector2(bw, _tabs_h)
 		tx += bw
-	var gap_l := floorf(UiMetrics.rem(1.3))      # une ligne vide entre le trait sous les onglets et le premier événement
+	var gap_l := floorf(UiMetrics.rem(0.65))      # une demi-ligne vide (une ligne du journal ≈ 1,3 rem) entre le trait sous les onglets et le premier événement
 	text.position = Vector2(tl, tt + _tabs_h + gap_l)
 	text.size = Vector2(tw_all, maxf(10.0, my.call(TXT_B) - tt - _tabs_h - gap_l))
 	var bx: float = mx.call(BAR_X)
