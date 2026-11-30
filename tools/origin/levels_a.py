@@ -106,7 +106,7 @@ def level2():
     potion(L, "pot_1_c", 25, 17)
     trap(L, "trap_1_a", "gas", 5, 17)
     trap(L, "trap_1_b", "spikes", 12, 17)
-    trap(L, "trap_1_c", "rune", 14, 13)
+    trap(L, "trap_1_c", "rune", 14, 9)
     gear(L, "wp_1", "weapon", 9, 11, "uncommon", wt="mace")
     gear(L, "ar_1", "armor", 19, 1, "uncommon", slot="feet")
     gear(L, "jw_1", "jewelry", 15, 5, "rare")

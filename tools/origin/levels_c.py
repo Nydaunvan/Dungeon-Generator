@@ -18,7 +18,7 @@ def level6():
     trap(L, "trap_5_b", "pit", 4, 9)
     trap(L, "trap_5_c", "rune", 10, 17)
     trap(L, "trap_5_d", "gas", 1, 5)
-    trap(L, "trap_5_e", "spikes", 15, 7)
+    trap(L, "trap_5_e", "spikes", 15, 9)
     gear(L, "wp_5", "weapon", 1, 15, "epic", wt="sword")
     gear(L, "ar_5", "armor", 24, 13, "epic", slot="body")
     gear(L, "jw_5", "jewelry", 5, 3, "legendary")

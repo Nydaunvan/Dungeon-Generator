@@ -104,7 +104,7 @@ def level5():
     potion(L, "pot_4_c", 10, 19)
     trap(L, "trap_4_a", "pit", 21, 13)
     trap(L, "trap_4_b", "pit", 9, 7)
-    trap(L, "trap_4_c", "rune", 8, 3)
+    trap(L, "trap_4_c", "rune", 7, 5)
     trap(L, "trap_4_d", "dart", 13, 17)
     gear(L, "wp_4", "weapon", 25, 6, "epic", wt="axe")
     gear(L, "ar_4", "armor", 1, 6, "rare", slot="hands")

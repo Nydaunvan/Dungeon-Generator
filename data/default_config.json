@@ -2797,7 +2797,7 @@
      "trapKind": "rune",
      "type": "trap",
      "x": 14,
-     "y": 13
+     "y": 9
     },
     {
      "bonusAtkMax": 6,
@@ -4812,8 +4812,8 @@
      "trapDmgMin": 5,
      "trapKind": "rune",
      "type": "trap",
-     "x": 8,
-     "y": 3
+     "x": 7,
+     "y": 5
     },
     {
      "icon": "🎯",
@@ -5631,7 +5631,7 @@
      "trapKind": "spikes",
      "type": "trap",
      "x": 15,
-     "y": 7
+     "y": 9
     },
     {
      "bonusAtkMax": 20,

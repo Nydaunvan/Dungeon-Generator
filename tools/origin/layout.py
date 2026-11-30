@@ -114,6 +114,12 @@ def validate(L):
     dist = L.bfs(True)
     for m in L.monsters:
         assert dist[(m["x"], m["y"])] >= 8, ("monstre trop près du départ", L.name, m["id"], dist[(m["x"], m["y"])])
+    # un monstre n'est jamais sur un piège, ni à moins de trois cases : le piège visible au pied d'un ennemi prête à confusion
+    for it in L.items:
+        if it.get("type") == "trap":
+            for m in L.monsters:
+                dd = abs(m["x"] - it["x"]) + abs(m["y"] - it["y"])
+                assert dd >= 3, ("piège trop près d'un monstre", L.name, it["id"], m["id"], dd)
     return rc, floor
 
 
