@@ -20,6 +20,10 @@ const COUNT := 14          ## nombre total de surfaces d'un maillage de PropMesh
 
 static var _mats: Dictionary = {}
 
+## Facteur de définition : 2 en qualité haute (textures deux fois plus grandes dans chaque sens, motif identique à l'écran mais avec une octave de détail en plus), 1 sinon.
+static func _q() -> int:
+	return 2 if Settings.texture_hd() else 1
+
 ## Matériau de la surface `kind` (WOOD, LEATHER, PAPER, WAX, BRASS), construit une seule fois.
 static func material(kind: int) -> Material:
 	if _mats.has(kind):
@@ -59,6 +63,8 @@ static func _stretched(n: FastNoiseLite, size: int, sx: int, sy: int) -> Image:
 ## Éclaircit/contraste une image de bruit (moyenne 0,5) pour qu'elle serve d'albedo neutre (valeurs 0,7 à 1,0 environ ; `lo` = facteur de luminosité de `Image.adjust_bcs`) et renvoie [albedo RGB8, normales, rugosité].
 static func _maps(height: Image, lo: float, contrast: float, bump: float, rough_contrast: float) -> Dictionary:
 	var h := height.duplicate() as Image
+	if _q() > 1 and h.get_width() <= 256:      # petites textures calculées pixel à pixel : agrandies en douceur pour des normales et un grain moins pixelisés
+		h.resize(h.get_width() * 2, h.get_height() * 2, Image.INTERPOLATE_CUBIC)
 	h.convert(Image.FORMAT_RGB8)
 	var normal := h.duplicate() as Image
 	normal.bump_map_to_normal_map(bump)
@@ -88,15 +94,16 @@ static func _base(m: StandardMaterial3D, t: Dictionary, scale: float, rough: flo
 
 ## Bois : fibres longues (bruit étiré 1 : 12), veines plus larges, pores ; mat, relief marqué.
 static func _wood() -> StandardMaterial3D:
-	var fine := _stretched(_noise(11, 0.09, 5), 512, 512, 40)
-	var broad := _stretched(_noise(12, 0.03, 3), 512, 128, 9)
+	var q := _q()
+	var fine := _stretched(_noise(11, 0.09 / q, 5 + q - 1), 512 * q, 512 * q, 40 * q)
+	var broad := _stretched(_noise(12, 0.03 / q, 3 + q - 1), 512 * q, 128 * q, 9 * q)
 	fine.convert(Image.FORMAT_L8)
 	broad.convert(Image.FORMAT_L8)
 	var fd := fine.get_data()
 	var bd := broad.get_data()
 	for i in fd.size():      # mélange natif impossible sans canal alpha : une seule passe d'octets (262 144 valeurs)
 		fd[i] = int(float(fd[i]) * 0.62 + float(bd[i]) * 0.38)
-	var mixed := Image.create_from_data(512, 512, false, Image.FORMAT_L8, fd)
+	var mixed := Image.create_from_data(512 * q, 512 * q, false, Image.FORMAT_L8, fd)
 	var t := _maps(mixed, 1.85, 1.25, 3.2, 0.9)
 	var m := StandardMaterial3D.new()
 	_base(m, t, 1.5, 0.82, 1.1)
@@ -105,10 +112,10 @@ static func _wood() -> StandardMaterial3D:
 
 ## Cuir : grain de peau (cellules serrées) sur un fond de plis doux ; un peu plus lisse que le bois, reflet discret.
 static func _leather() -> StandardMaterial3D:
-	var n := _noise(21, 0.07, 1, FastNoiseLite.TYPE_CELLULAR)
+	var n := _noise(21, 0.07 / _q(), 1, FastNoiseLite.TYPE_CELLULAR)
 	n.cellular_return_type = FastNoiseLite.RETURN_DISTANCE2_SUB
 	n.cellular_distance_function = FastNoiseLite.DISTANCE_EUCLIDEAN
-	var grain := _stretched(n, 512, 512, 512)
+	var grain := _stretched(n, 512 * _q(), 512 * _q(), 512 * _q())
 	var t := _maps(grain, 1.7, 1.2, 4.0, 0.7)
 	var m := StandardMaterial3D.new()
 	_base(m, t, 5.0, 0.62, 1.0)
@@ -117,7 +124,7 @@ static func _leather() -> StandardMaterial3D:
 
 ## Papier : fibres fines croisées, très peu de contraste ; presque mat.
 static func _paper() -> StandardMaterial3D:
-	var a := _stretched(_noise(31, 0.35, 3), 256, 256, 48)
+	var a := _stretched(_noise(31, 0.35 / _q(), 3 + _q() - 1), 256 * _q(), 256 * _q(), 48 * _q())
 	var t := _maps(a, 1.95, 0.55, 1.6, 0.4)
 	var m := StandardMaterial3D.new()
 	_base(m, t, 4.0, 0.92, 0.6)
@@ -141,7 +148,7 @@ static func _wax() -> StandardMaterial3D:
 
 ## Laiton brossé : stries fines sur toute la longueur, métallique, éclat propre pour ne pas s'éteindre dans la pénombre.
 static func _brass() -> StandardMaterial3D:
-	var a := _stretched(_noise(51, 0.2, 4), 256, 256, 6)
+	var a := _stretched(_noise(51, 0.2 / _q(), 4 + _q() - 1), 256 * _q(), 256 * _q(), 6 * _q())
 	var t := _maps(a, 1.85, 0.9, 1.4, 0.8)
 	var m := StandardMaterial3D.new()
 	_base(m, t, 5.0, 0.36, 0.5)

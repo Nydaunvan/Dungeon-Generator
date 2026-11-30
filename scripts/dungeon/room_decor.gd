@@ -251,63 +251,24 @@ static func _pillars(rect: Rect2i, inside: Dictionary, theme: String, hs: int, s
 
 # ------------------------------------------------------------------ tapis
 
-static func _rug_texture(theme: String, w: int, h: int) -> Texture2D:
-	var key := "rug|%s|%d|%d" % [theme, w, h]
+## Matériau du tapis : le motif est calculé par la carte graphique (assets/shaders/rug.gdshader), donc net à toute distance et sans image.
+static func _rug_material(theme: String, w: int, h: int) -> ShaderMaterial:
+	var key := "rugmat|%s|%d|%d" % [theme, w, h]
 	if _tex.has(key):
 		return _tex[key]
 	var p := _pal(theme)
-	var field := _col(p[0])
-	var trim := _col(p[1])
-	var dark := _col(p[2])
-	var worn := theme == "gothic"       # tapis ancien : fils d'or ternis, fond éteint, usure par plaques, bord effrangé
-	if worn:
-		trim = trim.darkened(0.5).lerp(Color(0.38, 0.33, 0.29), 0.35)
-		field = field.lerp(Color(0.2, 0.1, 0.11), 0.65).darkened(0.12)      # lie-de-vin passée plutôt que le bleu du thème
-		dark = dark.darkened(0.2)
-	var T := 128 if worn else 64       # pixels par case : tissage fin, bords lissés (plus fin en gothic, vu de près)
-	var img := Image.create(w * T, h * T, false, Image.FORMAT_RGBA8)
-	for y in h * T:
-		for x in w * T:
-			var edge := float(mini(mini(x, w * T - 1 - x), mini(y, h * T - 1 - y))) / T
-			var c := field
-			# bordure : filet clair, bande sombre, filet clair (transitions lissées)
-			c = c.lerp(dark, 1.0 - smoothstep(0.115, 0.135, edge))
-			c = c.lerp(trim, 1.0 - smoothstep(0.075, 0.095, edge))
-			c = c.lerp(dark, 1.0 - smoothstep(0.045, 0.06, edge))
-			c = c.lerp(trim, 1.0 - smoothstep(0.015, 0.03, edge))
-			# losanges répétés au cœur du tapis
-			var inner := smoothstep(0.15, 0.19, edge)
-			var u := absf(float(x % T) / T - 0.5)
-			var v := absf(float(y % T) / T - 0.5)
-			var d := u + v
-			var pat := field
-			pat = pat.lerp(dark, 1.0 - smoothstep(0.26, 0.29, d))
-			pat = pat.lerp(trim.darkened(0.15), 1.0 - smoothstep(0.19, 0.22, d))
-			pat = pat.lerp(field.darkened(0.2), 1.0 - smoothstep(0.07, 0.1, d))
-			var pv := 1.0
-			if worn:      # le losange ne se répète pas à l'identique : d'une case à l'autre il s'efface plus ou moins (déterministe)
-				var hh := float(_h(x / T, y / T, 3) % 100) / 100.0
-				pv = 1.0 if hh > 0.45 else (0.55 if hh > 0.2 else 0.25)
-			c = c.lerp(pat, inner * pv)
-			# fibres : grain fin et trame
-			var g := float(_h(x, y, 5) % 100) / 100.0
-			var weave := 0.5 + 0.5 * sin(float(x) * 1.9) * sin(float(y) * 1.9)
-			var k := 0.9 + 0.1 * g + 0.05 * weave
-			if worn:
-				k = 0.8 + 0.1 * g + 0.14 * weave + 0.06 * sin(float(x) * 0.42)      # trame textile visible : fils de chaîne et de trame
-			var edge_n := 0.0
-			if worn:
-				var fu := float(x) / float(w * T)
-				var fv := float(y) / float(h * T)
-				k *= 0.68 + 0.32 * _pnoise(fu * 5.0 * w, fv * 5.0 * h, 5 * w * h)
-				edge_n = (_pnoise(fu * 17.0 * w, fv * 17.0 * h, 17 * w * h) - 0.5) * 0.1
-			# bord du tapis fondu sur ~2 pixels : bord lissé sans dépendre du réglage MSAA
-			var edge_a := clampf(((edge + edge_n) * T + 0.5) / 2.5, 0.0, 1.0)
-			img.set_pixel(x, y, Color(c.r * k, c.g * k, c.b * k, edge_a))
-	img.generate_mipmaps()
-	var t := ImageTexture.create_from_image(img)
-	_tex[key] = t
-	return t
+	var m := ShaderMaterial.new()
+	m.shader = load("res://assets/shaders/rug.gdshader")
+	m.set_shader_parameter("cells", Vector2(w, h))
+	var f := _col(p[0])
+	var t := _col(p[1])
+	var d := _col(p[2])
+	m.set_shader_parameter("field_c", Vector3(f.r, f.g, f.b))
+	m.set_shader_parameter("trim_c", Vector3(t.r, t.g, t.b))
+	m.set_shader_parameter("dark_c", Vector3(d.r, d.g, d.b))
+	m.set_shader_parameter("worn", theme == "gothic")
+	_tex[key] = m
+	return m
 
 ## Tapis au centre de la salle, à l'intérieur des piliers (bordure d'une case).
 static func _rug(root: Node3D, rect: Rect2i, inside: Dictionary, theme: String) -> void:
@@ -321,13 +282,7 @@ static func _rug(root: Node3D, rect: Rect2i, inside: Dictionary, theme: String) 
 				return
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(rw * CELL * 0.94, rh * CELL * 0.94)
-	var mat := StandardMaterial3D.new()
-	mat.albedo_texture = _rug_texture(theme, rw, rh)
-	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.texture_repeat = false
-	mat.roughness = 1.0
-	pm.material = mat
+	pm.material = _rug_material(theme, rw, rh)
 	var mi := MeshInstance3D.new()
 	mi.mesh = pm
 	mi.position = Vector3((rect.position.x + 1 + rw * 0.5 - 0.5) * CELL, 0.02, (rect.position.y + 1 + rh * 0.5 - 0.5) * CELL)
@@ -357,32 +312,36 @@ static func _banner_material(theme: String, variant: int) -> Material:
 	var field := _col(p[0]) if variant == 0 else _col(p[2]).lerp(_col(p[0]), 0.35)
 	var trim := _col(p[1])
 	var dark := _col(p[2])
-	var W := 44
-	var H := 96
+	# Même dessin que l'ancienne bannière de 44×96, mais calculé à la résolution voulue (×6 en qualité haute, ×4 sinon) : tous les repères sont en pixels d'origine × S.
+	var S := 6 if Settings.texture_hd() else 4
+	var W := 44 * S
+	var H := 96 * S
 	var img := Image.create(W, H, false, Image.FORMAT_RGBA8)
+	var fs := float(S)
 	for y in H:
 		for x in W:
 			var c := field
-			var edge := mini(mini(x, W - 1 - x), y)
-			if y > H - 14:                                # bas en pointe (queue d'aronde)
-				var cut := (y - (H - 14)) * W / 2 / 14
+			var edge := mini(mini(x, W - 1 - x), y) / fs
+			if y > H - 14 * S:                            # bas en pointe (queue d'aronde)
+				var cut := (y - (H - 14 * S)) * (W / 2) / (14 * S)
 				if absi(x - W / 2) < cut:
 					img.set_pixel(x, y, Color(0, 0, 0, 0))
 					continue
-			if edge < 2:
+			if edge < 2.0:
 				c = trim
-			elif edge < 4:
+			elif edge < 4.0:
 				c = dark
 			# emblème : losange (variante 0) ou croix (variante 1)
-			var u := absi(x - W / 2)
-			var v := absi(y - 40)
-			if variant == 0 and u + v < 13 and u + v > 8:
+			var u := absi(x - W / 2) / fs
+			var v := absi(y - 40 * S) / fs
+			if variant == 0 and u + v < 13.0 and u + v > 8.0:
 				c = trim
-			elif variant == 0 and u + v <= 8:
+			elif variant == 0 and u + v <= 8.0:
 				c = dark
-			elif variant == 1 and ((u < 3 and v < 16) or (v < 3 and u < 11)):
+			elif variant == 1 and ((u < 3.0 and v < 16.0) or (v < 3.0 and u < 11.0)):
 				c = trim
 			img.set_pixel(x, y, c)
+	img.generate_mipmaps()
 	var mat := StandardMaterial3D.new()
 	mat.albedo_texture = ImageTexture.create_from_image(img)
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
@@ -740,12 +699,27 @@ static func _floor_base(name: String, theme: String = "") -> Material:
 	_tex[key] = m
 	return m
 
-## Calque dessiné (256 px, filtré en lissé) ; l'alpha porte le motif.
+## Calque dessiné ; l'alpha porte le motif. Le jeu charge les images cuites une fois par `tools/bake_floor.gd` (2048 px en textures « hautes », 1024 px sinon :
+## `assets/themes/floor_hd/` et `floor_lite/`) ; si elles manquent, le calque est dessiné ici en 256 px comme avant (secours).
 static func _floor_overlay(kind: String) -> Texture2D:
-	var key := "floorov|" + kind
+	var hd := Settings.texture_hd()
+	var key := "floorov|" + kind + ("|hd" if hd else "")
 	if _tex.has(key):
 		return _tex[key]
-	var N := 256
+	var path := "res://assets/themes/floor_%s/%s.webp" % ["hd" if hd else "lite", kind.replace("#", "_")]
+	if ResourceLoader.exists(path):
+		var bt = load(path)
+		if bt is Texture2D:
+			_tex[key] = bt
+			return bt
+	var img := _overlay_image(kind, 256)
+	img.generate_mipmaps()
+	var t := ImageTexture.create_from_image(img)
+	_tex[key] = t
+	return t
+
+## Dessin du calque à la taille `N` (tout est calculé en coordonnées 0..1 : la définition ne change que la finesse des bords).
+static func _overlay_image(kind: String, N: int) -> Image:
 	var img := Image.create(N, N, false, Image.FORMAT_RGBA8)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = kind.hash()
@@ -861,23 +835,20 @@ static func _floor_overlay(kind: String) -> Texture2D:
 					img.set_pixel(x, y, Color(c.r, c.g, c.b, a * 0.8))
 		"paille":
 			img.fill(Color(0, 0, 0, 0))
+			var sc := N / 256.0      # longueurs et épaisseur des brins proportionnelles à la définition
 			for i in 420:
 				var cx := rng.randf() * N
 				var cy := rng.randf() * N
 				var ang := rng.randf() * TAU
-				var ln := 14.0 + rng.randf() * 20.0
+				var ln := (14.0 + rng.randf() * 20.0) * sc
 				var c := Color(0.86, 0.7, 0.32).lerp(Color(0.6, 0.45, 0.18), rng.randf())
 				for k in int(ln):
 					var px := int(fposmod(cx + cos(ang) * k, N))
 					var py := int(fposmod(cy + sin(ang) * k, N))
-					img.set_pixel(px, py, Color(c.r, c.g, c.b, 0.85))
-					var px2 := int(fposmod(cx + cos(ang) * k + 1.0, N))
-					img.set_pixel(px2, py, Color(c.r, c.g, c.b, 0.45))
+					for w in maxi(1, int(round(sc))):
+						img.set_pixel(int(fposmod(px + w, N)), py, Color(c.r, c.g, c.b, 0.85 if w < maxi(1, int(round(sc))) * 2 / 3 + 1 else 0.45))
 	_pn_seed = 31
-	img.generate_mipmaps()
-	var t := ImageTexture.create_from_image(img)
-	_tex[key] = t
-	return t
+	return img
 
 static var _pn_seed := 31
 

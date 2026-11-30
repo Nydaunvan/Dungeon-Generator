@@ -23,8 +23,9 @@ static func _noise_tex(kind: String, normal: bool) -> ImageTexture:
 	n.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
 	n.seed = 7 if kind == "iron" else 21
 	n.fractal_octaves = 5
-	n.frequency = 0.022 if kind == "iron" else 0.018
-	var w := 512
+	n.frequency = (0.022 if kind == "iron" else 0.018) * (512.0 / (1024.0 if Settings.texture_hd() else 512.0))
+	var w := 1024 if Settings.texture_hd() else 512      # qualité haute : fil du bois et grain du fer deux fois plus fins
+	var k := 512.0 / w
 	var img := Image.create(w, w, false, Image.FORMAT_RGB8)
 	for y in w:
 		for x in w:
@@ -33,8 +34,8 @@ static func _noise_tex(kind: String, normal: bool) -> ImageTexture:
 				v = n.get_noise_2d(x, y) * 0.5 + 0.5
 				v = 0.42 + v * 0.38 + (0.06 if (x * 7 + y * 13) % 97 < 2 else 0.0)      # grain martelé + fines rayures
 			else:
-				var fy := n.get_noise_2d(x * 0.18, y * 3.0) * 0.5 + 0.5       # fibres allongées le long du manche (axe y)
-				v = 0.34 + fy * 0.5 + n.get_noise_2d(x * 2.0, y * 0.4) * 0.06
+				var fy := n.get_noise_2d(x * 0.18 * k, y * 3.0 * k) * 0.5 + 0.5       # fibres allongées le long du manche (axe y)
+				v = 0.34 + fy * 0.5 + n.get_noise_2d(x * 2.0 * k, y * 0.4 * k) * 0.06
 			img.set_pixel(x, y, Color(v, v, v))
 	if normal:
 		img.bump_map_to_normal_map(5.0 if kind == "iron" else 3.0)
