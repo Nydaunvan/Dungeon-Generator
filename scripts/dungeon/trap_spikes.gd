@@ -64,7 +64,7 @@ static func retract(root: Node, animate: bool = true) -> void:
 
 static func _stain_tex() -> Texture2D:
 	if _stain == null:
-		var n := 64
+		var n := 256 if Settings.texture_hd() else 64
 		var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
 		for y in n:
 			for x in n:
@@ -74,12 +74,27 @@ static func _stain_tex() -> Texture2D:
 		_stain = ImageTexture.create_from_image(img)
 	return _stain
 
+## Qualité haute : grain de fer forgé (relief martelé et rugosité de PropTex, en projection triplanaire) sur la plaque et les pointes, qui n'avaient que des couleurs de sommet.
+static func _forge_detail(m: StandardMaterial3D, rep: float) -> void:
+	if not Settings.texture_hd():
+		return
+	var t := PropTex.forged_maps()
+	m.normal_enabled = true
+	m.normal_texture = t.normal
+	m.normal_scale = 0.8
+	m.roughness_texture = t.rough
+	m.uv1_triplanar = true
+	m.uv1_world_triplanar = true
+	m.uv1_scale = Vector3.ONE * rep
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+
 static func _plate_mat() -> StandardMaterial3D:
 	if _mat_plate == null:
 		var m := StandardMaterial3D.new()
 		m.vertex_color_use_as_albedo = true
 		m.metallic = 0.55
 		m.roughness = 0.55
+		_forge_detail(m, 3.0)
 		_mat_plate = m
 	return _mat_plate
 
@@ -89,6 +104,7 @@ static func _spike_mat() -> StandardMaterial3D:
 		m.vertex_color_use_as_albedo = true
 		m.metallic = 0.85
 		m.roughness = 0.32
+		_forge_detail(m, 5.0)
 		_mat_spikes = m
 	return _mat_spikes
 

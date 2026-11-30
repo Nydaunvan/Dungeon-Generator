@@ -42,6 +42,33 @@ const WAX := Color("eee3c4")
 static var _cache: Dictionary = {}
 static var _mats: Array = []
 
+## Qualité haute (réglage « Textures ») : les modèles de révolution lisses et les ellipsoïdes lisses sont découpés plus finement. Les modèles sont construits une fois par session.
+static func hd() -> bool:
+	return Settings.texture_hd()
+
+static func profile_radius(prof: Array) -> float:
+	var r := 0.0
+	for v in prof:
+		r = maxf(r, (v as Vector2).x)
+	return r
+
+## Profil (rayon, hauteur) affiné : un point de plus entre deux points voisins, placé par interpolation de Catmull-Rom. Les segments qui touchent l'axe (bouchons) restent droits.
+static func refine_profile(prof: Array) -> Array:
+	var out: Array = []
+	var n := prof.size()
+	for i in n - 1:
+		var p1: Vector2 = prof[i]
+		var p2: Vector2 = prof[i + 1]
+		out.append(p1)
+		if p1.x > 0.001 and p2.x > 0.001:
+			var p0: Vector2 = prof[i - 1] if i > 0 and (prof[i - 1] as Vector2).x > 0.001 else p1
+			var p3: Vector2 = prof[i + 2] if i + 2 < n and (prof[i + 2] as Vector2).x > 0.001 else p2
+			var mid := (-p0 + 9.0 * p1 + 9.0 * p2 - p3) / 16.0
+			if mid.x > 0.001:
+				out.append(mid)
+	out.append(prof[n - 1])
+	return out
+
 ## Constructeur de maillage (primitives lissées ou facettées, couleurs de sommets, transformation courante).
 class B:
 	var st: Array = []
@@ -136,6 +163,11 @@ class B:
 	## Solide de révolution autour de Y. `prof` : points (rayon, hauteur) de bas en haut ; `stripe` : alternance de teinte (douelles) ;
 	## `noise` : irrégularité du rayon ; `smooth` : normales moyennées d'un anneau à l'autre.
 	func lathe(prof: Array, seg: int, col: Color, ctr := Vector3.ZERO, stripe := 0.0, noise := 0.0, smooth := false, sx := 1.0, sz := 1.0, alt := Color(0, 0, 0, 0)) -> void:
+		if PropMeshes.hd() and stripe == 0.0 and noise == 0.0 and PropMeshes.profile_radius(prof) > 0.06:      # qualité haute : une moitié de facettes en plus, et profil lissé (courbe de Catmull-Rom) pour les surfaces lisses
+			seg += seg / 2
+			seg += seg % 2
+			if smooth:
+				prof = PropMeshes.refine_profile(prof)
 		var np := prof.size()
 		var segn: Array = []
 		for j in np - 1:
@@ -204,6 +236,9 @@ class B:
 
 	## Ellipsoïde (centre, rayons) ; `noise` : irrégularité, `flat` : facettes (cailloux), sinon ombrage lisse.
 	func ellipsoid(ctr: Vector3, rad: Vector3, col: Color, seg := 10, rings := 6, noise := 0.0, seedv := 0, flat := false) -> void:
+		if PropMeshes.hd() and not flat and noise == 0.0 and maxf(rad.x, maxf(rad.y, rad.z)) > 0.06:
+			seg += seg / 2
+			rings += (rings + 1) / 2
 		var pts: Array = []
 		for r in rings + 1:
 			var phi := PI * float(r) / rings

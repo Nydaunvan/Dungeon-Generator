@@ -27,6 +27,10 @@ const STYLES := {
 const PANEL_Z := 0.08
 const SAMPLES := 14
 
+## Nombre d'échantillons d'une courbe d'arc : plus fin en qualité haute (arches, ogives et linteaux plus ronds). `base` : valeur en qualité standard.
+static func _samples(base: int = SAMPLES) -> int:
+	return base * 2 if Settings.texture_hd() else base
+
 ## Interrupteur général (outils, essais) : false = portes et arches d'origine (sprites).
 static var enabled := true
 static var _meshes: Dictionary = {}
@@ -202,7 +206,8 @@ static func _pt(arc: Dictionary, r: float, a: float) -> Vector2:
 	return Vector2(c.x + r * cos(a), c.y + r * sin(a))
 
 ## Contour gauche (de la base à l'axe) de la courbe de rayon `r` : points (x, y).
-static func _left_curve(arc: Dictionary, r: float, n: int = SAMPLES) -> Array:
+static func _left_curve(arc: Dictionary, r: float, n_base: int = SAMPLES) -> Array:
+	var n := _samples(n_base)
 	var out: Array = []
 	var a0: float = arc.a0
 	var a1: float = arc.a1

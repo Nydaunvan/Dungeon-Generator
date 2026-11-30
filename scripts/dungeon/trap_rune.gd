@@ -278,7 +278,7 @@ static func _ramp(a: Color, b: Color, c: Color) -> GradientTexture1D:
 
 static func _scorch_tex() -> Texture2D:
 	if _scorch == null:
-		var n := 64
+		var n := 256 if Settings.texture_hd() else 64
 		var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
 		for y in n:
 			for x in n:

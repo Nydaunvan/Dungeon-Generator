@@ -159,10 +159,10 @@ static func _ramp(a: Color, b: Color, c: Color) -> GradientTexture1D:
 ## Bouffée : disque doux dont les bords sont rongés par du bruit (aspect de nuage).
 static func _puff_tex() -> Texture2D:
 	if _puff == null:
-		var n := 96
+		var n := 384 if Settings.texture_hd() else 96
 		var noise := FastNoiseLite.new()
 		noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
-		noise.frequency = 0.03
+		noise.frequency = 0.03 * 96.0 / n
 		noise.fractal_octaves = 3
 		var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
 		for y in n:
