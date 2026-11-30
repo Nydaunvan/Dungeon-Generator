@@ -30,6 +30,18 @@ func _ready() -> void:
 		Data.hub_open_pending = false
 		_open_random.call_deferred()
 
+## Échap sur l'accueil (aucune fenêtre ouverte) : propose de quitter le jeu, comme le bouton « Quitter » du menu.
+func _unhandled_input(event: InputEvent) -> void:
+	if not (event is InputEventKey) or not event.pressed or event.echo or event.keycode != KEY_ESCAPE:
+		return
+	if _modal_layer.get_child_count() > 0:
+		return
+	for n in get_tree().get_nodes_in_group("modal"):
+		if not n.is_queued_for_deletion():
+			return
+	get_viewport().set_input_as_handled()
+	_on_nav("Quitter")
+
 func _on_nav(name: String) -> void:
 	match name:
 		"Guide": Dialogs.guide(_modal_layer)

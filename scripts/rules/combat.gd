@@ -183,9 +183,11 @@ func ensure_gauges() -> void:
 		if int(c.hp) > 0:
 			wanted["char_" + str(c.id)] = true
 	var eng := engaged()
+	var just_started := false
 	if not eng.is_empty():
 		if not lstate().has("combatBilan"):
 			_bilan_begin()
+			just_started = true
 		var m: Dictionary = eng.monster
 		var st: Dictionary = lstate().monsters[str(m.id)]
 		if m.get("isGroup", false) and st.has("members"):
@@ -203,6 +205,11 @@ func ensure_gauges() -> void:
 	for k in acted.keys():
 		if not wanted.has(k):
 			acted.erase(k)
+	if just_started:      # début de combat : le héros sélectionné est toujours le premier de la file d'initiative, quel que soit celui qui l'était avant
+		for k in round_order():
+			if str(k).begins_with("char_"):
+				gs.active_char_id = str(k).substr(5)
+				break
 
 ## Fait avancer les jauges jusqu'au prochain participant prêt ; renvoie sa clé ("" si personne).
 func advance_gauges_once() -> String:

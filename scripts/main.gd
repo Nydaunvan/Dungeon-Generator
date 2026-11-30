@@ -1310,7 +1310,7 @@ func _show_victory() -> void:
 	var challenge := RankedRun.is_challenge(gs.cfg)       # défi (semaine, jour) : ni village ni donjon plus difficile, retour à l'accueil seulement
 	var random_run := Data.play_origin == "random" and not maxed and not challenge
 	Dialogs.victory(_modals(), gs, _restart, _home,
-		_continue_next if random_run else Callable(), _enter_village if random_run else Callable())
+		_continue_next if random_run else Callable())      # plus de bouton « Aller au village » en fin de donjon
 
 # ------------------------------------------------------------------ village et expéditions successives
 
