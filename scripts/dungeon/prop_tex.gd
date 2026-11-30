@@ -53,6 +53,13 @@ static func _noise(seed_v: int, freq: float, octaves: int, ntype: int = FastNois
 	n.fractal_gain = 0.55
 	return n
 
+## Bruit sans couture de `size` px : fréquence divisée par q et une octave de plus par doublement, pour que le motif garde sa taille à l'écran et gagne du détail fin.
+static func _seam(seed_v: int, freq: float, octaves: int, size: int, ntype: int = FastNoiseLite.TYPE_PERLIN) -> Image:
+	var q := _q()
+	var img := _noise(seed_v, freq / q, octaves + q - 1, ntype).get_seamless_image(size * q, size * q, false, false, 0.2)
+	img.convert(Image.FORMAT_L8)
+	return img
+
 ## Image de bruit sans couture, étirée : `sx`, `sy` = taille réelle de la grille de bruit avant étirement jusqu'à `size`.
 static func _stretched(n: FastNoiseLite, size: int, sx: int, sy: int) -> Image:
 	var img := n.get_seamless_image(sx, sy, false, false, 0.2)
@@ -63,8 +70,6 @@ static func _stretched(n: FastNoiseLite, size: int, sx: int, sy: int) -> Image:
 ## Éclaircit/contraste une image de bruit (moyenne 0,5) pour qu'elle serve d'albedo neutre (valeurs 0,7 à 1,0 environ ; `lo` = facteur de luminosité de `Image.adjust_bcs`) et renvoie [albedo RGB8, normales, rugosité].
 static func _maps(height: Image, lo: float, contrast: float, bump: float, rough_contrast: float) -> Dictionary:
 	var h := height.duplicate() as Image
-	if _q() > 1 and h.get_width() <= 256:      # petites textures calculées pixel à pixel : agrandies en douceur pour des normales et un grain moins pixelisés
-		h.resize(h.get_width() * 2, h.get_height() * 2, Image.INTERPOLATE_CUBIC)
 	h.convert(Image.FORMAT_RGB8)
 	var normal := h.duplicate() as Image
 	normal.bump_map_to_normal_map(bump)
@@ -133,7 +138,7 @@ static func _paper() -> StandardMaterial3D:
 
 ## Cire : presque lisse, légèrement grumeleuse ; émission chaude faible et liseré imitent la lumière qui traverse la cire.
 static func _wax() -> StandardMaterial3D:
-	var a := _stretched(_noise(41, 0.05, 3), 128, 128, 128)
+	var a := _stretched(_noise(41, 0.05 / _q(), 3 + _q() - 1), 128 * _q(), 128 * _q(), 128 * _q())
 	var t := _maps(a, 2.0, 0.12, 0.6, 0.25)
 	var m := StandardMaterial3D.new()
 	_base(m, t, 6.0, 0.34, 0.45)
@@ -165,14 +170,13 @@ static var _forged: Dictionary = {}
 ## Fer forgé (herses) : martelé, piqûres de rouille, rayures de forge ; neutre (la teinte vient du matériau et des couleurs de sommet). Mis en cache.
 static func forged_maps() -> Dictionary:
 	if _forged.is_empty():
-		var a := _noise(77, 0.05, 5).get_seamless_image(256, 256, false, false, 0.2)
-		var pits := _noise(78, 0.35, 3, FastNoiseLite.TYPE_CELLULAR).get_seamless_image(256, 256, false, false, 0.2)
-		for y in 256:
-			for x in 256:
-				var c := a.get_pixel(x, y)
-				var p := pits.get_pixel(x, y).r
-				var v := clampf(c.r * 0.85 + p * 0.3, 0.0, 1.0)
-				a.set_pixel(x, y, Color(v, v, v))
+		var a := _seam(77, 0.05, 5, 256)
+		var pits := _seam(78, 0.35, 3, 256, FastNoiseLite.TYPE_CELLULAR)
+		var ad := a.get_data()
+		var pd := pits.get_data()
+		for i in ad.size():
+			ad[i] = mini(255, int(float(ad[i]) * 0.85 + float(pd[i]) * 0.3))
+		a = Image.create_from_data(a.get_width(), a.get_height(), false, Image.FORMAT_L8, ad)
 		_forged = _maps(a, 1.9, 0.9, 1.6, 0.9)
 	return _forged
 
@@ -181,13 +185,16 @@ static func forged_maps() -> Dictionary:
 static func _rock() -> StandardMaterial3D:
 	var cell := _noise(61, 0.03, 1, FastNoiseLite.TYPE_CELLULAR)
 	cell.cellular_return_type = FastNoiseLite.RETURN_DISTANCE2_SUB
-	var a := cell.get_seamless_image(512, 512, false, false, 0.2)
-	var g := _noise(62, 0.06, 6).get_seamless_image(512, 512, false, false, 0.2)
-	for y in 512:
-		for x in 512:
-			var c := clampf(a.get_pixel(x, y).r, 0.0, 1.0)
-			var v := clampf(g.get_pixel(x, y).r * 0.7 + c * 0.45, 0.0, 1.0)
-			a.set_pixel(x, y, Color(v, v, v))
+	var q := _q()
+	cell.frequency = 0.03 / q
+	var a := cell.get_seamless_image(512 * q, 512 * q, false, false, 0.2)
+	a.convert(Image.FORMAT_L8)
+	var g := _seam(62, 0.06, 6, 512)
+	var ad := a.get_data()
+	var gd := g.get_data()
+	for i in ad.size():
+		ad[i] = mini(255, int(float(gd[i]) * 0.7 + float(ad[i]) * 0.45))
+	a = Image.create_from_data(a.get_width(), a.get_height(), false, Image.FORMAT_L8, ad)
 	var t := _maps(a, 1.9, 1.15, 3.4, 0.8)
 	var m := StandardMaterial3D.new()
 	_base(m, t, 1.6, 0.96, 1.35)
@@ -196,12 +203,15 @@ static func _rock() -> StandardMaterial3D:
 
 ## Os : fibres longues claires, petits pores, légèrement satiné.
 static func _bone() -> StandardMaterial3D:
-	var fib := _stretched(_noise(71, 0.12, 4), 256, 256, 24)
-	var pores := _noise(72, 0.3, 2, FastNoiseLite.TYPE_CELLULAR).get_seamless_image(256, 256, false, false, 0.2)
-	for y in 256:
-		for x in 256:
-			var v := clampf(fib.get_pixel(x, y).r * 0.8 + (1.0 - pores.get_pixel(x, y).r) * 0.12, 0.0, 1.0)
-			fib.set_pixel(x, y, Color(v, v, v))
+	var q := _q()
+	var fib := _stretched(_noise(71, 0.12 / q, 4 + q - 1), 256 * q, 256 * q, 24 * q)
+	fib.convert(Image.FORMAT_L8)
+	var pores := _seam(72, 0.3, 2, 256, FastNoiseLite.TYPE_CELLULAR)
+	var fd := fib.get_data()
+	var pd := pores.get_data()
+	for i in fd.size():
+		fd[i] = clampi(int(float(fd[i]) * 0.8 + (255.0 - float(pd[i])) * 0.12), 0, 255)
+	fib = Image.create_from_data(fib.get_width(), fib.get_height(), false, Image.FORMAT_L8, fd)
 	var t := _maps(fib, 2.0, 0.5, 1.8, 0.5)
 	var m := StandardMaterial3D.new()
 	_base(m, t, 5.0, 0.6, 0.8)
@@ -210,18 +220,22 @@ static func _bone() -> StandardMaterial3D:
 
 ## Toile : fils de chaîne et de trame (armure toile), irrégularités des fils ; très mate.
 static func _cloth() -> StandardMaterial3D:
-	var N := 256
-	var thread := 8                        # pixels par fil : 32 fils par motif
-	var n := _noise(81, 0.2, 2).get_seamless_image(N, N, false, false, 0.2)
-	var img := Image.create(N, N, false, Image.FORMAT_RGB8)
+	var N := 256 * _q()
+	var thread := 8 * _q()                 # pixels par fil : 32 fils par motif (fils plus larges en pixels sous qualité haute)
+	var n := _seam(81, 0.2, 2, 256)
+	var nd := n.get_data()
+	var od := PackedByteArray()
+	od.resize(N * N)
 	for y in N:
+		var ty := (y % thread) / float(thread)
+		var yy := y / thread
 		for x in N:
 			var tx := (x % thread) / float(thread)
-			var ty := (y % thread) / float(thread)
-			var over := ((x / thread) + (y / thread)) % 2 == 0
+			var over := ((x / thread) + yy) % 2 == 0
 			var prof := sin(tx * PI) if over else sin(ty * PI)       # le fil dessus bombe, celui du dessous est creusé
-			var v := clampf(0.45 + 0.35 * prof + (n.get_pixel(x, y).r - 0.5) * 0.35, 0.0, 1.0)
-			img.set_pixel(x, y, Color(v, v, v))
+			var v := 0.45 + 0.35 * prof + (float(nd[y * N + x]) / 255.0 - 0.5) * 0.35
+			od[y * N + x] = clampi(int(v * 255.0), 0, 255)
+	var img := Image.create_from_data(N, N, false, Image.FORMAT_L8, od)
 	var t := _maps(img, 1.9, 0.7, 3.0, 0.35)
 	var m := StandardMaterial3D.new()
 	_base(m, t, 6.0, 1.0, 1.0)
@@ -232,12 +246,17 @@ static func _cloth() -> StandardMaterial3D:
 static func _ceramic() -> StandardMaterial3D:
 	var cr := _noise(91, 0.06, 1, FastNoiseLite.TYPE_CELLULAR)
 	cr.cellular_return_type = FastNoiseLite.RETURN_DISTANCE2_SUB
-	var a := cr.get_seamless_image(256, 256, false, false, 0.2)
-	var g := _noise(92, 0.02, 3).get_seamless_image(256, 256, false, false, 0.2)
-	for y in 256:
-		for x in 256:
-			var v := clampf(0.82 + (g.get_pixel(x, y).r - 0.5) * 0.3 - (1.0 - clampf(a.get_pixel(x, y).r * 6.0, 0.0, 1.0)) * 0.06, 0.0, 1.0)
-			a.set_pixel(x, y, Color(v, v, v))
+	var q := _q()
+	cr.frequency = 0.06 / q
+	var a := cr.get_seamless_image(256 * q, 256 * q, false, false, 0.2)
+	a.convert(Image.FORMAT_L8)
+	var g := _seam(92, 0.02, 3, 256)
+	var ad := a.get_data()
+	var gd := g.get_data()
+	for i in ad.size():
+		var v := 0.82 + (float(gd[i]) / 255.0 - 0.5) * 0.3 - (1.0 - clampf(float(ad[i]) / 255.0 * 6.0, 0.0, 1.0)) * 0.06
+		ad[i] = clampi(int(v * 255.0), 0, 255)
+	a = Image.create_from_data(a.get_width(), a.get_height(), false, Image.FORMAT_L8, ad)
 	var t := _maps(a, 1.4, 0.5, 0.8, 0.4)
 	var m := StandardMaterial3D.new()
 	_base(m, t, 4.0, 0.28, 0.35)
@@ -251,12 +270,15 @@ static var _generic: Dictionary = {}
 ## Matière mate générique (modèles sans matériau précis) : grain fin et petit relief de pierre-plâtre.
 static func generic_matte() -> StandardMaterial3D:
 	if not _generic.has("matte"):
-		var a := _stretched(_noise(101, 0.05, 5), 256, 256, 256)
-		var cl := _noise(102, 0.12, 2, FastNoiseLite.TYPE_CELLULAR).get_seamless_image(256, 256, false, false, 0.2)
-		for y in 256:
-			for x in 256:
-				var v := clampf(a.get_pixel(x, y).r * 0.8 + cl.get_pixel(x, y).r * 0.2, 0.0, 1.0)
-				a.set_pixel(x, y, Color(v, v, v))
+		var q := _q()
+		var a := _stretched(_noise(101, 0.05 / q, 5 + q - 1), 256 * q, 256 * q, 256 * q)
+		a.convert(Image.FORMAT_L8)
+		var cl := _seam(102, 0.12, 2, 256, FastNoiseLite.TYPE_CELLULAR)
+		var ad := a.get_data()
+		var cd := cl.get_data()
+		for i in ad.size():
+			ad[i] = mini(255, int(float(ad[i]) * 0.8 + float(cd[i]) * 0.2))
+		a = Image.create_from_data(a.get_width(), a.get_height(), false, Image.FORMAT_L8, ad)
 		var t := _maps(a, 1.9, 0.7, 2.2, 0.6)
 		var m := StandardMaterial3D.new()
 		_base(m, t, 2.5, 0.9, 0.85)
@@ -277,12 +299,13 @@ static func generic_metal() -> StandardMaterial3D:
 ## Or martelé : fines facettes irrégulières (relief), émission chaude pour garder l'éclat dans la pénombre.
 static func generic_gold() -> StandardMaterial3D:
 	if not _generic.has("gold"):
-		var a := _noise(111, 0.18, 4, FastNoiseLite.TYPE_CELLULAR).get_seamless_image(256, 256, false, false, 0.2)
-		var f := _noise(112, 0.4, 3).get_seamless_image(256, 256, false, false, 0.2)
-		for y in 256:
-			for x in 256:
-				var v := clampf(a.get_pixel(x, y).r * 0.45 + f.get_pixel(x, y).r * 0.55, 0.0, 1.0)
-				a.set_pixel(x, y, Color(v, v, v))
+		var a := _seam(111, 0.18, 4, 256, FastNoiseLite.TYPE_CELLULAR)
+		var f := _seam(112, 0.4, 3, 256)
+		var ad := a.get_data()
+		var fd := f.get_data()
+		for i in ad.size():
+			ad[i] = mini(255, int(float(ad[i]) * 0.45 + float(fd[i]) * 0.55))
+		a = Image.create_from_data(a.get_width(), a.get_height(), false, Image.FORMAT_L8, ad)
 		var t := _maps(a, 1.95, 0.5, 1.8, 0.5)
 		var m := StandardMaterial3D.new()
 		_base(m, t, 6.0, 0.32, 0.7)
@@ -297,16 +320,18 @@ static func generic_gold() -> StandardMaterial3D:
 
 ## Marbre : veines sinueuses (bruit « ridged » plié) sur un fond nuageux clair, poli.
 static func _marble() -> StandardMaterial3D:
-	var base := _noise(121, 0.012, 4).get_seamless_image(512, 512, false, false, 0.2)
-	var vein := _noise(122, 0.02, 5)
+	var base := _seam(121, 0.012, 4, 512)
+	var vein := _noise(122, 0.02 / _q(), 5 + _q() - 1)
 	vein.fractal_type = FastNoiseLite.FRACTAL_RIDGED
-	var vi := vein.get_seamless_image(512, 512, false, false, 0.2)
-	for y in 512:
-		for x in 512:
-			var r := clampf(vi.get_pixel(x, y).r, 0.0, 1.0)
-			var line := pow(clampf(1.0 - r, 0.0, 1.0), 6.0)
-			var v := clampf(0.78 + (base.get_pixel(x, y).r - 0.5) * 0.25 - line * 0.35, 0.0, 1.0)
-			base.set_pixel(x, y, Color(v, v, v))
+	var vi := vein.get_seamless_image(512 * _q(), 512 * _q(), false, false, 0.2)
+	vi.convert(Image.FORMAT_L8)
+	var bd := base.get_data()
+	var vd := vi.get_data()
+	for i in bd.size():
+		var line := pow(clampf(1.0 - float(vd[i]) / 255.0, 0.0, 1.0), 6.0)
+		var v := 0.78 + (float(bd[i]) / 255.0 - 0.5) * 0.25 - line * 0.35
+		bd[i] = clampi(int(v * 255.0), 0, 255)
+	base = Image.create_from_data(base.get_width(), base.get_height(), false, Image.FORMAT_L8, bd)
 	var t := _maps(base, 1.25, 0.9, 0.7, 0.3)
 	var m := StandardMaterial3D.new()
 	_base(m, t, 0.6, 0.22, 0.4)

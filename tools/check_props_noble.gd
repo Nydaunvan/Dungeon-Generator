@@ -3,6 +3,11 @@ extends Node
 func _ready() -> void:
 	await get_tree().process_frame
 	var fails: Array = []
+	for k in range(PropTex.WOOD, PropTex.COUNT):      # comme au chargement du jeu (LevelAssets.build_all) : les matériaux sont fabriqués d'avance, hors du chronométrage
+		PropTex.material(k)
+	PropTex.generic_matte()
+	PropTex.generic_metal()
+	PropTex.generic_gold()
 	for n in ["brazier_iron", "brazier_gold", "vase0", "vase1", "gold_pile0", "gold_pile1", "gold_hoard0", "coins0", "coins1", "coins2", "gold_bars", "chandelier"]:
 		var t0 := Time.get_ticks_msec()
 		var m := PropMeshes.get_mesh(n)
