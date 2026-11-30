@@ -70,37 +70,103 @@ static func bell_body(b: PropMeshes.B, pitch: int) -> void:
 
 # ------------------------------------------------------------------ statue
 
-## Chevalier de pierre sur son socle ; il tend l'épée vers l'avant (+Z) : c'est elle qui montre son orientation. Hauteur 1,75 m.
+## Gardien de pierre sur son socle sculpté : grand heaume à cimier, cuirasse à arête, trois épaulières étagées, cubitières, tassettes en lames, cape plissée, bouclier
+## en amande à umbo, mousse aux pieds. Il tend l'épée vers l'avant (+Z) : c'est elle qui montre son orientation. Hauteur 1,8 m (cimier compris).
 static func statue(b: PropMeshes.B) -> void:
 	_stone(b)
-	_blk(b, Vector3(0, 0.1, 0), Vector3(0.46, 0.1, 0.46), ST_D, 31, 0.03)
-	_blk(b, Vector3(0, 0.27, 0), Vector3(0.36, 0.07, 0.36), ST, 32, 0.025)
-	b.lathe([Vector2(0.0, 0.34), Vector2(0.27, 0.34), Vector2(0.3, 0.42), Vector2(0.25, 0.9), Vector2(0.0, 0.9)], 16, ST, Vector3.ZERO, 0.0, 0.0, true)
-	for k in 5:        # plis de la jupe
-		var a := TAU * float(k) / 5.0 + 0.3
-		b.frustum(Vector3(sin(a) * 0.14, 0.36, cos(a) * 0.14), Vector3(sin(a) * 0.2, 0.88, cos(a) * 0.2), 0.02, 0.012, 5, B.sh(ST, 0.86), false)
-	b.ellipsoid(Vector3(0, 1.12, 0), Vector3(0.24, 0.3, 0.17), ST_L, 14, 9)           # cuirasse
-	b.box(Vector3(0, 0.93, 0.0), Vector3(0.23, 0.035, 0.17), ST_D)                     # ceinture
+	var MOSS := Color("56703a")
+	# socle à trois degrés : plinthe, corniche saillante, dessus ; panneau gravé sur la face avant (+Z), pilastres d'angle et boules
+	_blk(b, Vector3(0, 0.06, 0), Vector3(0.5, 0.06, 0.5), ST_D, 31, 0.025)
+	_blk(b, Vector3(0, 0.17, 0), Vector3(0.42, 0.05, 0.42), ST, 32, 0.02)
+	_blk(b, Vector3(0, 0.25, 0), Vector3(0.47, 0.03, 0.47), ST_L, 33, 0.015)
+	_blk(b, Vector3(0, 0.31, 0), Vector3(0.38, 0.03, 0.38), ST, 34, 0.012)
+	for face in 4:
+		var yaw := float(face) * PI * 0.5
+		var o := b.push(Transform3D(Basis(Vector3.UP, yaw), Vector3.ZERO))
+		_blk(b, Vector3(0, 0.17, 0.425), Vector3(0.3, 0.032, 0.008), B.sh(ST_D, 0.8), 35 + face, 0.004)       # panneau en creux
+		b.rbox(Vector3(0, 0.17, 0.436), Vector3(0.03, 0.03, 0.006), ST_L, Basis(Vector3(0, 0, 1), PI * 0.25))      # losange en relief
+		for sx in [-1.0, 1.0]:
+			b.box(Vector3(sx * 0.33, 0.17, 0.43), Vector3(0.012, 0.03, 0.008), ST_L)
+		b.xf = o
 	for sx in [-1.0, 1.0]:
-		b.ellipsoid(Vector3(sx * 0.28, 1.33, 0), Vector3(0.11, 0.08, 0.1), ST, 10, 6)  # épaulières
-	b.ellipsoid(Vector3(0, 1.45, 0), Vector3(0.07, 0.05, 0.07), ST_D, 8, 4)            # gorgerin
-	b.ellipsoid(Vector3(0, 1.58, 0.0), Vector3(0.105, 0.125, 0.115), ST, 12, 8)        # heaume
-	b.box(Vector3(0, 1.58, 0.1), Vector3(0.07, 0.012, 0.02), B.sh(ST_D, 0.4))          # fente de la visière
-	b.box(Vector3(0, 1.545, 0.105), Vector3(0.012, 0.045, 0.012), B.sh(ST_D, 0.5))
-	b.frustum(Vector3(0, 1.7, -0.02), Vector3(0, 1.8, -0.12), 0.012, 0.03, 6, ST_D, false)       # cimier
-	# bras droit tendu, épée pointée vers l'avant
-	b.frustum(Vector3(0.28, 1.3, 0.0), Vector3(0.32, 1.22, 0.38), 0.055, 0.045, 8, ST, false)
-	b.ellipsoid(Vector3(0.32, 1.22, 0.4), Vector3(0.05, 0.05, 0.05), ST_L, 8, 5)
-	b.box(Vector3(0.32, 1.22, 0.42), Vector3(0.06, 0.012, 0.012), ST_D)                # garde
-	b.box(Vector3(0.32, 1.22, 0.86), Vector3(0.03, 0.007, 0.42), ST_L)                 # lame
-	b.tri_flat(Vector3(0.29, 1.2235, 1.28), Vector3(0.35, 1.2235, 1.28), Vector3(0.32, 1.2235, 1.4), Vector3(0, 1, 0), ST_L, ST_L, ST_L)
-	b.tri_flat(Vector3(0.29, 1.2205, 1.28), Vector3(0.35, 1.2205, 1.28), Vector3(0.32, 1.2205, 1.4), Vector3(0, -1, 0), ST_L, ST_L, ST_L)
-	# bras gauche le long du corps, bouclier
-	b.frustum(Vector3(-0.28, 1.3, 0.0), Vector3(-0.3, 0.98, 0.1), 0.05, 0.045, 8, ST, false)
-	b.ellipsoid(Vector3(-0.32, 1.0, 0.12), Vector3(0.28, 0.4, 0.06), B.sh(ST, 0.92), 12, 8)
-	b.ellipsoid(Vector3(-0.32, 1.0, 0.17), Vector3(0.06, 0.06, 0.03), ST_D, 8, 4)
-	# cape dans le dos
-	b.box(Vector3(0, 1.0, -0.2), Vector3(0.22, 0.42, 0.025), B.sh(ST, 0.88))
+		for sz in [-1.0, 1.0]:
+			b.ellipsoid(Vector3(sx * 0.4, 0.3, sz * 0.4), Vector3(0.035, 0.035, 0.035), ST_L, 8, 5)       # boules d'angle
+	# jambes : solerets, grèves, genouillères, cuissots
+	for sx in [-1.0, 1.0]:
+		var x: float = sx * 0.115
+		b.ellipsoid(Vector3(x, 0.4, 0.07), Vector3(0.065, 0.05, 0.13), ST, 10, 6)
+		b.frustum(Vector3(x, 0.4, 0.0), Vector3(x, 0.69, -0.005), 0.052, 0.066, 10, ST, false)
+		b.ellipsoid(Vector3(x, 0.71, 0.03), Vector3(0.075, 0.07, 0.07), ST_L, 10, 6)
+		b.frustum(Vector3(x, 0.71, -0.005), Vector3(x * 1.05, 0.97, 0.0), 0.075, 0.088, 10, B.sh(ST, 0.95), false)
+		b.hoop(0.066, 0.52, 0.018, 0.012, ST_D, 10)
+	# jupe-tabard et tassettes en lames qui se recouvrent
+	b.lathe([Vector2(0.0, 0.6), Vector2(0.255, 0.6), Vector2(0.23, 0.78), Vector2(0.2, 0.96), Vector2(0.0, 0.96)], 14, B.sh(ST, 0.92), Vector3(0, 0, 0), 0.05)
+	for i in 4:
+		var w := 0.2 - 0.012 * float(i)
+		var y := 0.93 - 0.075 * float(i)
+		b.rbox(Vector3(0, y, 0.165 + 0.012 * float(i)), Vector3(w, 0.04, 0.012), B.sh(ST_L, 1.0 - 0.04 * float(i)), Basis(Vector3.RIGHT, -0.28))
+		b.rbox(Vector3(0, y, -0.15 - 0.01 * float(i)), Vector3(w * 0.9, 0.04, 0.012), B.sh(ST, 0.9), Basis(Vector3.RIGHT, 0.25))
+	b.hoop(0.205, 0.97, 0.05, 0.02, ST_D, 14)                                                     # ceinture
+	b.ellipsoid(Vector3(0, 0.98, 0.205), Vector3(0.04, 0.04, 0.02), ST_L, 8, 5)                    # boucle
+	# torse : cuirasse à arête centrale, dossière, gorgerin
+	b.ellipsoid(Vector3(0, 1.14, 0.015), Vector3(0.225, 0.285, 0.155), ST_L, 16, 10)
+	b.frustum(Vector3(0, 0.98, 0.15), Vector3(0, 1.36, 0.125), 0.026, 0.012, 6, B.sh(ST_L, 1.1), false)
+	b.ellipsoid(Vector3(0, 1.13, -0.07), Vector3(0.215, 0.275, 0.12), B.sh(ST, 0.9), 14, 8)
+	b.box(Vector3(0, 1.19, 0.147), Vector3(0.012, 0.07, 0.006), ST_D)                               # croix gravée sur la poitrine
+	b.box(Vector3(0, 1.22, 0.147), Vector3(0.05, 0.012, 0.006), ST_D)
+	b.ellipsoid(Vector3(0, 1.45, 0.0), Vector3(0.1, 0.05, 0.095), ST_D, 12, 6)
+	b.hoop(0.095, 1.44, 0.016, 0.014, ST_L, 14)
+	# épaulières étagées (trois lames) et pointes
+	for sx in [-1.0, 1.0]:
+		for k in 3:
+			b.ellipsoid(Vector3(sx * (0.29 + 0.012 * float(k)), 1.35 - 0.055 * float(k), 0.0), Vector3(0.135 - 0.012 * float(k), 0.075 - 0.006 * float(k), 0.12 - 0.01 * float(k)), B.sh(ST_L if k == 0 else ST, 1.0 - 0.03 * float(k)), 12, 7)
+		b.frustum(Vector3(sx * 0.31, 1.41, 0.0), Vector3(sx * 0.335, 1.52, -0.02), 0.022, 0.004, 6, ST_D, false)
+	# tête : grand heaume (révolution), fente, arête verticale, trous de souffle, cimier en ailettes
+	b.lathe([Vector2(0.0, 1.45), Vector2(0.1, 1.46), Vector2(0.118, 1.52), Vector2(0.12, 1.6), Vector2(0.105, 1.68), Vector2(0.05, 1.725), Vector2(0.0, 1.735)], 18, ST, Vector3.ZERO, 0.0, 0.0, true)
+	b.box(Vector3(0, 1.595, 0.113), Vector3(0.078, 0.011, 0.014), B.sh(ST_D, 0.35))
+	b.box(Vector3(0, 1.545, 0.118), Vector3(0.011, 0.07, 0.01), ST_L)
+	for sx in [-1.0, 1.0]:
+		for k in 3:
+			b.ellipsoid(Vector3(sx * (0.035 + 0.016 * float(k)), 1.53 - 0.018 * float(k), 0.112), Vector3(0.007, 0.007, 0.006), B.sh(ST_D, 0.4), 5, 3)
+	b.hoop(0.118, 1.51, 0.014, 0.012, ST_L, 16)
+	for i in 7:
+		var t := float(i) / 6.0
+		var hh := 0.04 + 0.05 * sin(t * PI)
+		b.box(Vector3(0, 1.745 + hh * 0.5 + 0.03 * sin(t * PI), 0.06 - t * 0.27), Vector3(0.011, hh, 0.017), B.sh(ST_D, 0.9 + 0.1 * t))
+	# bras droit tendu : brassard, cubitière, avant-bras, gantelet ; épée à lame cannelée et garde à boules
+	b.frustum(Vector3(0.3, 1.3, 0.0), Vector3(0.32, 1.24, 0.2), 0.058, 0.05, 10, ST, false)
+	b.ellipsoid(Vector3(0.32, 1.235, 0.2), Vector3(0.058, 0.058, 0.058), ST_L, 10, 6)
+	b.frustum(Vector3(0.32, 1.225, 0.2), Vector3(0.32, 1.22, 0.4), 0.05, 0.04, 10, B.sh(ST, 0.95), false)
+	b.ellipsoid(Vector3(0.32, 1.22, 0.43), Vector3(0.05, 0.05, 0.055), ST_L, 10, 6)
+	b.frustum(Vector3(0.32, 1.22, 0.38), Vector3(0.32, 1.22, 0.5), 0.016, 0.016, 6, ST_D, false)
+	b.ellipsoid(Vector3(0.32, 1.22, 0.375), Vector3(0.022, 0.022, 0.022), ST_L, 8, 5)             # pommeau
+	b.box(Vector3(0.32, 1.22, 0.5), Vector3(0.1, 0.014, 0.014), ST_D)                              # garde
+	for sx in [-1.0, 1.0]:
+		b.ellipsoid(Vector3(0.32 + sx * 0.105, 1.22, 0.5), Vector3(0.017, 0.017, 0.017), ST_L, 6, 4)
+	b.box(Vector3(0.32, 1.22, 0.89), Vector3(0.03, 0.007, 0.39), ST_L)                             # lame
+	b.box(Vector3(0.32, 1.2275, 0.85), Vector3(0.008, 0.0012, 0.33), B.sh(ST_D, 0.7))              # gouttière
+	b.tri_flat(Vector3(0.29, 1.2235, 1.28), Vector3(0.35, 1.2235, 1.28), Vector3(0.32, 1.2235, 1.41), Vector3(0, 1, 0), ST_L, ST_L, ST_L)
+	b.tri_flat(Vector3(0.29, 1.2205, 1.28), Vector3(0.35, 1.2205, 1.28), Vector3(0.32, 1.2205, 1.41), Vector3(0, -1, 0), ST_L, ST_L, ST_L)
+	# bras gauche le long du corps, bouclier en amande à rebord, umbo et croix
+	b.frustum(Vector3(-0.3, 1.3, 0.0), Vector3(-0.33, 1.06, 0.06), 0.058, 0.05, 10, ST, false)
+	b.ellipsoid(Vector3(-0.33, 1.04, 0.07), Vector3(0.055, 0.055, 0.055), ST_L, 10, 6)
+	b.frustum(Vector3(-0.335, 1.02, 0.075), Vector3(-0.35, 0.92, 0.12), 0.048, 0.04, 8, B.sh(ST, 0.95), false)
+	b.ellipsoid(Vector3(-0.41, 0.99, 0.15), Vector3(0.22, 0.35, 0.04), ST_D, 14, 9)               # rebord
+	b.ellipsoid(Vector3(-0.41, 0.99, 0.18), Vector3(0.195, 0.32, 0.036), B.sh(ST, 0.96), 14, 9)    # face
+	b.ellipsoid(Vector3(-0.41, 1.04, 0.222), Vector3(0.06, 0.06, 0.04), ST_L, 10, 6)             # umbo
+	b.box(Vector3(-0.41, 0.99, 0.212), Vector3(0.014, 0.25, 0.006), ST_D)
+	b.box(Vector3(-0.41, 1.08, 0.212), Vector3(0.12, 0.014, 0.006), ST_D)
+	# cape plissée dans le dos : panneau central et deux pans évasés, agrafes aux épaules
+	b.rbox(Vector3(0, 1.0, -0.2), Vector3(0.2, 0.44, 0.022), B.sh(ST, 0.86), Basis(Vector3.RIGHT, 0.07))
+	for sx in [-1.0, 1.0]:
+		b.rbox(Vector3(sx * 0.21, 0.98, -0.17), Vector3(0.09, 0.43, 0.02), B.sh(ST, 0.8), Basis(Vector3.UP, -sx * 0.42))
+		for k in 3:
+			b.box(Vector3(sx * (0.04 + 0.07 * float(k)), 0.96, -0.225), Vector3(0.008, 0.4, 0.008), B.sh(ST_D, 0.9))     # plis
+		b.ellipsoid(Vector3(sx * 0.13, 1.37, 0.1), Vector3(0.03, 0.03, 0.02), ST_L, 8, 5)         # agrafes
+	# mousse et usure : coussins aux angles du socle et sur une épaule
+	for q in [[0.42, 0.35, 0.3], [-0.38, 0.4, 0.5], [0.3, -0.43, 0.6]]:
+		b.ellipsoid(Vector3(float(q[0]), 0.33, float(q[1])), Vector3(0.11, 0.03, 0.08), MOSS, 7, 4, 0.5, int(float(q[2]) * 10.0), true)
+	b.ellipsoid(Vector3(-0.3, 1.41, -0.02), Vector3(0.07, 0.025, 0.06), B.sh(MOSS, 0.9), 7, 4, 0.5, 77, true)
 	b.matte_stone = true
 
 # ------------------------------------------------------------------ dalle à rune
